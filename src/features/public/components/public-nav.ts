@@ -40,10 +40,24 @@ export type PublicNavLink = {
 export type PublicNavModel = {
   /** 顶层直链。 */
   latest: PublicNavLink;
-  /** 动态分类（来自数据库）。 */
+  /** 提炼到顶栏直显的 4 个核心资讯频道。 */
+  featuredCategories: PublicNavLink[];
+  /** 动态分类（来自数据库，全部有稿分类）。 */
   categories: PublicNavLink[];
   search: PublicNavLink;
+  advertise: PublicNavLink;
 };
+
+/** 顶栏优先直显的频道 slug 顺序（按中文 slug 匹配，不依赖固定 ID）。 */
+const FEATURED_CATEGORY_SLUG_ORDER = [
+  "server-reviews",
+  "promotions",
+  "usa-vps",
+  "hk-vps",
+  "isp-vps",
+  "cheap-vps",
+  "zztj",
+] as const;
 
 /** 语言前缀：英文站在 `/en` 下，中文站在根路径。 */
 export function publicPathPrefix(language: PublicLanguage) {
@@ -68,6 +82,57 @@ export function buildPublicNav(input: {
   const { language, copy, categories } = input;
   const prefix = publicPathPrefix(language);
 
+  const activeCategories = categories.filter((category) =>
+    language === "en"
+      ? (category.enPublishedPostCount ?? 0) > 0
+      : (category.zhPublishedPostCount ?? 0) > 0,
+  );
+
+  const toNavLink = (
+    category: (typeof activeCategories)[number],
+  ): PublicNavLink => {
+    const englishSlug = category.enSlug?.trim()
+      ? category.enSlug.trim()
+      : category.slug;
+    const slug = language === "en" ? englishSlug : category.slug;
+
+    return {
+      label:
+        language === "en"
+          ? publicArticleCategoryName(category, "en")
+          : category.name,
+      href: `${prefix}/fwq/${encodeURIComponent(slug)}/page/1`,
+      description:
+        language === "en"
+          ? publicArticleCategoryDescription(
+              { ...category, description: category.description ?? null },
+              "en",
+            )
+          : (category.description ?? null),
+      matchPrefixes: [`${prefix}/fwq/${encodeURIComponent(slug)}/page/`],
+    };
+  };
+
+  const allCategoryLinks = activeCategories.map(toNavLink);
+
+  const pickedFeatured: PublicNavLink[] = [];
+  const pickedHrefs = new Set<string>();
+  for (const preferredSlug of FEATURED_CATEGORY_SLUG_ORDER) {
+    if (pickedFeatured.length >= 4) break;
+    const found = activeCategories.find((c) => c.slug === preferredSlug);
+    if (!found) continue;
+    const link = toNavLink(found);
+    if (pickedHrefs.has(link.href)) continue;
+    pickedFeatured.push(link);
+    pickedHrefs.add(link.href);
+  }
+  for (const link of allCategoryLinks) {
+    if (pickedFeatured.length >= 4) break;
+    if (pickedHrefs.has(link.href)) continue;
+    pickedFeatured.push(link);
+    pickedHrefs.add(link.href);
+  }
+
   return {
     latest: {
       label: copy.latestArticles,
@@ -75,39 +140,18 @@ export function buildPublicNav(input: {
       // 只匹配 `/fwq/page/N`；分类页是 `/fwq/<slug>/page/N`，不能命中这里。
       matchPrefixes: [`${prefix}/fwq/page/`],
     },
-    categories: categories
-      .filter((category) =>
-        language === "en"
-          ? (category.enPublishedPostCount ?? 0) > 0
-          : (category.zhPublishedPostCount ?? 0) > 0,
-      )
-      .map((category) => {
-        const englishSlug = category.enSlug?.trim()
-          ? category.enSlug.trim()
-          : category.slug;
-        const slug = language === "en" ? englishSlug : category.slug;
-
-        return {
-          label:
-            language === "en"
-              ? publicArticleCategoryName(category, "en")
-              : category.name,
-          href: `${prefix}/fwq/${encodeURIComponent(slug)}/page/1`,
-          description:
-            language === "en"
-              ? publicArticleCategoryDescription(
-                  { ...category, description: category.description ?? null },
-                  "en",
-                )
-              : (category.description ?? null),
-          matchPrefixes: [`${prefix}/fwq/${encodeURIComponent(slug)}/page/`],
-        };
-      }),
+    featuredCategories: pickedFeatured,
+    categories: allCategoryLinks,
     search: {
       label: copy.searchLabel,
       // `searchHref` 带查询串（英文站是 `/search?lang=en`），匹配时要去掉它。
       href: copy.searchHref,
       matchPrefixes: [copy.searchHref.split("?")[0] ?? copy.searchHref],
+    },
+    advertise: {
+      label: copy.advertiseLabel,
+      href: copy.advertiseHref,
+      matchPrefixes: [copy.advertiseHref],
     },
   };
 }

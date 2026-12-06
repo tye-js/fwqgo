@@ -116,10 +116,16 @@ export function DesktopNav({
   nav: PublicNavModel;
   categoriesFailed: boolean;
 }) {
+  const featuredHrefs = new Set(nav.featuredCategories.map((c) => c.href));
+  const overflowCategories = nav.categories.filter(
+    (c) => !featuredHrefs.has(c.href),
+  );
+  const dropdownCategories =
+    overflowCategories.length > 0 ? nav.categories : [];
+
   return (
     <nav className="hidden xl:block" aria-label={copy.navigationTitle}>
-      <ul className="flex items-center gap-1">
-        {/* 内容入口：左对齐成组 */}
+      <ul className="flex items-center gap-0.5">
         <li>
           <ActiveNavLink
             link={nav.latest}
@@ -128,10 +134,20 @@ export function DesktopNav({
           />
         </li>
 
-        {nav.categories.length > 0 ? (
+        {nav.featuredCategories.map((category) => (
+          <li key={category.href}>
+            <ActiveNavLink
+              link={category}
+              className={navLinkClass}
+              activeClassName={activeNavLinkClass}
+            />
+          </li>
+        ))}
+
+        {dropdownCategories.length > 0 ? (
           <ActiveNavGroup
-            title={copy.articleCategories}
-            prefixes={groupPrefixes(nav.categories)}
+            title={copy.moreCategories}
+            prefixes={groupPrefixes(overflowCategories)}
             summaryClassName={summaryClass}
             activeClassName={activeNavLinkClass}
             panelClassName={panelClass}
@@ -139,7 +155,7 @@ export function DesktopNav({
             <NavGroupPanel
               title={copy.articleCategories}
               description={copy.articleCategoriesDescription}
-              links={nav.categories}
+              links={dropdownCategories}
               panelClassName="w-[min(680px,calc(100vw-2rem))]"
               listClassName="grid-cols-3"
             />
@@ -158,7 +174,7 @@ export function DesktopNav({
           </li>
         ) : null}
 
-        <li>
+        <li className="ml-1 pl-1 border-l border-border/70">
           <ActiveNavLink
             link={nav.search}
             className={navLinkClass}

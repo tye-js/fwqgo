@@ -23,8 +23,10 @@ import {
   BookOpen,
   ChevronDown,
   ChevronRight,
+  Flame,
   Layers3,
   Globe2,
+  Megaphone,
   Menu,
   Search,
   ShieldCheck,
@@ -237,7 +239,7 @@ export function MobileNavDrawer({
         <nav aria-label={copy.navigationTitle} className="mt-5 grid gap-3">
           <MobileNavLink href={nav.latest.href} className={sheetLinkStrong}>
             <BookOpen
-              className="size-4 shrink-0 text-muted-foreground"
+              className="size-4 shrink-0 text-primary"
               aria-hidden="true"
             />
             <span className="flex-1">{nav.latest.label}</span>
@@ -247,11 +249,29 @@ export function MobileNavDrawer({
             />
           </MobileNavLink>
 
+          {nav.featuredCategories.length > 0 ? (
+            <div className="grid grid-cols-2 gap-2">
+              {nav.featuredCategories.map((link) => (
+                <MobileNavLink
+                  key={link.href}
+                  href={link.href}
+                  prefetch={false}
+                  className="flex min-h-11 items-center gap-2 rounded-xl border border-border/70 bg-muted/30 px-3 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Flame
+                    className="size-3.5 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  <span className="min-w-0 truncate">{link.label}</span>
+                </MobileNavLink>
+              ))}
+            </div>
+          ) : null}
+
           {nav.categories.length > 0 ? (
             <MobileNavGroup
               title={copy.articleCategories}
               icon={Layers3}
-              defaultOpen
             >
               {nav.categories.map((link) => (
                 <MobileNavLink
@@ -270,6 +290,16 @@ export function MobileNavDrawer({
               {copy.errorDescription}
             </p>
           ) : null}
+
+          <MobileNavLink
+            href={nav.advertise.href}
+            prefetch={false}
+            className="flex min-h-11 items-center gap-3 rounded-xl border border-primary/25 bg-primary/5 px-3 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Megaphone className="size-4 shrink-0" aria-hidden="true" />
+            <span className="flex-1">{nav.advertise.label}</span>
+            <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
+          </MobileNavLink>
 
           <MobileNavLink
             href={nav.search.href}

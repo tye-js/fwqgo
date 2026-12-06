@@ -3,10 +3,10 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
+  Flame,
   Megaphone,
   Rss,
   Search,
-  Server,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { PostWithTags } from "@/types";
@@ -120,60 +120,170 @@ export function PublicHomePage({
     },
   ];
 
+  const hotQueries = english
+    ? [
+        { label: "CN2 GIA", q: "CN2 GIA" },
+        { label: "CMIN2", q: "CMIN2" },
+        { label: "Residential IP", q: "Residential IP" },
+        { label: "Hong Kong VPS", q: "Hong Kong" },
+        { label: "US VPS", q: "Los Angeles" },
+        { label: "Black Friday", q: "Black Friday" },
+      ]
+    : [
+        { label: "CN2 GIA", q: "CN2 GIA" },
+        { label: "CMIN2", q: "CMIN2" },
+        { label: "双 ISP 家宽", q: "家宽" },
+        { label: "香港 VPS", q: "香港" },
+        { label: "洛杉矶实测", q: "洛杉矶" },
+        { label: "黑五促销", q: "黑五" },
+      ];
+  const heroHeadlines = feed.slice(0, 3);
+
   return (
     <main id="main-content" className="min-w-0 flex-1">
-      {/* 门户顶部紧凑主视觉区：标题 + 搜索 */}
+      {/* 重构后的资讯门户 Hero：左侧主标题 + 搜索 + 热门检索词条，右侧今日头条速递 */}
       <section className="public-hero">
-        <div className="public-container py-4 sm:py-5">
-          <div className="grid items-center gap-3.5 xl:grid-cols-[minmax(0,1fr)_minmax(0,440px)] xl:gap-6">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded bg-primary/10 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-primary">
-                  <Server className="size-3.5" aria-hidden="true" />
-                  {english ? "VPS & Server News Portal" : "服务器资讯与测评门户"}
-                </span>
-              </div>
-              <h1 className="font-editorial mt-2 break-words text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-[1.75rem]">
-                {english
-                  ? "VPS news, benchmarks & hosting deals"
-                  : "服务器资讯、实测与优惠分享"}
-              </h1>
-              <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                {english
-                  ? "Independent VPS reviews, route benchmarks, and hosting promo updates."
-                  : "专注分享全球 VPS 实测测评、CN2/CMIN2 线路体验与最新促销优惠资讯。"}
-              </p>
-            </div>
-            {english ? (
-              <form
-                action="/search"
-                method="get"
-                className="flex min-w-0 gap-2"
-              >
-                <input type="hidden" name="lang" value="en" />
-                <label className="relative min-w-0 flex-1">
-                  <span className="sr-only">
-                    Search providers, regions, networks or articles
-                  </span>
-                  <Search
-                    className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+        <div className="public-container py-6 sm:py-8">
+          <div
+            className={
+              heroHeadlines.length > 0
+                ? "grid items-stretch gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] xl:gap-7"
+                : "max-w-3xl"
+            }
+          >
+            <div className="flex min-w-0 flex-col justify-between gap-4">
+              <div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary">
+                  <span
+                    className="size-1.5 rounded-full bg-primary"
                     aria-hidden="true"
                   />
-                  <input
-                    type="search"
-                    name="q"
-                    required
-                    placeholder="Search providers, regions, articles…"
-                    className="h-11 w-full rounded-lg border border-border bg-card pl-10 pr-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  />
-                </label>
-                <Button type="submit" className="h-11 shrink-0 rounded-lg px-4">
-                  Search
-                </Button>
-              </form>
-            ) : (
-              <HeroTagSearch compact />
-            )}
+                  {english
+                    ? "Independent VPS News & Benchmarks"
+                    : "服务器资讯 · 线路实测 · 优惠情报"}
+                </div>
+                <h1 className="font-editorial mt-3 break-words text-2xl font-bold leading-[1.2] tracking-tight text-foreground sm:text-[2rem]">
+                  {english
+                    ? "VPS benchmarks, route tests & hosting deals"
+                    : "全球 VPS 实测测评与促销资讯"}
+                </h1>
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-[15px]">
+                  {english
+                    ? "Real peak-hour routing data, IP cleanliness checks, and curated hosting promos updated daily."
+                    : "持续追踪晚高峰三网回程、原生家宽 IP 纯净度与高性价比促销动态，帮你在下单前看清真实表现。"}
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                {english ? (
+                  <form
+                    action="/search"
+                    method="get"
+                    className="flex min-w-0 gap-2"
+                  >
+                    <input type="hidden" name="lang" value="en" />
+                    <label className="relative min-w-0 flex-1">
+                      <span className="sr-only">
+                        Search providers, regions, networks or articles
+                      </span>
+                      <Search
+                        className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                        aria-hidden="true"
+                      />
+                      <input
+                        type="search"
+                        name="q"
+                        required
+                        placeholder="Search providers, routes, promos…"
+                        className="h-12 w-full rounded-xl border border-border bg-card pl-10 pr-3 text-base shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      />
+                    </label>
+                    <Button
+                      type="submit"
+                      className="h-12 shrink-0 rounded-xl px-5 font-semibold"
+                    >
+                      Search
+                    </Button>
+                  </form>
+                ) : (
+                  <HeroTagSearch compact />
+                )}
+
+                <nav
+                  aria-label={english ? "Popular searches" : "热门检索"}
+                  className="flex min-w-0 flex-wrap items-center gap-1.5"
+                >
+                  <span className="mr-1 inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground">
+                    <Flame
+                      className="size-3.5 text-primary"
+                      aria-hidden="true"
+                    />
+                    {english ? "Trending:" : "热门："}
+                  </span>
+                  {hotQueries.map((item) => (
+                    <Link
+                      key={item.q}
+                      href={
+                        english
+                          ? `/search?lang=en&q=${encodeURIComponent(item.q)}`
+                          : `/search?q=${encodeURIComponent(item.q)}`
+                      }
+                      prefetch={false}
+                      className="inline-flex min-h-11 items-center rounded-lg border border-border/80 bg-card/90 px-3 text-xs font-medium text-foreground/85 transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </nav>
+              </div>
+            </div>
+
+            {heroHeadlines.length > 0 ? (
+              <div
+                className="flex min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-border/90 bg-card shadow-sm"
+                data-testid="home-hero-headlines"
+              >
+                <div className="flex items-center justify-between gap-2 border-b border-border/80 bg-muted/35 px-4 py-2.5">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-foreground">
+                    <span
+                      className="h-3.5 w-1 rounded-full bg-primary"
+                      aria-hidden="true"
+                    />
+                    {english ? "Latest Dispatch" : "最新头条速递"}
+                  </span>
+                  <Link
+                    href={`${prefix}/fwq/page/1`}
+                    className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                  >
+                    {english ? "View all" : "更多"}
+                    <ArrowRight className="size-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+                <div className="divide-y divide-border/70 px-4">
+                  {heroHeadlines.map((post, idx) => (
+                    <Link
+                      key={post.id}
+                      href={`${prefix}/fwq/posts/${encodeURIComponent(post.slug)}`}
+                      prefetch={false}
+                      className="group flex min-h-11 items-start gap-3 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <span className="public-stat mt-0.5 inline-flex shrink-0 items-center justify-center rounded-md bg-primary/10 px-1.5 py-0.5 text-[11px] font-bold text-primary">
+                        0{idx + 1}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="line-clamp-2 block break-words text-sm font-semibold leading-5 text-foreground transition-colors group-hover:text-primary">
+                          {post.title}
+                        </span>
+                      </span>
+                      <ArrowUpRight
+                        className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ) : null}
           </div>
         </div>
       </section>

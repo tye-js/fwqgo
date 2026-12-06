@@ -12,7 +12,7 @@ import { MobileNavDrawer } from "@/features/public/components/mobile-nav-drawer"
 import { LanguageSwitchLink } from "@/features/public/components/language-switch-link";
 import { buildPublicNav } from "@/features/public/components/public-nav";
 import { getNavigationCategories } from "@/features/shared/data/category";
-import { Globe2 } from "lucide-react";
+import { Globe2, Megaphone, Search } from "lucide-react";
 
 /**
  * 前台 Header：外壳 + 布局，导航本身在 `desktop-nav.tsx` / `mobile-nav-drawer.tsx`。
@@ -86,12 +86,12 @@ export default async function HeaderComponent({
   const categoriesFailed = Boolean(error);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/70 bg-card/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-border/80 bg-card/95 pt-[env(safe-area-inset-top)] shadow-[0_1px_0_hsl(var(--border)/0.4)] backdrop-blur-xl">
       <PublicAnchor href="#main-content" className="public-skip-link">
         {language === "en" ? "Skip to content" : "跳转到正文"}
       </PublicAnchor>
       <div className="public-container">
-        <div className="flex min-h-[4.5rem] items-center justify-between gap-3 xl:min-h-20">
+        <div className="flex min-h-[4.25rem] items-center justify-between gap-3 xl:min-h-[4.5rem]">
           <Link
             href={language === "en" ? "/en" : "/"}
             prefetch
@@ -107,27 +107,47 @@ export default async function HeaderComponent({
             categoriesFailed={categoriesFailed}
           />
 
-          <React.Suspense
-            fallback={
+          <div className="flex shrink-0 items-center gap-2">
+            <Link
+              href={copy.advertiseHref}
+              prefetch={false}
+              className="hidden min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-primary/25 bg-primary/5 px-3 text-xs font-semibold text-primary transition-colors hover:border-primary/45 hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xl:inline-flex"
+            >
+              <Megaphone className="size-3.5" aria-hidden="true" />
+              {copy.advertiseLabel}
+            </Link>
+
+            <React.Suspense
+              fallback={
+                <LanguageSwitchButton
+                  language={language}
+                  label={copy.languageLabel}
+                  useSwitchLink={false}
+                />
+              }
+            >
               <LanguageSwitchButton
                 language={language}
                 label={copy.languageLabel}
-                useSwitchLink={false}
               />
-            }
-          >
-            <LanguageSwitchButton
-              language={language}
-              label={copy.languageLabel}
-            />
-          </React.Suspense>
+            </React.Suspense>
 
-          <MobileNavDrawer
-            language={language}
-            copy={copy}
-            nav={nav}
-            categoriesFailed={categoriesFailed}
-          />
+            <Link
+              href={copy.searchHref}
+              prefetch
+              aria-label={copy.searchLabel}
+              className="inline-flex size-11 items-center justify-center rounded-xl border border-border/80 bg-background text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xl:hidden"
+            >
+              <Search className="size-4" aria-hidden="true" />
+            </Link>
+
+            <MobileNavDrawer
+              language={language}
+              copy={copy}
+              nav={nav}
+              categoriesFailed={categoriesFailed}
+            />
+          </div>
         </div>
       </div>
     </header>
