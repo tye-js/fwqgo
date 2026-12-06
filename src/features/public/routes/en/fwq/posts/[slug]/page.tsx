@@ -2,7 +2,6 @@ import { PublicTaxonomyLink } from "@/features/public/components/public-taxonomy
 import Link from "@/features/public/components/public-link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { ChevronRight, Languages, Tags } from "lucide-react";
 
 import {
@@ -14,11 +13,7 @@ import {
   ArticleTocSidebar,
 } from "@/features/public/components/article-detail";
 import { ArticleShareActions } from "@/features/public/components/article-share-actions";
-import { RelatedServerOfferCards } from "@/features/public/components/related-server-offer-cards";
-import {
-  ArticleRelatedKnowledge,
-  ArticleRelatedSidebar,
-} from "@/features/public/components/article-related-links";
+import { ArticleRelatedSidebar } from "@/features/public/components/article-related-links";
 import { ArticleCategoryPosts } from "@/features/public/components/article-category-posts";
 import { ArticlePrevNext } from "@/features/public/components/article-prev-next";
 import { LatestPostsSidebar } from "@/features/public/components/latest-posts-sidebar";
@@ -29,17 +24,10 @@ import {
   getLatestPostsForSidebar,
   getPostsWithTagsByCategoryId,
 } from "@/features/public/data/post";
-import { resolveServerOfferAvailability } from "@fwqgo/core/server-offer-status";
 import {
   jsonLdScriptContent,
   normalizeDecodedSlug,
-  toAbsoluteHttpUrl,
 } from "@fwqgo/core/utils";
-import { getRelatedServerOffersForPost } from "@/server/offers/server-offers";
-import {
-  isSupportedServerOfferCurrency,
-  parseServerOfferAmount,
-} from "@fwqgo/core/server-offer-price";
 import { getEnglishArticlePresentation } from "@/features/public/lib/article-presentation";
 import {
   getPublicArticleStaticParams,
@@ -50,96 +38,6 @@ function getSiteUrl() {
   return (process.env.NEXT_PUBLIC_URL ?? "https://fwqgo.com").replace(
     /\/+$/,
     "",
-  );
-}
-
-async function RelatedOffersSection({
-  postId,
-  tagNames,
-}: {
-  postId: number;
-  tagNames: string[];
-}) {
-  const relatedOffers = await getRelatedServerOffersForPost({
-    postId,
-    tagNames,
-    limit: 6,
-  });
-  const directOffers = relatedOffers.filter(
-    (offer) => offer.sourcePostId === postId,
-  );
-  const inferredOffers = relatedOffers.filter(
-    (offer) => offer.sourcePostId !== postId,
-  );
-  const offerJsonLd = relatedOffers.slice(0, 6).flatMap((offer) => {
-    const purchaseUrl = toAbsoluteHttpUrl(offer.purchaseUrl, getSiteUrl());
-    const price = parseServerOfferAmount(offer.priceAmount);
-    const currency = offer.currency?.trim().toUpperCase();
-    if (
-      !purchaseUrl ||
-      price === null ||
-      price <= 0 ||
-      !isSupportedServerOfferCurrency(currency)
-    ) {
-      return [];
-    }
-
-    return {
-      "@context": "https://schema.org",
-      "@type": "Product",
-      name: offer.title,
-      brand: offer.providerName
-        ? {
-            "@type": "Brand",
-            name: offer.providerName,
-          }
-        : undefined,
-      category: "VPS and Server Hosting",
-      description: [offer.region, offer.lineType, offer.promoCode]
-        .filter(Boolean)
-        .join(" / "),
-      offers: {
-        "@type": "Offer",
-        url: purchaseUrl,
-        price: String(price),
-        priceCurrency: currency,
-        availability: resolveServerOfferAvailability(offer.status),
-      },
-    };
-  });
-
-  if (relatedOffers.length === 0) return null;
-
-  return (
-    <>
-      {offerJsonLd.length > 0 ? (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: jsonLdScriptContent(offerJsonLd),
-          }}
-        />
-      ) : null}
-      <div className="space-y-8">
-        {directOffers.length > 0 ? (
-          <RelatedServerOfferCards
-            title="Offers from this article"
-            description="Extracted from this article. Confirm stock and renewal terms before purchase."
-            offers={directOffers}
-            language="en"
-            compact
-          />
-        ) : null}
-        {inferredOffers.length > 0 ? (
-          <RelatedServerOfferCards
-            title="Related server offers"
-            description="Other purchasable offers matched by provider, region, and network."
-            offers={inferredOffers}
-            language="en"
-          />
-        ) : null}
-      </div>
-    </>
   );
 }
 
@@ -181,10 +79,8 @@ async function EnglishPostContent({ params }: PageProps) {
   if (isPublicArticleStaticParamsPlaceholder(decodedSlug)) notFound();
   const presentation = await getEnglishArticlePresentation(decodedSlug);
   if (!presentation) notFound();
-  const { post, contentHtml, tocItems, internalLinks, relatedPostLinks, seo } =
-    presentation;
+  const { post, contentHtml, tocItems, relatedPostLinks, seo } = presentation;
   const articleUrl = seo.articleUrl;
-  const relatedPostId = post.translationSourcePostId ?? post.id;
   const categorySlug = nonEmptyValue(post.categoryEnSlug) ?? post.categorySlug;
   const categoryName = nonEmptyValue(post.categoryEnName) ?? post.categoryName;
   const categoryUrl = `/en/fwq/${encodeURIComponent(categorySlug)}/page/1`;
@@ -361,13 +257,6 @@ async function EnglishPostContent({ params }: PageProps) {
                 heading="Featured Sponsors"
               />
 
-              <Suspense fallback={null}>
-                <RelatedOffersSection
-                  postId={relatedPostId}
-                  tagNames={post.tags.map((tag) => tag.tag.name)}
-                />
-              </Suspense>
-
               <ArticleRelatedSidebar links={relatedPostLinks} language="en" />
 
               <ArticleCategoryPosts
@@ -375,11 +264,6 @@ async function EnglishPostContent({ params }: PageProps) {
                 language="en"
                 categoryName={categoryName}
                 categoryHref={categoryUrl}
-              />
-
-              <ArticleRelatedKnowledge
-                links={internalLinks.relatedKnowledge}
-                language="en"
               />
 
               {post.tags.length > 0 ? (

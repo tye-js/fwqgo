@@ -78,19 +78,11 @@ import {NextRequest} from "next/server";
 mock.module("@/server/seo/public-route-guard",()=>({resolvePublicResourcePath(){throw new Error("Inventory must not query the content guard");}}));
 const {proxy}=await import("./apps/web/proxy.ts");
 const base="https://fwqgo.com";
-const index=await proxy(new NextRequest(base+"/servers"));
+const index=await proxy(new NextRequest(base+"/"));
 assert.equal(index.headers.get("X-Robots-Tag"),null);
 assert.equal(index.headers.get("X-Fwqgo-Cacheable-Public"),"1");
-for(const method of ["GET","HEAD"]){
- for(const query of ["?q=CN2","?sort=price-desc&maxPrice=3","?cursor=next","?q="]){
-  const response=await proxy(new NextRequest(base+"/servers"+query,{method}));
-  assert.equal(response.headers.get("X-Robots-Tag"),"noindex, follow");
-  assert.equal(response.headers.get("X-Fwqgo-Cacheable-Public"),null);
-  assert.match(response.headers.get("Cache-Control"),/private, no-store/);
- }
-}
 for(const headers of [{RSC:"1"},{"Next-Router-Prefetch":"1"},{cookie:"session=test"}]){
- const response=await proxy(new NextRequest(base+"/servers",{headers}));
+ const response=await proxy(new NextRequest(base+"/",{headers}));
  assert.equal(response.headers.get("X-Fwqgo-Cacheable-Public"),null);
 }
 `));

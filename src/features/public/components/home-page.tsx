@@ -3,9 +3,8 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
-  Cpu,
-  Globe2,
   Megaphone,
+  Rss,
   Search,
   Server,
 } from "lucide-react";
@@ -15,7 +14,6 @@ import type {
   getHomepageFallbackPromotions,
   getHomepageSidebarData,
 } from "@/features/public/data/post";
-import type { HomepageTopics } from "@/features/public/data/homepage-topics";
 import ArticleCard from "./article-card";
 import { HeroTagSearch } from "./hero-tag-search";
 import { AdSlotZone, type ActiveAdSlot } from "./ad-slot-zone";
@@ -42,7 +40,6 @@ export type PublicHomePageProps = {
    */
   promotedPosts: FallbackPromotion[];
   homepageSlots: ActiveAdSlot[];
-  topics: HomepageTopics;
 };
 
 function ReadingLink({
@@ -83,7 +80,6 @@ export function PublicHomePage({
   sidebarData,
   promotedPosts,
   homepageSlots,
-  topics,
 }: PublicHomePageProps) {
   const english = language === "en";
   const prefix = english ? "/en" : "";
@@ -106,27 +102,27 @@ export function PublicHomePage({
   const sidebarSlots = homepageSlots.filter(
     (slot) => slot.placement === "sidebar",
   );
-  const resources = [
+  const quickLinks = [
     {
-      href: `${prefix}/knowledge`,
-      label: english ? "Knowledge base" : "服务器知识库",
+      href: `${prefix}/fwq/page/1`,
+      label: english ? "All latest articles" : "浏览全部最新文章",
       icon: BookOpen,
     },
     {
-      href: `${prefix}/tools/server-sizing`,
-      label: english ? "Server sizing" : "配置选择工具",
-      icon: Cpu,
+      href: english ? "/search?lang=en" : "/search",
+      label: english ? "Search articles & promos" : "搜索商家与优惠资讯",
+      icon: Search,
     },
     {
-      href: `${prefix}/tools/network-lines`,
-      label: english ? "Network guide" : "线路选择工具",
-      icon: Globe2,
+      href: "/feed.xml",
+      label: english ? "RSS feed" : "RSS 订阅更新",
+      icon: Rss,
     },
   ];
 
   return (
     <main id="main-content" className="min-w-0 flex-1">
-      {/* 门户顶部紧凑主视觉区：标题 + 搜索 + 地区/线路快速筛选条 */}
+      {/* 门户顶部紧凑主视觉区：标题 + 搜索 */}
       <section className="public-hero">
         <div className="public-container py-4 sm:py-5">
           <div className="grid items-center gap-3.5 xl:grid-cols-[minmax(0,1fr)_minmax(0,440px)] xl:gap-6">
@@ -134,18 +130,18 @@ export function PublicHomePage({
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded bg-primary/10 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-primary">
                   <Server className="size-3.5" aria-hidden="true" />
-                  {english ? "VPS & Server Deal Portal" : "服务器优惠与测评门户"}
+                  {english ? "VPS & Server News Portal" : "服务器资讯与测评门户"}
                 </span>
               </div>
               <h1 className="font-editorial mt-2 break-words text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-[1.75rem]">
                 {english
-                  ? "Server deals & buying guides"
-                  : "服务器优惠与选购指南"}
+                  ? "VPS news, benchmarks & hosting deals"
+                  : "服务器资讯、实测与优惠分享"}
               </h1>
               <p className="mt-1 text-sm leading-6 text-muted-foreground">
                 {english
-                  ? "Real-time VPS promos, network benchmarks, and buying tools."
-                  : "聚合全球 VPS 促销情报、CN2/CMIN2 线路实测与性价比套餐推荐。"}
+                  ? "Independent VPS reviews, route benchmarks, and hosting promo updates."
+                  : "专注分享全球 VPS 实测测评、CN2/CMIN2 线路体验与最新促销优惠资讯。"}
               </p>
             </div>
             {english ? (
@@ -179,47 +175,6 @@ export function PublicHomePage({
               <HeroTagSearch compact />
             )}
           </div>
-          {topics.regions.length > 0 || topics.lines.length > 0 ? (
-            <div
-              className="mt-3.5 space-y-1.5 border-t border-border/70 pt-3"
-              data-testid="home-topics"
-            >
-              {[
-                {
-                  key: "regions",
-                  label: english ? "By region" : "按地区阅读",
-                  items: topics.regions,
-                },
-                {
-                  key: "lines",
-                  label: english ? "By network" : "按线路阅读",
-                  items: topics.lines,
-                },
-              ]
-                .filter(({ items }) => items.length > 0)
-                .map(({ key, label, items }) => (
-                  <nav
-                    key={key}
-                    data-topic-kind={key}
-                    aria-label={label}
-                    className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1"
-                  >
-                    <span className="mr-1 shrink-0 text-xs font-semibold text-muted-foreground">
-                      {label}
-                    </span>
-                    {items.map(({ label: topicLabel, href }) => (
-                      <Link
-                        key={href}
-                        href={href}
-                        className="inline-flex min-h-11 min-w-11 max-w-full items-center rounded-md border border-border/80 bg-card px-3 py-1 text-xs font-medium text-foreground transition-colors [overflow-wrap:anywhere] hover:border-primary/40 hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        {topicLabel}
-                      </Link>
-                    ))}
-                  </nav>
-                ))}
-            </div>
-          ) : null}
         </div>
       </section>
 
@@ -276,8 +231,8 @@ export function PublicHomePage({
                   </p>
                   <p className="mt-2 text-sm leading-6 text-muted-foreground">
                     {english
-                      ? "Explore the knowledge base and buying tools in the meantime."
-                      : "你可以先浏览知识库，或使用选购工具梳理需求。"}
+                      ? "Check back soon for new VPS reviews and hosting deals."
+                      : "稍后再来查看最新服务器测评与优惠分享。"}
                   </p>
                 </div>
               )}
@@ -373,12 +328,12 @@ export function PublicHomePage({
             <section className="public-panel overflow-hidden">
               <div className="portal-section-header">
                 <h2 className="portal-section-heading">
-                  {english ? "Tools & knowledge" : "选购工具与比价"}
+                  {english ? "Explore & subscribe" : "资讯入口与合作"}
                 </h2>
               </div>
               <div className="p-3.5">
-                <nav aria-label={english ? "Buying resources" : "选购资源"}>
-                  {resources.map(({ href, label, icon: Icon }) => (
+                <nav aria-label={english ? "Site shortcuts" : "快捷入口"}>
+                  {quickLinks.map(({ href, label, icon: Icon }) => (
                     <Link
                       key={href}
                       href={href}
@@ -399,11 +354,11 @@ export function PublicHomePage({
                   ))}
                 </nav>
                 <Link
-                  href="/servers"
+                  href={english ? "/en/contact" : "/contact"}
                   className="mt-2.5 flex min-h-11 items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <span>
-                    {english ? "Server offers (Chinese)" : "查看服务器套餐比价"}
+                    {english ? "Sponsor & advertise" : "广告投放与商务合作"}
                   </span>
                   <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
                 </Link>

@@ -3,32 +3,23 @@ import { and, count, eq, or } from "drizzle-orm";
 import { readDb } from "@fwqgo/db";
 import {
   categories,
-  knowledgeArticles,
   posts,
   postTags,
   tags,
 } from "@fwqgo/db/schema";
 import { getPublicPageCount } from "@fwqgo/core/public-content-policy";
 import {
-  PUBLIC_SERVER_TOPIC_SLUGS,
   type PublicResourceRoute,
   publicResourcePath,
 } from "@fwqgo/core/public-route-policy";
 import { resolveEnglishTagIdentity } from "@fwqgo/core/taxonomy";
 import { publicPostCondition } from "@/server/posts/public-post-policy";
-import { publicKnowledgeCondition } from "@/server/knowledge/public-knowledge-policy";
 import { findPublicSlugRedirect } from "./public-slug-redirects";
-import { loadPublicServerCollectionIdentity } from "@/server/offers/public-server-entities";
 
 /** Runs in the Node proxy, before any PPR shell or loading boundary can flush. */
 export async function resolvePublicResourcePath(
   route: PublicResourceRoute,
 ): Promise<string | null> {
-  if (route.kind === "server_topic") {
-    return PUBLIC_SERVER_TOPIC_SLUGS.some((slug) => slug === route.slug)
-      ? publicResourcePath(route)
-      : null;
-  }
   if (route.kind === "post") {
     if (route.slug === "__fwqgo_article_static_shell__") return null;
     const [canonicalPost] = await readDb
@@ -54,21 +45,6 @@ export async function resolvePublicResourcePath(
       )
       .limit(1);
     return post ? publicResourcePath({ ...route, slug: post.slug }) : null;
-  }
-  if (route.kind === "knowledge") {
-    const [article] = await readDb
-      .select({ slug: knowledgeArticles.slug })
-      .from(knowledgeArticles)
-      .where(
-        and(
-          eq(knowledgeArticles.slug, route.slug),
-          publicKnowledgeCondition(route.language),
-        ),
-      )
-      .limit(1);
-    return article
-      ? publicResourcePath({ ...route, slug: article.slug })
-      : null;
   }
   if (route.kind === "archive") {
     const [row] = await readDb
@@ -149,9 +125,5 @@ export async function resolvePublicResourcePath(
       ? publicResourcePath({ ...route, slug: identity.slug })
       : null;
   }
-  const entity = await loadPublicServerCollectionIdentity(
-    route.kind,
-    route.slug,
-  );
-  return entity ? publicResourcePath({ ...route, slug: entity.slug }) : null;
+  return null;
 }

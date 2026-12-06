@@ -215,8 +215,6 @@ assert.deepEqual(
 // 真正会被读成「国家清单」的是枚举型 UI：目前是网络线路工具的「目标地区」下拉。
 const REGION_ENUMERATION_FILES = [
   "src/features/public/components/home-page.tsx",
-  "src/features/public/data/homepage-topics.ts",
-  "src/features/public/components/network-line-selector.tsx",
 ];
 const BARE_REGION_LABEL =
   /(?:zh|en):\s*["'](?:香港|Hong Kong|台湾|Taiwan)["']/;

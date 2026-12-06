@@ -1,11 +1,9 @@
 import {
   Bot,
-  BookOpen,
   FileText,
   Images,
   LayoutDashboard,
   Megaphone,
-  Server,
   Settings,
   type LucideIcon,
 } from "lucide-react";
@@ -50,26 +48,6 @@ export const cmsNavigation: CmsNavigationItem[] = [
     title: "任务中心",
     url: "/ai-tasks",
     icon: Bot,
-  },
-  {
-    title: "知识管理",
-    url: "/knowledge",
-    icon: BookOpen,
-    items: [
-      { title: "知识条目", url: "/knowledge" },
-      { title: "来源资料", url: "/knowledge/sources" },
-      { title: "配置规则", url: "/knowledge/server-sizing" },
-      { title: "线路经验", url: "/knowledge/network-lines" },
-    ],
-  },
-  {
-    title: "服务器套餐",
-    url: "/servers/manage",
-    icon: Server,
-    items: [
-      { title: "套餐管理", url: "/servers/manage" },
-      { title: "供应商采集", url: "/servers/monitor" },
-    ],
   },
   {
     title: "图片媒体",
@@ -176,10 +154,6 @@ export function findCmsNavigationEntry(pathname: string) {
 export const cmsBreadcrumbSegmentTitles: Record<string, string> = {
   "ai-rewrite": "内容",
   "ai-tasks": "AI 任务中心",
-  knowledge: "服务器知识库",
-  sources: "来源工作台",
-  "server-sizing": "配置规则工作台",
-  "network-lines": "线路经验工作台",
   tasks: "文章生产台",
   collect: "运营",
   "aff-man": "供应商档案",

@@ -16,25 +16,14 @@ import Header from "@/features/public/components/header";
 import { LatestPostsSidebar } from "@/features/public/components/latest-posts-sidebar";
 import { TagContextSidebar } from "@/features/public/components/tag-context-sidebar";
 import PageCard from "@/features/public/components/page-card";
-import { RelatedServerOfferCards } from "@/features/public/components/related-server-offer-cards";
 import { PaginationComponent } from "@/features/shared/components/pagination";
 import { Separator } from "@/components/ui/separator";
 import { decodeSlug, jsonLdScriptContent } from "@fwqgo/core/utils";
-import { getServerOffersByKeywords } from "@/server/offers/server-offers";
 
 function getSiteUrl() {
   return (process.env.NEXT_PUBLIC_URL ?? "https://fwqgo.com").replace(
     /\/+$/,
     "",
-  );
-}
-
-function splitKeywords(value: string | null | undefined) {
-  return (
-    value
-      ?.split(/[,，、\s]+/)
-      .map((item) => item.trim())
-      .filter(Boolean) ?? []
   );
 }
 
@@ -72,13 +61,7 @@ async function TagPageContent({
   if (postsWithTag.pageNo > totalPage) {
     notFound();
   }
-  const [{ data: latestPosts }, relatedOffers] = await Promise.all([
-    getLatestPostsForSidebar("en"),
-    getServerOffersByKeywords({
-      keywords: [postsWithTag.name, ...splitKeywords(postsWithTag.keywords)],
-      limit: 6,
-    }),
-  ]);
+  const { data: latestPosts } = await getLatestPostsForSidebar("en");
   const pageDescription =
     postsWithTag.description ??
     `${postsWithTag.name} server deals, VPS reviews, and buying guides.`;
@@ -120,12 +103,6 @@ async function TagPageContent({
           language="en"
           variant="compact"
         />
-        <RelatedServerOfferCards
-          title={`${postsWithTag.name} related offers`}
-          description="Structured server offers matched to this tag."
-          offers={relatedOffers}
-          language="en"
-        />
         <div className="space-y-4">
           {posts.length > 0 ? (
             posts.map((post) => (
@@ -155,7 +132,6 @@ async function TagPageContent({
       <aside className="hidden xl:block">
         <div className={`space-y-4 ${STICKY_RAIL_XL}`}>
           <TagContextSidebar
-            offers={relatedOffers}
             pageNo={postsWithTag.pageNo}
             totalPage={totalPage}
             language="en"

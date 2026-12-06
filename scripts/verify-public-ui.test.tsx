@@ -29,8 +29,7 @@ const {PublicHomePage}=await import("./src/features/public/components/home-page.
 const posts=Array.from({length:13},(_,i)=>({id:i+1,title:"Server guide "+(i+1),slug:"guide-"+(i+1),description:i===0?null:"A saved description.",imgUrl:"/uploads/example.webp",createdAt:new Date("2026-09-01T00:00:00Z"),tags:[]}));
 for(const language of ["zh","en"]){
  const prefix=language==="en"?"/en":"";
- const topics={regions:[{label:language==="en"?"Hong Kong, China":"中国香港",href:prefix+"/fwq/"+(language==="en"?"hong-kong-vps":"hk-vps")+"/page/1"}],lines:[{label:"CN2 GIA",href:prefix+"/fwq/tags/cn2-gia/page/1"}]};
- const props={language,posts:[posts[0],...posts],sidebarData:{editorPicks:[posts[0],posts[9],posts[9],...posts.slice(10)]},promotedPosts:[],homepageSlots:[],topics};
+ const props={language,posts:[posts[0],...posts],sidebarData:{editorPicks:[posts[0],posts[9],posts[9],...posts.slice(10)]},promotedPosts:[],homepageSlots:[]};
  const html=renderToStaticMarkup(React.createElement(PublicHomePage,props));const $=cheerio.load(html);
  assert.equal($("main#main-content").length,1);assert.equal($("h1").length,1);
  assert.deepEqual($("[data-testid=home-feed] h3").toArray().map(node=>$(node).text()),posts.slice(0,9).map(post=>post.title));
@@ -39,15 +38,13 @@ for(const language of ["zh","en"]){
  assert.equal($("[data-testid=home-feed] img[loading=lazy]").length,8);
  assert.equal($("[data-testid=home-feed] article").first().find("p").length,0);
  assert.deepEqual($("[data-testid=home-editor-picks] a").toArray().map(node=>$(node).attr("href")),posts.slice(9,12).map(post=>prefix+"/fwq/posts/"+post.slug));
- assert.deepEqual($("[data-testid=home-topics] a").toArray().map(node=>$(node).attr("href")),[topics.regions[0].href,topics.lines[0].href]);
- assert.ok(html.indexOf('data-testid="home-topics"')<html.indexOf('data-testid="home-feed"'));
- for(const href of [prefix+"/fwq/page/1",prefix+"/knowledge",prefix+"/tools/network-lines",prefix+"/tools/server-sizing"]){assert.ok($('a[href="'+href+'"]').length>0,href);}
- assert.equal($('main a[href="/servers"]').length,1);
- if(language==="en"){assert.equal($('a[href^="/fwq/"]').length,0);assert.equal($('input[name="lang"]').attr("value"),"en");assert.match($('a[href="/servers"]').text(),/Chinese/);}
+ for(const href of [prefix+"/fwq/page/1",prefix+"/contact","/feed.xml"]){assert.ok($('a[href="'+href+'"]').length>0,href);}
+ assert.equal($('main a[href="/servers"]').length,0);
+ if(language==="en"){assert.equal($('a[href^="/fwq/"]').length,0);assert.equal($('input[name="lang"]').attr("value"),"en");}
  assert.ok(!html.includes("undefined"));assert.ok(!html.includes("NaN"));
  $("a[href]").each((_,a)=>{assert.equal($(a).attr("target"),"_blank");assert.equal($(a).find("a").length,0);});
-  const empty=cheerio.load(renderToStaticMarkup(React.createElement(PublicHomePage,{...props,posts:[],sidebarData:{editorPicks:[]},promotedPosts:[],topics:{regions:[],lines:[]}})));
-  assert.equal(empty("h1").length,1);assert.equal(empty("[data-testid=article-card]").length,0);assert.equal(empty("[data-testid=home-topics]").length,0);assert.equal(empty("[data-testid=home-editor-picks]").length,0);
+  const empty=cheerio.load(renderToStaticMarkup(React.createElement(PublicHomePage,{...props,posts:[],sidebarData:{editorPicks:[]},promotedPosts:[]})));
+  assert.equal(empty("h1").length,1);assert.equal(empty("[data-testid=article-card]").length,0);assert.equal(empty("[data-testid=home-editor-picks]").length,0);
   const overlap=cheerio.load(renderToStaticMarkup(React.createElement(PublicHomePage,{...props,sidebarData:{editorPicks:posts.slice(0,5)},promotedPosts:[]})));
  assert.equal(overlap("[data-testid=home-editor-picks]").length,0);
  const slots=[...Array(2).fill("hero_primary"),...Array(7).fill("sidebar"),...Array(7).fill("promo_grid"),...Array(2).fill("featured_offers")].map((placement,id)=>({id,placement,contentType:"image_link",resolvedTargetUrl:"https://example.com/promo-"+id,resolvedTitle:"Promotion "+id,resolvedImageUrl:null,resolvedDescription:null,resolvedAltText:""}));
@@ -123,64 +120,6 @@ try{
  database.run("UPDATE categories SET name = ? WHERE id = 1",["已更名分类"]);
  for(const language of ["zh","en"])assert.deepEqual((await getHomepageSidebarData(language)).data.editorPicks,[],"Do not fill an absent category with unrelated popular articles");
  fail=true;await assert.rejects(getHomepageSidebarData("zh"),/获取首页站长推荐文章失败/);
-}finally{database.close();}
-`,
-  });
-  assert.equal(
-    result.status,
-    0,
-    `${result.stdout}\n${result.stderr}`.slice(0, 12_000),
-  );
-});
-
-void test("homepage topics batch exact entities and count the full public corpus separately per language", () => {
-  const result = spawnSync(process.execPath, ["--no-env-file", "-"], {
-    cwd: process.cwd(),
-    env: { ...process.env, NODE_ENV: "test" },
-    encoding: "utf8",
-    timeout: 15_000,
-    input: String.raw`
-import assert from "node:assert/strict";
-import {Database} from "bun:sqlite";
-import {drizzle} from "drizzle-orm/pg-proxy";
-import {mock} from "bun:test";
-const database=new Database(":memory:");
-database.exec('CREATE TABLE categories (id INTEGER PRIMARY KEY, slug TEXT, enSlug TEXT); CREATE TABLE tags (id INTEGER PRIMARY KEY, name TEXT, slug TEXT, enName TEXT, enSlug TEXT, indexable INTEGER); CREATE TABLE posts (id INTEGER PRIMARY KEY, title TEXT, slug TEXT, categoryId INTEGER, language TEXT, published INTEGER, content TEXT); CREATE TABLE post_tags (postId INTEGER, tagId INTEGER);');
-for(const [id,slug,enSlug] of [[1,"hk-vps","hong-kong-vps"],[2,"usa-vps","us-vps"],[3,"jp-vps","japan-vps"],[4,"kr-vps","korea-vps"],[5,"fuwuqi","china-servers"]])database.run('INSERT INTO categories VALUES (?,?,?)',[id,slug,enSlug]);
-for(const row of [[1,"CN2 GIA","cn2-gia","CN2 GIA","cn2-gia",1],[2,"CMI","cmi",null,null,1],[3,"CMIN2","cmin2","CMIN2","cmin2",0],[4,"AS9929","as9929","AS9929","as9929",1],[5,"CN2 GIA marketing","cn2-gia-marketing",null,null,1]])database.run('INSERT INTO tags VALUES (?,?,?,?,?,?)',row);
-let nextId=1;
-function put(categoryId,language,tagIds=[],overrides={}){
- const row={id:nextId++,title:"Saved title",slug:"article-"+nextId,categoryId,language,published:1,content:"Complete prose. ".repeat(40),...overrides};
- database.run('INSERT INTO posts VALUES (?,?,?,?,?,?,?)',Object.values(row));
- for(const tagId of tagIds)database.run('INSERT INTO post_tags VALUES (?,?)',[row.id,tagId]);
-}
-// Far more than nine articles: qualification must not be inferred from a feed.
-for(const lang of ["zh","en"]){for(let i=0;i<3;i++)put(1,lang,[1,3,4]);for(let i=0;i<15;i++)put(2,lang,[5]);}
-for(let i=0;i<3;i++)put(3,"zh",[2]);
-for(let i=0;i<2;i++)put(3,"en",[2]);
-for(let i=0;i<3;i++)put(4,"zh",[]);
-for(let i=0;i<3;i++)put(5,"zh",[]);
-for(const patch of [{published:0},{title:" "},{slug:" "},{content:"short"}])put(3,"en",[2],patch);
-let statements=0,fail=false;const cacheTags=new Set();
-const readDb=drizzle(async(query,params)=>{
- statements++;if(fail)throw new Error("Fixture database failure");
- return {rows:database.query(query.replaceAll("char_length(","length(").replaceAll("btrim(","trim(")).values(...params.map(value=>typeof value==="boolean"?Number(value):value))};
-});
-mock.module("@fwqgo/db",()=>({readDb}));
-mock.module("next/cache",()=>({cacheLife(){},cacheTag(...tags){tags.forEach(tag=>cacheTags.add(tag));},revalidatePath(){},revalidateTag(){},updateTag(){}}));
-const {getHomepageTopics}=await import("./src/features/public/data/homepage-topics.ts");
-try{
- const zh=await getHomepageTopics("zh");assert.equal(statements,4,"Two entity reads plus two grouped corpus counts");
- assert.deepEqual(zh.regions.map(x=>x.href),["hk-vps","usa-vps","jp-vps","kr-vps"].map(slug=>"/fwq/"+slug+"/page/1"));
- assert.equal(zh.regions[0].label,"中国香港");assert.deepEqual(zh.lines.map(x=>x.label),["CN2 GIA","CMI","AS9929"]);
- const en=await getHomepageTopics("en");assert.equal(statements,8);
- assert.deepEqual(en.regions.map(x=>x.href),["/en/fwq/hong-kong-vps/page/1","/en/fwq/us-vps/page/1"]);
- assert.equal(en.regions[0].label,"Hong Kong, China");assert.deepEqual(en.lines.map(x=>x.href),["/en/fwq/tags/cn2-gia/page/1","/en/fwq/tags/as9929/page/1"]);
- database.run('UPDATE tags SET name=?,enName=NULL,enSlug=NULL WHERE id=4',["中文线路"]);
- assert.equal((await getHomepageTopics("en")).lines.length,1,"Missing English identity must not leak Chinese labels");
- for(const tag of ["homepage","posts","categories","tags"])assert.ok(cacheTags.has(tag),tag);
- database.exec('DELETE FROM posts;');assert.deepEqual(await getHomepageTopics("zh"),{regions:[],lines:[]});
- fail=true;await assert.rejects(getHomepageTopics("zh"),"Database failures must propagate");
 }finally{database.close();}
 `,
   });
@@ -284,10 +223,8 @@ assert.ok(en.categories[2].description?.startsWith("Articles, reviews, and buyin
 const blank=buildPublicNav({language:"en",copy:headerCopy.en,categories:[{id:96,name:"空白分类",slug:"blank-category",description:"中文描述",enName:"   ",enSlug:"  ",enDescription:"   ",zhPublishedPostCount:1,enPublishedPostCount:1}]});
 assert.equal(blank.categories[0].label,"空白分类");
 assert.equal(blank.categories[0].href,"/en/fwq/blank-category/page/1");
-
-// 非分类项不受影响：比价入口故意不带语言前缀，工具项带前缀。
-assert.deepEqual(en.deals.map((item)=>item.href),["/servers","/servers/hong-kong","/servers/united-states","/servers/cheap-vps"]);
-assert.deepEqual(en.tools.map((item)=>item.href),["/en/tools/server-sizing","/en/tools/network-lines"]);
+assert.equal(en.latest.href,"/en/fwq/page/1");
+assert.equal(en.search.href,"/search?lang=en");
 `,
   });
   assert.equal(
@@ -324,8 +261,6 @@ assert.equal(href("/en/fwq/page/3","zh"),"/fwq/page/3");
 // 阳性对照：这几类 slug 两棵树相同，映射必须保留。
 assert.equal(href("/about","en"),"/en/about");
 assert.equal(href("/en/terms","zh"),"/terms");
-assert.equal(href("/knowledge/foo","en"),"/en/knowledge");
-assert.equal(href("/en/knowledge/bar","zh"),"/knowledge");
 assert.equal(href("/search","en"),"/search?lang=en");
 assert.equal(href("/search","zh","lang=en&q=x"),"/search?q=x");
 
@@ -384,76 +319,6 @@ for (const node of serialized) {
   );
 });
 
-void test("collection queries preserve canonical links and leave unmapped labels as text", () => {
-  const result = spawnSync(process.execPath, ["--no-env-file", "-"], {
-    cwd: process.cwd(),
-    encoding: "utf8",
-    timeout: 15_000,
-    input: String.raw`
-import assert from "node:assert/strict";
-import React from "react";
-import {renderToStaticMarkup} from "react-dom/server";
-import * as cheerio from "cheerio";
-import {Database} from "bun:sqlite";
-import {getTableColumns, getTableName} from "drizzle-orm";
-import {drizzle} from "drizzle-orm/pg-proxy";
-import {mock} from "bun:test";
-import {affServiceProviders, serverRegions, serverNetworkLines, serverOffers} from "./packages/db/schema.ts";
-const database = new Database(":memory:");
-// Run the real projection, joins/subqueries and row mapping against SQL.
-for (const table of [affServiceProviders, serverRegions, serverNetworkLines, serverOffers]) {
-  const columns = Object.values(getTableColumns(table)).map(column =>
-    '"' + column.name + '" ' + (["number", "boolean"].includes(column.dataType) ? "NUMERIC" : "TEXT"));
-  database.exec('CREATE TABLE "' + getTableName(table) + '" (' + columns.join(", ") + ')');
-}
-function insert(table, row) {
-  const keys = Object.keys(row);
-  database.run('INSERT INTO "' + table + '" (' + keys.map(key => '"' + key + '"').join(",") + ') VALUES (' + keys.map(() => '?').join(",") + ')', Object.values(row));
-}
-insert("aff_service_providers", {id:1, name:"Fixture Provider", slug:"fixture-provider"});
-insert("server_regions", {id:1, name:"美国", enName:"United States", slug:"united-states", active:1});
-insert("server_network_lines", {id:1, name:"CN2 GIA", slug:"cn2-gia", active:1});
-const offer = {id:1, title:"Fixture VPS", slug:"fixture-vps", providerId:1, providerName:"Fixture Provider", regionId:1, region:"美国", lineId:1, lineType:"CN2 GIA", priceAmount:"5", monthlyPriceUsd:"5", currency:"USD", billingCycle:"monthly", purchaseUrl:"https://example.test/buy", status:"in_stock", visible:1, featured:0, createdAt:"2026-09-01T00:00:00Z"};
-insert("server_offers", offer);
-const readDb = drizzle(async (query, params) => ({rows:database.query(query).values(...params.map(value => typeof value === "boolean" ? Number(value) : value))}));
-mock.module("@fwqgo/db", () => ({db:readDb, readDb}));
-mock.module("next/cache", () => ({cacheLife(){}, unstable_cache:fn=>fn}));
-mock.module("@fwqgo/cache/tags", () => ({cacheTags:{serverOffers:"offers"}, tagCache(){}, revalidateSiteContent(){}}));
-mock.module("@fwqgo/auth/session", () => ({requireAdminSession(){throw new Error("Unexpected admin mutation");}}));
-const {getServerOfferCollection} = await import("./src/server/offers/server-offers.ts");
-const {ServerOfferTable} = await import("./src/features/public/components/server-offer-table.tsx");
-const selector = 'a[href^="/servers/providers/"],a[href^="/servers/regions/"],a[href^="/servers/lines/"]';
-function render(offers) {return cheerio.load(renderToStaticMarkup(React.createElement(ServerOfferTable, {offers})));}
-try {
-  for (const [kind, slug] of [["provider", "fixture-provider"], ["region", "united-states"], ["line", "cn2-gia"]]) {
-    const data = await getServerOfferCollection({kind, value:slug});
-    assert.ok(data, kind);
-    const row = data.offers[0];
-    assert.equal(row.providerSlug, "fixture-provider");
-    assert.equal(row.regionSlug, "united-states");
-    assert.equal(row.lineSlug, "cn2-gia");
-    assert.equal(row.regionEnName, "United States");
-    const $ = render(data.offers);
-    for (const href of ["/servers/providers/fixture-provider", "/servers/regions/united-states", "/servers/lines/cn2-gia"]) {
-      assert.equal($('a[href="' + href + '"]').length, 2, kind + ": desktop and mobile links " + href);
-    }
-  }
-  // The provider is mapped, while region/line retain source labels without dictionary IDs.
-  database.run('UPDATE server_offers SET "regionId" = NULL, "lineId" = NULL');
-  const partial = await getServerOfferCollection({kind:"provider", value:"fixture-provider"});
-  assert.equal(partial.offers[0].regionSlug, null);
-  assert.equal(partial.offers[0].lineSlug, null);
-  const $ = render(partial.offers);
-  assert.equal($(selector).length, 2, "Only the provider stays linked in both layouts");
-  assert.ok($.text().includes("美国"));
-  assert.ok($.text().includes("CN2 GIA"));
-  assert.equal(await getServerOfferCollection({kind:"provider", value:"unknown-provider"}), null);
-} finally {database.close();}
-`,
-  });
-  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-});
-
 function runA11yFixture(source: string) {
   const cwd = mkdtempSync(path.join(tmpdir(), "fwqgo-a11y-"));
   try {
@@ -475,18 +340,11 @@ function runA11yFixture(source: string) {
 }
 
 void test("a11y guard rejects a missing search label after an arrow callback", () => {
-  const source = readFileSync(
-    "src/features/public/components/server-offer-table.tsx",
-    "utf8",
-  );
-  const labelled = runA11yFixture(source);
+  const labelledSource =
+    '<Input type="search" onChange={(e) => setQ(e.target.value)} aria-label="Search articles" placeholder="Search" />';
+  const labelled = runA11yFixture(labelledSource);
   assert.equal(labelled.status, 0, `${labelled.stdout}\n${labelled.stderr}`);
-  const unlabelled = source.replace("aria-label={copy.searchLabel}", "");
-  assert.notEqual(
-    unlabelled,
-    source,
-    "The regression must remove the real search label",
-  );
+  const unlabelled = labelledSource.replace('aria-label="Search articles"', "");
   const result = runA11yFixture(unlabelled);
   assert.equal(result.status, 1, `${result.stdout}\n${result.stderr}`);
   assert.match(result.stderr, /搜索框只有 placeholder，没有可访问名称/);
@@ -603,10 +461,7 @@ void test("public routes use the shared link policy including pagination and bod
       );
     }
   }
-  for (const file of [
-    "src/features/public/lib/article-presentation.ts",
-    "src/features/public/routes/knowledge/[slug]/page.tsx",
-  ]) {
+  for (const file of ["src/features/public/lib/article-presentation.ts"]) {
     assert.ok(
       readFileSync(file, "utf8").includes("openPublicContentLinksInNewTabs("),
       `${file}: rendered content links need the public policy`,

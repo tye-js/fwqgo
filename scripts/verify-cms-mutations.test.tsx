@@ -166,16 +166,11 @@ if(scenario.finalStatus==="removed")assert.equal(row(),undefined);else assert.eq
   }
 });
 
-void test("uncertain cover retries still require confirmation and supplier retries describe a new run", () => {
+void test("uncertain cover retries still require confirmation", () => {
   interact(String.raw`
 initialResult=makeResult([makeTask(1,"cover","uncertain")]);await mount();await act(async()=>button(row(),"确认后重试").click());assert.equal(fx.calls.length,0);assert.equal(status(row()),"结果不确定");
 await act(async()=>button(document,"我已确认，继续重试").click());assert.equal(status(row()),"正在提交重试");await settleAction({success:true});assert.equal(status(row()),"已加入队列");
 await deliver(makeResult([{...makeTask(1,"cover","pending"),error:null}]));assert.equal(status(row()),"排队");
-`);
-  interact(String.raw`
-initialResult=makeResult([makeTask(1,"offer")]);await mount();await act(async()=>button(row(),"重试").click());await settleAction({success:true,message:"复用已有排队任务"});
-assert.equal(status(row()),"已提交新运行");assert.ok(row().textContent.includes("新的采集运行已提交"));assert.ok(!row().textContent.includes("上次执行失败"));
-await deliver(makeResult([makeTask(1,"offer"),{...makeTask(3,"offer","running"),error:null}]));assert.equal(status(row()),"失败");assert.equal(status(row(3)),"运行中");
 `);
 });
 

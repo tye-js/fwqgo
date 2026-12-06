@@ -28,10 +28,10 @@ export function TrustDocumentPage({
   language: PublicLanguage;
 }) {
   const english = language === "en";
-  const primaryHref = english ? "/en/knowledge" : "/servers";
-  const primaryLabel = english ? "Browse the knowledge base" : "浏览服务器比价";
-  const secondaryHref = english ? "/en/fwq/page/1" : "/knowledge";
-  const secondaryLabel = english ? "Read the latest articles" : "打开知识库";
+  const primaryHref = english ? "/en/fwq/page/1" : "/fwq/page/1";
+  const primaryLabel = english ? "Read the latest articles" : "浏览最新文章";
+  const secondaryHref = english ? "/search?lang=en" : "/search";
+  const secondaryLabel = english ? "Search articles" : "站内搜索";
 
   return (
     <main id="main-content" className="min-w-0 flex-1">

@@ -10,7 +10,6 @@ import {
 import ArticleCard from "@/features/public/components/article-card";
 import { LatestPostsSidebar } from "@/features/public/components/latest-posts-sidebar";
 import PageCard from "@/features/public/components/page-card";
-import { RelatedServerOfferCards } from "@/features/public/components/related-server-offer-cards";
 import { PaginationComponent } from "@/features/shared/components/pagination";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -21,21 +20,11 @@ import { notFound } from "next/navigation";
 import { Compass } from "lucide-react";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { getServerOffersByKeywords } from "@/server/offers/server-offers";
 
 function getSiteUrl() {
   return (process.env.NEXT_PUBLIC_URL ?? "https://fwqgo.com").replace(
     /\/+$/,
     "",
-  );
-}
-
-function splitKeywords(value: string | null | undefined) {
-  return (
-    value
-      ?.split(/[,，、\s]+/)
-      .map((item) => item.trim())
-      .filter(Boolean) ?? []
   );
 }
 
@@ -62,18 +51,11 @@ const CategoryPageContent = async ({
     totalPage,
   } = await resolveCategoryPage(params.category, params.pageNo, "zh");
 
-  const [
-    { data: posts, error: postsError },
-    { data: latestPosts },
-    relatedOffers,
-  ] = await Promise.all([
-    getPostsWithTagsByCategoryId(category.id, pageNo),
-    getLatestPostsForSidebar(),
-    getServerOffersByKeywords({
-      keywords: [category.name, ...splitKeywords(category.keywords)],
-      limit: 6,
-    }),
-  ]);
+  const [{ data: posts, error: postsError }, { data: latestPosts }] =
+    await Promise.all([
+      getPostsWithTagsByCategoryId(category.id, pageNo),
+      getLatestPostsForSidebar(),
+    ]);
 
   const categoryInfo = {
     kind: "分类页",
@@ -117,10 +99,6 @@ const CategoryPageContent = async ({
       />
       <div className="space-y-5">
         {category && <PageCard {...categoryInfo} />}
-        <RelatedServerOfferCards
-          title={`${category.name}相关套餐`}
-          offers={relatedOffers}
-        />
         <div className="space-y-4">
           {posts.length > 0 ? (
             posts.map((post) => (

@@ -6,24 +6,12 @@ import {
   isPublicTagIndexable,
   publicTaxonomyAlternates,
 } from "@fwqgo/core/public-content-policy";
-import { publicKnowledgeCondition } from "@/server/knowledge/public-knowledge-policy";
 import { resolveEnglishTagIdentity } from "@fwqgo/core/taxonomy";
 import { unstable_cache } from "next/cache";
 import { connection } from "next/server";
 import { cacheTags } from "@fwqgo/cache/tags";
-import {
-  categories,
-  knowledgeArticles,
-  postTags,
-  posts,
-  serverOffers,
-  tags,
-} from "@fwqgo/db/schema";
+import { categories, postTags, posts, tags } from "@fwqgo/db/schema";
 import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
-import {
-  getServerOfferCollectionIndex,
-  offerTopics,
-} from "@/server/offers/server-offers";
 import { publicPostCondition } from "@/server/posts/public-post-policy";
 import { TRUST_PAGE_SLUGS } from "@/features/public/lib/site-contact";
 
@@ -136,15 +124,6 @@ ${[
   sitemapEntry({
     loc: `${baseUrl}/sitemap-tags.xml`,
   }),
-  sitemapEntry({
-    loc: `${baseUrl}/sitemap-servers.xml`,
-  }),
-  sitemapEntry({
-    loc: `${baseUrl}/sitemap-knowledge.xml`,
-  }),
-  sitemapEntry({
-    loc: `${baseUrl}/sitemap-tools.xml`,
-  }),
 ].join("")}
 </sitemapindex>`;
 }
@@ -249,60 +228,6 @@ async function buildSitemapCoreXml() {
           alternates,
         }),
       ];
-    }),
-  ]);
-}
-
-export async function sitemapToolsGET() {
-  return xmlResponse(
-    await cachedSitemapXml(
-      "tools",
-      [cacheTags.networkExperience, cacheTags.serverSizing],
-      buildSitemapToolsXml,
-    ),
-  );
-}
-
-async function buildSitemapToolsXml() {
-  const baseUrl = getBaseUrl();
-  const zhSizing = `${baseUrl}/tools/server-sizing`;
-  const enSizing = `${baseUrl}/en/tools/server-sizing`;
-  const zhLines = `${baseUrl}/tools/network-lines`;
-  const enLines = `${baseUrl}/en/tools/network-lines`;
-  const sizingAlternates = [
-    { hreflang: "zh-CN", href: zhSizing },
-    { hreflang: "en", href: enSizing },
-    { hreflang: "x-default", href: zhSizing },
-  ];
-  const linesAlternates = [
-    { hreflang: "zh-CN", href: zhLines },
-    { hreflang: "en", href: enLines },
-    { hreflang: "x-default", href: zhLines },
-  ];
-  return renderUrlset([
-    urlEntry({
-      loc: zhSizing,
-      changefreq: "monthly",
-      priority: "0.65",
-      alternates: sizingAlternates,
-    }),
-    urlEntry({
-      loc: enSizing,
-      changefreq: "monthly",
-      priority: "0.6",
-      alternates: sizingAlternates,
-    }),
-    urlEntry({
-      loc: zhLines,
-      changefreq: "weekly",
-      priority: "0.65",
-      alternates: linesAlternates,
-    }),
-    urlEntry({
-      loc: enLines,
-      changefreq: "weekly",
-      priority: "0.6",
-      alternates: linesAlternates,
     }),
   ]);
 }
@@ -456,108 +381,6 @@ async function buildSitemapEnglishXml() {
   ];
 
   return renderUrlset(entries);
-}
-
-export async function sitemapKnowledgeGET() {
-  await connection();
-  return xmlResponse(
-    await cachedSitemapXml(
-      "knowledge",
-      [cacheTags.knowledge],
-      buildSitemapKnowledgeXml,
-    ),
-  );
-}
-
-async function buildSitemapKnowledgeXml() {
-  const baseUrl = getBaseUrl();
-  const rows = await readDb
-    .select({
-      id: knowledgeArticles.id,
-      slug: knowledgeArticles.slug,
-      language: knowledgeArticles.language,
-      translationSourceArticleId: knowledgeArticles.translationSourceArticleId,
-      contentUpdatedAt: knowledgeArticles.contentUpdatedAt,
-    })
-    .from(knowledgeArticles)
-    .where(publicKnowledgeCondition())
-    .orderBy(
-      desc(knowledgeArticles.contentUpdatedAt),
-      desc(knowledgeArticles.id),
-    );
-  const chineseRows = rows.filter((row) => row.language === "zh");
-  const englishRows = rows.filter((row) => row.language === "en");
-  const chineseById = new Map(chineseRows.map((row) => [row.id, row]));
-  const englishBySourceId = new Map(
-    englishRows.flatMap((row) =>
-      row.translationSourceArticleId
-        ? [[row.translationSourceArticleId, row] as const]
-        : [],
-    ),
-  );
-  const latestChineseDate = getLatestDateValue(
-    chineseRows.map((row) => row.contentUpdatedAt),
-  );
-  const latestEnglishDate = getLatestDateValue(
-    englishRows.map((row) => row.contentUpdatedAt),
-  );
-  const indexAlternates = [
-    { hreflang: "zh-CN", href: `${baseUrl}/knowledge` },
-    { hreflang: "en", href: `${baseUrl}/en/knowledge` },
-    { hreflang: "x-default", href: `${baseUrl}/knowledge` },
-  ];
-
-  return renderUrlset([
-    urlEntry({
-      loc: `${baseUrl}/knowledge`,
-      lastmod: latestChineseDate,
-      changefreq: "weekly",
-      priority: "0.75",
-      alternates: indexAlternates,
-    }),
-    urlEntry({
-      loc: `${baseUrl}/en/knowledge`,
-      lastmod: latestEnglishDate,
-      changefreq: "weekly",
-      priority: "0.7",
-      alternates: indexAlternates,
-    }),
-    ...rows.map((article) => {
-      const isEnglish = article.language === "en";
-      const articleUrl = `${baseUrl}${isEnglish ? "/en" : ""}/knowledge/${encodeURIComponent(article.slug)}`;
-      const pairedArticle = isEnglish
-        ? article.translationSourceArticleId
-          ? chineseById.get(article.translationSourceArticleId)
-          : null
-        : englishBySourceId.get(article.id);
-      const chineseUrl = isEnglish
-        ? pairedArticle
-          ? `${baseUrl}/knowledge/${encodeURIComponent(pairedArticle.slug)}`
-          : null
-        : articleUrl;
-      const englishUrl = isEnglish
-        ? articleUrl
-        : pairedArticle
-          ? `${baseUrl}/en/knowledge/${encodeURIComponent(pairedArticle.slug)}`
-          : null;
-      const alternates =
-        chineseUrl && englishUrl
-          ? [
-              { hreflang: "zh-CN", href: chineseUrl },
-              { hreflang: "en", href: englishUrl },
-              { hreflang: "x-default", href: chineseUrl },
-            ]
-          : undefined;
-
-      return urlEntry({
-        loc: articleUrl,
-        lastmod: article.contentUpdatedAt,
-        changefreq: "monthly",
-        priority: isEnglish ? "0.65" : "0.7",
-        alternates,
-      });
-    }),
-  ]);
 }
 
 export async function sitemapCategoriesGET() {
@@ -751,81 +574,4 @@ async function buildSitemapTagsXml() {
       ];
     }),
   );
-}
-
-export async function sitemapServersGET() {
-  await connection();
-  return xmlResponse(
-    await cachedSitemapXml(
-      "servers",
-      [cacheTags.serverOffers],
-      buildSitemapServersXml,
-    ),
-  );
-}
-
-async function buildSitemapServersXml() {
-  const baseUrl = getBaseUrl();
-  const [[latestOffer], collections] = await Promise.all([
-    readDb
-      .select({
-        updatedAt: serverOffers.updatedAt,
-        createdAt: serverOffers.createdAt,
-      })
-      .from(serverOffers)
-      .where(eq(serverOffers.visible, true))
-      .orderBy(
-        desc(
-          sql`coalesce(${serverOffers.updatedAt}, ${serverOffers.createdAt})`,
-        ),
-      )
-      .limit(1),
-    getServerOfferCollectionIndex(120),
-  ]);
-  const lastmod = getLatestDateValue([
-    latestOffer?.updatedAt,
-    latestOffer?.createdAt,
-  ]);
-  const collectionEntries = [
-    ...collections.providers.map((item) => ({
-      loc: `${baseUrl}/servers/providers/${encodeURIComponent(item.value)}`,
-      lastmod: item.updatedAt ?? lastmod,
-      priority: "0.72",
-    })),
-    ...collections.regions.map((item) => ({
-      loc: `${baseUrl}/servers/regions/${encodeURIComponent(item.value)}`,
-      lastmod: item.updatedAt ?? lastmod,
-      priority: "0.74",
-    })),
-    ...collections.lines.map((item) => ({
-      loc: `${baseUrl}/servers/lines/${encodeURIComponent(item.value)}`,
-      lastmod: item.updatedAt ?? lastmod,
-      priority: "0.72",
-    })),
-  ];
-
-  return renderUrlset([
-    urlEntry({
-      loc: `${baseUrl}/servers`,
-      lastmod,
-      changefreq: "daily",
-      priority: "0.9",
-    }),
-    ...offerTopics.map((topic) =>
-      urlEntry({
-        loc: `${baseUrl}/servers/${encodeURIComponent(topic.slug)}`,
-        lastmod,
-        changefreq: "daily",
-        priority: "0.85",
-      }),
-    ),
-    ...collectionEntries.map((entry) =>
-      urlEntry({
-        loc: entry.loc,
-        lastmod: entry.lastmod,
-        changefreq: "daily",
-        priority: entry.priority,
-      }),
-    ),
-  ]);
 }

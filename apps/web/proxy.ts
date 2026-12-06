@@ -6,33 +6,14 @@ import {
   parsePublicResourceRoute,
   type PublicResourceRoute,
 } from "@fwqgo/core/public-route-policy";
-import {
-  getKnowledgeIndexRewritePath,
-  isKnowledgeIndexRenderPath,
-} from "@fwqgo/core/knowledge-index";
 import { resolvePublicResourcePath } from "@/server/seo/public-route-guard";
 
 const DEFAULT_CMS_ORIGIN = "https://cms.fwqgo.com";
-/**
- * Index pages whose anonymous canonical HTML may be shared-cached by the outer
- * proxy. The homepage and the offer hub carry the strongest internal links on
- * the site and hold no per-visitor state, so they belong to the same class as
- * the article pages that already opt in.
- */
-const SHARED_CACHE_INDEX_PATHS = new Set(["/", "/en", "/servers"]);
-/**
- * Collection and taxonomy routes are listings of already-published content.
- * They add a marker only; the outer proxy still verifies the final status,
- * content type and absence of Set-Cookie before applying a shared policy.
- */
+const SHARED_CACHE_INDEX_PATHS = new Set(["/", "/en"]);
 const SHARED_CACHE_ROUTE_KINDS = new Set<PublicResourceRoute["kind"]>([
   "archive",
   "category",
   "tag",
-  "provider",
-  "region",
-  "line",
-  "server_topic",
 ]);
 const ARTICLE_STATIC_SHELL_PATHS = new Set([
   "/fwq/posts/__fwqgo_article_static_shell__",
@@ -114,10 +95,6 @@ export async function proxy(request: NextRequest) {
   const primaryRedirect = getPrimaryPublicRedirectUrl(request);
   if (primaryRedirect) return NextResponse.redirect(primaryRedirect, 301);
 
-  if (isKnowledgeIndexRenderPath(request.nextUrl.pathname)) {
-    return publicErrorResponse(request, 404);
-  }
-
   if (ARTICLE_STATIC_SHELL_PATHS.has(request.nextUrl.pathname)) {
     return new NextResponse(null, {
       status: 404,
@@ -144,29 +121,10 @@ export async function proxy(request: NextRequest) {
   if (request.method === "GET" || request.method === "HEAD") {
     if (SHARED_CACHE_INDEX_PATHS.has(pathname)) {
       const response = NextResponse.next();
-      if (pathname === "/servers" && request.nextUrl.search) {
-        response.headers.set("X-Robots-Tag", "noindex, follow");
-      }
       if (!isPublicHtmlRequest(request)) return markRequestPrivate(response);
       // This is eligibility, not a cache policy. The outer proxy must also
       // verify final status 200, HTML content type and no Set-Cookie.
       response.headers.set("X-Fwqgo-Cacheable-Public", "1");
-      return response;
-    }
-
-    const knowledgeRenderPath = getKnowledgeIndexRewritePath(request.nextUrl);
-    if (knowledgeRenderPath) {
-      // NextURL normalizes loopback hostnames to localhost. Keep the original
-      // origin so this stays an internal rewrite and does not re-enter proxy.
-      const target = new URL(request.url);
-      target.pathname = knowledgeRenderPath;
-      const response = NextResponse.rewrite(target);
-      // Next.js determines the final successful HTML policy. Never attach a
-      // positive CDN policy before the downstream response status is known.
-      if (!isPublicHtmlRequest(request)) return markRequestPrivate(response);
-      // The outer proxy must still validate the final status, content type
-      // and absence of Set-Cookie before applying a shared HTML policy.
-      response.headers.set("X-Fwqgo-Cacheable-Knowledge", "1");
       return response;
     }
 

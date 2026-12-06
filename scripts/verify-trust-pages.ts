@@ -138,14 +138,6 @@ for (const file of trustRenderers) {
   }
 }
 
-// 4. The English About page may only advertise capabilities that the English
-//    tree can actually serve; pointing at a Chinese-only table is acceptable
-//    only where the shared footer already does the same thing.
-assert.ok(
-  staticRoutes.has("/servers"),
-  "the shared offer comparison route /servers is missing",
-);
-
 console.log(
   `Trust pages verified: ${TRUST_PAGE_SLUGS.length} slugs across ${LANGUAGES.length} languages, ${staticRoutes.size} static routes.`,
 );

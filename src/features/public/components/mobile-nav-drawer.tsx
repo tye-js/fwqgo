@@ -24,13 +24,10 @@ import {
   ChevronDown,
   ChevronRight,
   Layers3,
-  Cpu,
   Globe2,
   Menu,
   Search,
-  Server,
   ShieldCheck,
-  Wrench,
   type LucideIcon,
 } from "lucide-react";
 
@@ -110,9 +107,6 @@ const MOBILE_TRUST_LINKS: Array<{
     en: "Affiliate Disclosure",
   },
 ];
-
-/** 工具项图标，顺序与 `public-nav.ts` 的 `TOOL_PATHS` 一致。 */
-const TOOL_ICONS = [Cpu, Globe2] as const;
 
 function MobileNavLink({
   children,
@@ -253,26 +247,12 @@ export function MobileNavDrawer({
             />
           </MobileNavLink>
 
-          <MobileNavGroup
-            title={copy.dealsTitle}
-            icon={Server}
-            defaultOpen
-            primary
-          >
-            {nav.deals.map((link) => (
-              <MobileNavLink
-                key={link.href}
-                href={link.href}
-                prefetch
-                className={sheetLinkStrong}
-              >
-                {link.label}
-              </MobileNavLink>
-            ))}
-          </MobileNavGroup>
-
           {nav.categories.length > 0 ? (
-            <MobileNavGroup title={copy.articleCategories} icon={Layers3}>
+            <MobileNavGroup
+              title={copy.articleCategories}
+              icon={Layers3}
+              defaultOpen
+            >
               {nav.categories.map((link) => (
                 <MobileNavLink
                   key={link.href}
@@ -290,43 +270,6 @@ export function MobileNavDrawer({
               {copy.errorDescription}
             </p>
           ) : null}
-
-          {nav.knowledge ? (
-            <MobileNavLink
-              href={nav.knowledge.href}
-              prefetch
-              className={sheetLinkStrong}
-            >
-              <BookOpen
-                className="size-4 shrink-0 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <span className="flex-1">{nav.knowledge.label}</span>
-              <ChevronRight
-                className="size-4 shrink-0 text-muted-foreground"
-                aria-hidden="true"
-              />
-            </MobileNavLink>
-          ) : null}
-
-          <MobileNavGroup title={copy.toolsTitle} icon={Wrench}>
-            {nav.tools.map((link, index) => {
-              const Icon = TOOL_ICONS[index] ?? Cpu;
-              return (
-                <MobileNavLink
-                  key={link.href}
-                  href={link.href}
-                  className={sheetLinkStrong}
-                >
-                  <Icon
-                    className="size-4 shrink-0 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                  {link.label}
-                </MobileNavLink>
-              );
-            })}
-          </MobileNavGroup>
 
           <MobileNavLink
             href={nav.search.href}

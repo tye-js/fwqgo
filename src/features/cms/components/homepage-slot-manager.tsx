@@ -326,7 +326,7 @@ function SlotEditor({
               defaultValue={slot?.targetUrl ?? ""}
               placeholder={
                 contentType === "image_link"
-                  ? "必填：/servers 或 https://..."
+                  ? "必填：/fwq/posts/... 或 https://..."
                   : "留空使用内容默认链接"
               }
               className="min-h-11"

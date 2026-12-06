@@ -162,8 +162,8 @@ assert.match(sidebar, /transition-\[left,right,width\][^"\n]*lg:flex/);
 assert.doesNotMatch(sidebar, /text-sidebar-foreground md:block/);
 assert.equal(
   cmsAppRoutePages.length,
-  33,
-  "Expected the complete CMS page route set",
+  25,
+  "Expected the complete CMS page route set (excluding removed servers/knowledge/provider workspaces)",
 );
 assert.match(adminLayout, /cms-theme min-h-dvh/);
 assert.match(adminLayout, /SidebarInset className="min-w-0"/);
@@ -187,7 +187,7 @@ assert.match(
   /@media \(max-width: 767px\)[\s\S]*input,[\s\S]*textarea,[\s\S]*select[\s\S]*font-size: 1rem !important/,
 );
 
-assert.ok(responsiveTableCount >= 20, "Expected all wide CMS tables to opt in");
+assert.ok(responsiveTableCount >= 10, "Expected all wide CMS tables to opt in");
 assert.match(table, /mobileLabels\?: string\[\]/);
 assert.match(table, /viewportLabel\?: string/);
 assert.match(table, /TableViewport/);

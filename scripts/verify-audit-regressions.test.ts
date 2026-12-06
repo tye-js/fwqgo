@@ -198,19 +198,6 @@ assert.equal((await savePostEdits(input)).status,401);
 `);
 });
 
-void test("topic database failures remain errors instead of cacheable empty inventories", () => {
-  isolated(String.raw`
-import assert from "node:assert/strict";
-import { mock } from "bun:test";
-const db={select() {throw new Error("Fixture database unavailable");}};
-mock.module("@fwqgo/db", () => ({db,readDb:db}));
-mock.module("next/cache", () => ({cacheLife() {},cacheTag() {},revalidatePath() {},revalidateTag() {},updateTag() {},unstable_cache:fn=>fn}));
-const {getServerOfferTopic}=await import("./src/server/offers/server-offers.ts");
-assert.equal(await getServerOfferTopic("missing-topic"),null);
-await assert.rejects(getServerOfferTopic("hong-kong"),error=>error.cause?.message==="Fixture database unavailable");
-`);
-});
-
 void test("image replacement versions published references and rolls files back on database failure", () => {
   isolated(String.raw`
 import assert from "node:assert/strict";

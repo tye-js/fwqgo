@@ -53,7 +53,6 @@ import {
 } from "@/lib/admin-toast";
 import { type AffManData, type AffProviderTableData } from "@/types";
 import { useUrlQueryUpdater } from "@/features/cms/hooks/use-url-query-updater";
-import { ProviderProfileSheet } from "@/features/cms/components/provider-profile-sheet";
 import {
   getArticleAffiliateConfigState,
   getProviderOfferAffiliateConfigState,
@@ -544,7 +543,7 @@ export default function AffManTable({
   const [isAdd, setIsAdd] = useState(false);
   const [isAddSave, setIsAddSave] = useState(false);
   const [isBulkDeleting, setIsBulkDeleting] = useState(false);
-  const [activeProviderId, setActiveProviderId] = useState<number | null>(null);
+  const [, setActiveProviderId] = useState<number | null>(null);
   const resultKey = JSON.stringify([pageNo, initialQuery, filter, sortValue]);
   const [previousResultKey, setPreviousResultKey] = useState(resultKey);
 
@@ -638,8 +637,6 @@ export default function AffManTable({
   }, [initialQuery, isComposing, isSearchPending, query, updateUrlQuery]);
 
   const sortedData = data;
-  const activeProvider =
-    data.find((provider) => provider.id === activeProviderId) ?? null;
 
   const allFilteredSelected =
     sortedData.length > 0 &&
@@ -1368,16 +1365,6 @@ export default function AffManTable({
           </Table>
         </div>
       )}
-
-      {activeProvider ? (
-        <ProviderProfileSheet
-          provider={activeProvider}
-          open
-          onOpenChange={(nextOpen) => {
-            if (!nextOpen) setActiveProviderId(null);
-          }}
-        />
-      ) : null}
     </div>
   );
 }

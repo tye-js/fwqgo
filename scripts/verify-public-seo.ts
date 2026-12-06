@@ -131,7 +131,6 @@ for (const path of [
 for (const path of [
   "/fwq/page/-1",
   "/fwq/posts/a%2Fb",
-  "/en/knowledge/%00",
   "/fwq/tags/%ZZ/page/1",
 ]) {
   assert.equal(parsePublicResourceRoute(path), null);
@@ -231,49 +230,6 @@ for (const invariant of [
     `Missing slug history protection: ${invariant}`,
   );
 }
-// A collection page exists only for a canonical entity slug. The offer rows
-// carry the upstream marketing text ("United States", "CMIN2 / CU9929", a
-// provider name), so falling back to it put crawlable 404s on /servers, which
-// is listed in sitemap-servers.xml.
-//
-// 2026-09-28：这条规则原先在 server-inventory-results.tsx 与 server-offer-table.tsx
-// 里**各写了一份**，而这份守卫只盯了前者 —— 于是后者继续用展示原文拼链接，
-// 又在专题页/目录页产生 404（实测爬站抓到 4 个）。现在规则只有一处实现
-// （server-collection-link.tsx），守卫改成：盯住共享组件，并断言两个消费方
-// 都不再自己拼 href、都必须走共享组件。
-const collectionLinkSource = readFileSync(
-  "src/features/public/components/server-collection-link.tsx",
-  "utf8",
-);
-assert.ok(
-  collectionLinkSource.includes("export function ServerCollectionLink("),
-  "Offer rows must render a collection label without a canonical slug as plain text",
-);
-
-const COLLECTION_LINK_CONSUMERS = [
-  "src/features/public/components/server-inventory-results.tsx",
-  "src/features/public/components/server-offer-table.tsx",
-];
-for (const consumer of COLLECTION_LINK_CONSUMERS) {
-  const consumerSource = readFileSync(consumer, "utf8");
-  assert.ok(
-    consumerSource.includes("<ServerCollectionLink"),
-    `Collection labels must go through the shared component: ${consumer}`,
-  );
-  assert.ok(
-    !/Slug \?\? offer\.(providerName|region|lineType)/.test(consumerSource),
-    `Collection hrefs must not fall back to unmapped marketing text: ${consumer}`,
-  );
-  for (const raw of ["providerName", "region", "lineType"]) {
-    assert.ok(
-      !new RegExp(`collectionHref\\([^)]*offer\\.${raw}\\b`).test(
-        consumerSource,
-      ),
-      `Collection hrefs must not be built from offer.${raw}: ${consumer}`,
-    );
-  }
-}
-
 // 2026-09-28：JSON-LD 的 `inLanguage` 曾**只在英文侧声明**（中文侧整片漏写）——
 // CollectionPage 29/142、BlogPosting 61/255 有该字段，差值正好是英文侧数量。
 // 同一个页面类型在中英文下字段不一致属于漂移，这里逐文件盯住。

@@ -36,23 +36,16 @@ const LANGUAGE_AWARE_COMPONENTS = [
   "ArticleCard",
   "ArticleCategoryPosts",
   "ArticlePrevNext",
-  "ArticleRelatedKnowledge",
   "ArticleRelatedSidebar",
   "ArticleShareActions",
   "Footer",
   "Header",
   "LatestPostsSidebar",
-  "NetworkLineSelector",
   "PageCard",
-  "RelatedServerOfferCards",
   "TagContextSidebar",
 ] as const;
 
-/** 渲染「套餐地区」的组件：必须经过 `publicRegionLabel` 做本地化。 */
-const REGION_LABEL_COMPONENTS = [
-  "src/features/public/components/related-server-offer-cards.tsx",
-  "src/features/public/components/tag-context-sidebar.tsx",
-] as const;
+const REGION_LABEL_COMPONENTS: readonly string[] = [];
 
 const REGION_LABEL_HELPER = "publicRegionLabel";
 

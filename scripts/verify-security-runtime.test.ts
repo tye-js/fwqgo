@@ -30,10 +30,6 @@ import {
   parseProviderMonitorConfig,
   sanitizeProviderMonitorDraftConfig,
 } from "@fwqgo/core/provider-monitor-config";
-import {
-  matchProviderFieldPattern,
-  validateProviderFieldPatterns,
-} from "@/server/offers/provider-field-pattern";
 
 void test("the installed HTTP transport pins DNS and retains the original host on Bun", async () => {
   const hosts: string[] = [];
@@ -663,76 +659,6 @@ void test("revalidation secrets can only target the configured Web service", () 
       /WEB_REVALIDATION_URL/,
     );
   }
-});
-
-void test("provider regexes use linear matching and reject unsupported syntax at save time", () => {
-  assert.equal(
-    matchProviderFieldPattern(
-      "Price: $12.50/month",
-      "([0-9]+(?:\\.[0-9]+)?)",
-      1,
-    ),
-    "12.50",
-  );
-  const config = parseProviderMonitorConfig(
-    { fields: { title: { pattern: "^(a|aa)+$" } } },
-    "html",
-  );
-  validateProviderFieldPatterns(config);
-  const started = performance.now();
-  assert.equal(
-    matchProviderFieldPattern("a".repeat(32000) + "!", "^(a|aa)+$", 1),
-    "",
-  );
-  assert.ok(
-    performance.now() - started < 2000,
-    "adversarial input must not cause catastrophic backtracking",
-  );
-  for (const pattern of ["(a)\\1", "a(?=b)", "(?<=a)b"]) {
-    assert.throws(
-      () =>
-        validateProviderFieldPatterns(
-          parseProviderMonitorConfig(
-            { fields: { title: { pattern } } },
-            "html",
-          ),
-        ),
-      /RE2/,
-    );
-  }
-  assert.throws(
-    () => matchProviderFieldPattern("a".repeat(65537), "a", 0),
-    /64 KB/,
-  );
-});
-
-void test("provider pattern eviction survives sustained churn beyond the old WASM heap limit", () => {
-  for (let cycle = 0; cycle < 100; cycle++) {
-    for (let index = 0; index < 129; index++) {
-      assert.equal(
-        matchProviderFieldPattern(`LABEL${index}`, `^(label${index})$`, 1),
-        `LABEL${index}`,
-      );
-    }
-  }
-  assert.equal(
-    matchProviderFieldPattern("new rule", "(new rule)", 1),
-    "new rule",
-  );
-});
-
-void test("provider patterns preserve JS escapes and optional capture behavior", () => {
-  assert.equal(
-    matchProviderFieldPattern("月付 12.50/月", "(?<price>\\d+\\.\\d+)", 1),
-    "12.50",
-  );
-  assert.equal(matchProviderFieldPattern("héllo", "h\\u00e9llo", 0), "héllo");
-  assert.equal(matchProviderFieldPattern("a", "(a)(b)?", 2), "");
-  assert.equal(matchProviderFieldPattern("a", "(a)", 8), "");
-  assert.throws(
-    () => matchProviderFieldPattern("a", "a".repeat(201), 0),
-    /200/,
-  );
 });
 
 void test("monitor drafts retain collection rules without headers or unknown secret fields", () => {

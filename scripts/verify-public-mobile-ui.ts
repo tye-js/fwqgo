@@ -101,11 +101,10 @@ const publicSources = listFiles(join(root, "src/features/public"))
 
 assert.equal(
   webRoutePages.length,
-  38,
-  // Two guarded ISR render entries preserve the existing public knowledge URLs.
-  // Ten trust-page entries (five pages in two languages) were added on top of
-  // the original 28.
-  "Expected 26 public page entries plus two internal knowledge ISR entries",
+  23,
+  // Removed /servers/* (5), /tools/* (4), and /knowledge/* (6) routes during
+  // the news/reviews refactor, leaving 23 public page entries.
+  "Expected 23 public page entries for the news/reviews site",
 );
 
 for (const file of publicSources) {
@@ -135,29 +134,15 @@ function stripComments(source: string) {
 const header = read("src/features/public/components/header.tsx");
 const desktopNav = read("src/features/public/components/desktop-nav.tsx");
 const mobileNavDrawer = read("src/features/public/components/mobile-nav-drawer.tsx");
-const inventoryResults = read(
-  "src/features/public/components/server-inventory-results.tsx",
-);
-const offerTable = read(
-  "src/features/public/components/server-offer-table.tsx",
-);
 const postViewCount = read(
   "src/features/public/components/post-view-count.tsx",
 );
 const footer = read("src/features/public/components/footer.tsx");
-const knowledgeCard = read("src/features/public/components/knowledge-card.tsx");
 const fwqLayout = read("src/features/public/routes/fwq/layout.tsx");
 const zhHome = read("src/features/public/routes/page.tsx");
 const enHome = read("src/features/public/routes/en/page.tsx");
-const sizingCalculator = read(
-  "src/features/public/components/server-sizing-calculator.tsx",
-);
 const latestPostsSidebar = read(
   "src/features/public/components/latest-posts-sidebar.tsx",
-);
-const serverTopic = read("src/features/public/routes/servers/[topic]/page.tsx");
-const serverCollection = read(
-  "src/features/public/components/server-offer-collection-page.tsx",
 );
 const zhArticle = read("src/features/public/routes/fwq/posts/[slug]/page.tsx");
 const enArticle = read(
@@ -181,42 +166,24 @@ assert.doesNotMatch(articleDetail, /line-clamp-2/);
 assert.match(postViewCount, /flex min-h-11 [^"\n]*items-center/);
 assert.match(footer, /grid grid-cols-1 gap-2 min-\[420px\]:grid-cols-3/);
 assert.match(footer, /block break-words text-xs leading-5/);
-assert.match(knowledgeCard, /flex min-w-0 flex-wrap/);
-assert.match(knowledgeCard, /className="break-words"/);
 assert.match(fwqLayout, /flex min-h-dvh flex-col/);
 assert.doesNotMatch(fwqLayout, /min-h-\[90vh\]/);
-// The shared homepage presents article topics before its continuous feed.
 for (const home of [zhHome, enHome]) {
   assert.match(home, /<PublicHomePage/);
-  assert.match(home, /getHomepageTopics/);
   assert.doesNotMatch(
     home,
     /getLatestServerOffers|getServerOfferTopicCounts|getServerOfferCollectionIndex|listPublishedKnowledgeArticles/,
   );
 }
 assert.match(homeView, /variant="home-list"/);
-assert.match(homeView, /data-testid="home-topics"/);
-assert.match(homeView, /flex min-w-0 flex-wrap/);
 assert.match(homeView, /xl:grid-cols-\[minmax\(0,1fr\)_300px\]/);
 assert.doesNotMatch(homeView, /CouponLink|totalOfferCount|latestUpdate/);
-assert.match(
-  sizingCalculator,
-  /whitespace-normal break-words px-2 text-center/,
-);
-for (const source of [latestPostsSidebar, serverTopic, serverCollection]) {
-  assert.match(source, /min-h-11/);
-}
+assert.match(latestPostsSidebar, /min-h-11/);
 for (const source of [zhArticle, enArticle]) {
   assert.match(source, /min-h-11/);
 }
 assert.match(tagContext, /inline-flex min-h-11/);
 assert.match(scrollToTop, /safe-area-inset-bottom/);
-assert.match(offerTable, /min-w-0 flex-1 break-words text-base/);
-assert.match(offerTable, /max-w-full whitespace-normal break-all/);
-assert.match(inventoryResults, /min-w-0 rounded-lg border/);
-assert.match(inventoryResults, /PID \{offer\.externalProductId\}/);
-assert.match(inventoryResults, /max-w-full break-all/);
-assert.match(inventoryResults, /grid min-w-0 grid-cols-1[^"\n]*sm:grid-cols-2/);
 for (const source of [zhArticle, enArticle]) {
   assert.match(source, /flex min-w-0 flex-wrap items-center/);
   assert.match(
@@ -308,8 +275,6 @@ assert.match(
 const stickyRailCallSites = [
   "src/features/public/components/article-detail.tsx",
   "src/features/public/components/all-articles-page.tsx",
-  "src/features/public/components/server-inventory-filters.tsx",
-  "src/features/public/components/server-sizing-calculator.tsx",
   "src/features/public/routes/fwq/[category]/page/[pageNo]/page.tsx",
   "src/features/public/routes/fwq/tags/[tagSlug]/page/[pageNo]/page.tsx",
   "src/features/public/routes/en/fwq/[category]/page/[pageNo]/page.tsx",
@@ -428,7 +393,6 @@ assert.doesNotMatch(
   /\.replace\(\s*"left-0"/,
   "面板对齐方向要写成完整类名字面量，不要用 replace 拼",
 );
-assert.match(desktopNav, /right-0/);
 
 // 高亮判定规则住在数据层，不在渲染组件里按 href 形态猜。
 const publicNavSource = read("src/features/public/components/public-nav.ts");
@@ -490,35 +454,12 @@ assert.doesNotMatch(
   "下拉面板的收起逻辑统一在 active-nav-link.tsx，不要散到 desktop-nav.tsx",
 );
 
-for (const source of [inventoryResults, offerTable]) {
-  assert.match(source, /grid gap-3 xl:hidden/);
-  assert.match(source, /hidden overflow-x-auto[^"\n]*xl:block/);
-  assert.doesNotMatch(source, /grid gap-3 (?:md|lg):hidden/);
-  assert.doesNotMatch(source, /hidden overflow-x-auto[^"\n]*(?:md|lg):block/);
-}
 assert.doesNotMatch(
   publicSources.map(({ source }) => source).join("\n"),
   /md:min-h-(?:8|9)/,
   "Public interactive controls must not reintroduce tablet touch-target downgrades",
 );
-// Region, line and provider cells must stay real links whenever the offer has
-// a canonical slug. Only unmapped marketing text renders as plain text, which
-// verify:public-seo guards; here we assert the linked case is still wired.
-for (const kind of ["regions", "lines", "providers"] as const) {
-  const field = {
-    regions: "regionSlug",
-    lines: "lineSlug",
-    providers: "providerSlug",
-  }[kind];
-  assert.match(
-    inventoryResults,
-    new RegExp(`kind="${kind}"\\s+slug=\\{offer\\.${field}\\}`),
-    `Inventory rows must link ${kind} through their canonical slug`,
-  );
-}
-assert.match(inventoryResults, /套餐标签/);
-assert.match(inventoryResults, /有效期至/);
 
 console.log(
-  `Public mobile UI verification passed: ${webRoutePages.length} app pages mapped to ${publicRoutePages.length} feature routes, dynamic viewport roots, mobile touch targets, and dedicated server cards present.`,
+  `Public mobile UI verification passed: ${webRoutePages.length} app pages mapped to ${publicRoutePages.length} feature routes, dynamic viewport roots, and mobile touch targets present.`,
 );

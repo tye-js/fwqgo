@@ -4,7 +4,6 @@ import {
   publicTagPostCount,
   readPublicTaxonomyPostCounts,
 } from "./public-taxonomy-post-counts";
-import { publicKnowledgeCondition } from "@/server/knowledge/public-knowledge-policy";
 import { createHash } from "node:crypto";
 
 import { and, eq, inArray, ne, or, sql } from "drizzle-orm";
@@ -213,26 +212,8 @@ async function loadGenerationContext(
     };
   });
 
-  const knowledgeRows: KnowledgeRelevanceCandidate[] = includeKnowledge
-    ? await db
-        .select({
-          id: knowledgeArticles.id,
-          title: knowledgeArticles.title,
-          summary: knowledgeArticles.summary,
-          keywords: knowledgeArticles.keywords,
-          aliases: knowledgeArticles.aliases,
-          retrievalTerms: knowledgeArticles.retrievalTerms,
-        })
-        .from(knowledgeArticles)
-        .where(
-          and(
-            publicKnowledgeCondition(
-              sourcePost.language === "en" ? "en" : "zh",
-            ),
-          ),
-        )
-        .limit(300)
-    : [];
+  const knowledgeRows: KnowledgeRelevanceCandidate[] = [];
+  void includeKnowledge;
 
   return {
     sourcePost,

@@ -7,10 +7,6 @@ const requirements = new Map<string, string[]>([
   ["src/features/public/routes/page.tsx", ["HomeContent"]],
   ["src/features/public/routes/en/page.tsx", ["EnglishHomeContent"]],
   [
-    "src/features/public/data/knowledge.ts",
-    ["getPublicKnowledgeCategories", "getCachedKnowledgeBrowseItems"],
-  ],
-  [
     "src/features/public/data/post.ts",
     [
       "getPublishedPostCountByCategoryId",
@@ -30,14 +26,6 @@ const requirements = new Map<string, string[]>([
     ],
   ],
   [
-    "src/features/public/data/network-experience.ts",
-    ["getPublishedNetworkExperienceRuleSnapshot"],
-  ],
-  [
-    "src/features/public/data/server-sizing.ts",
-    ["getPublishedServerSizingRuleSnapshot"],
-  ],
-  [
     "src/features/public/data/article-internal-links.ts",
     ["getPublicPostInternalLinks"],
   ],
@@ -54,33 +42,13 @@ const requirements = new Map<string, string[]>([
     ["getCategories", "getCategoryBySlug", "getNavigationCategories"],
   ],
   ["src/features/shared/data/site-seo.ts", ["getSiteSeoConfig"]],
-  [
-    "src/server/offers/server-offers.ts",
-    [
-      "getServerOfferTopic",
-      "getServerOfferCollection",
-      "getServerOfferCollectionIndex",
-      "getServerOfferTopicCounts",
-      "getPublicServerOfferCount",
-      "getLatestServerOffers",
-      "getPublicServerOffers",
-      "getServerOffersByKeywords",
-      "getRelatedServerOffersForPost",
-    ],
-  ],
   ["src/server/homepage/homepage-slots.ts", ["getActiveHomepageSlots"]],
 ]);
 const staticRouteRequirements = [
   "src/features/public/routes/page.tsx",
   "src/features/public/routes/en/page.tsx",
-  "src/features/public/routes/servers/providers/[provider]/page.tsx",
-  "src/features/public/routes/servers/regions/[region]/page.tsx",
-  "src/features/public/routes/servers/lines/[line]/page.tsx",
 ];
-const partialRuntimeRouteRequirements = [
-  "src/features/public/routes/servers/page.tsx",
-  "src/features/public/routes/servers/[topic]/page.tsx",
-];
+const partialRuntimeRouteRequirements: string[] = [];
 const articleRouteRequirements = [
   {
     app: "apps/web/app/(zh)/fwq/posts/[slug]/page.tsx",
@@ -253,7 +221,6 @@ for (const [relativePath, name] of [
     "posts",
     "tags",
     "sidebar",
-    "serverOffers",
     "categories",
   ]) {
     if (!body.includes(`cacheTags.${tag}`)) {
@@ -359,11 +326,6 @@ for (const requirement of articleRouteRequirements) {
   if (!routeSource.includes(requirement.presentation)) {
     errors.push(
       `${requirement.route} must render the cached article presentation`,
-    );
-  }
-  if (!routeSource.includes("<Suspense fallback={null}>")) {
-    errors.push(
-      `${requirement.route} must keep offers below a Suspense boundary`,
     );
   }
 }

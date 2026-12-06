@@ -2,7 +2,7 @@ import Link from "@/features/public/components/public-link";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { ArrowRight, Search, Server } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,9 +11,7 @@ import ArticleCard from "@/features/public/components/article-card";
 import Footer from "@/features/public/components/footer";
 import Header from "@/features/public/components/header";
 import { PublicDiscovery } from "@/features/public/components/public-discovery";
-import { ServerOfferTable } from "@/features/public/components/server-offer-table";
 import { searchPublishedPosts } from "@/features/public/data/post";
-import { searchServerOffers } from "@/server/offers/server-offers";
 
 type SearchPageProps = {
   searchParams: Promise<{ q?: string | string[]; lang?: string | string[] }>;
@@ -36,9 +34,9 @@ function getSearchHref(query: string, language: "zh" | "en") {
 }
 
 export const metadata: Metadata = {
-  title: "搜索服务器优惠、文章和套餐 - 服务器go",
+  title: "搜索服务器资讯、测评与优惠 - 服务器go",
   description:
-    "搜索服务器优惠文章、VPS 套餐、商家、地区、线路和优惠码，快速找到合适的购买入口和测评内容。",
+    "搜索服务器优惠资讯、VPS 测评、商家、地区、线路和优惠码，快速找到相关文章内容。",
   robots: {
     index: false,
     follow: true,
@@ -67,9 +65,9 @@ async function SearchContent({ searchParams }: SearchPageProps) {
     language === "en"
       ? {
           badge: "Site search",
-          h1: "Search server deals, articles, and offers",
+          h1: "Search VPS news, reviews, and deals",
           description:
-            "Search providers, regions, network routes, coupons, article titles and server specs. Use it to find buying entries quickly or continue reading deal details.",
+            "Search providers, regions, network routes, coupons, and article titles.",
           label: "Search keywords",
           placeholder:
             "Search provider, region, route, coupon, or article keyword",
@@ -78,19 +76,18 @@ async function SearchContent({ searchParams }: SearchPageProps) {
           emptyDescription:
             "Start with Hong Kong VPS, US VPS, provider name, network route, or coupon.",
           resultTitle: (value: string) => `Results for "${value}"`,
-          resultCount: (postCount: number, offerCount: number) =>
-            `${postCount} articles and ${offerCount} offers found.`,
-          serverDeals: "Server deals",
-          offers: "Matched offers",
+          resultCount: (postCount: number) => `${postCount} articles found.`,
+          allArticles: "All articles",
+          allArticlesHref: "/en/fwq/page/1",
           articles: "Matched articles",
           noArticles:
             "No matching articles found. Try a provider, region, or route keyword.",
         }
       : {
           badge: "站内搜索",
-          h1: "搜索服务器优惠、文章和套餐",
+          h1: "搜索服务器资讯、测评与优惠",
           description:
-            "支持搜索商家、地区、线路、优惠码、文章标题和套餐配置。适合直接找目标购买入口，也适合从文章继续了解活动细节。",
+            "支持搜索商家、地区、线路、优惠码与文章标题，快速定位相关实测与促销情报。",
           label: "搜索关键词",
           placeholder: "输入商家、地区、线路、优惠码或文章关键词",
           submit: "搜索",
@@ -98,19 +95,15 @@ async function SearchContent({ searchParams }: SearchPageProps) {
           emptyDescription:
             "可以从香港服务器、美国服务器、商家名称、线路或优惠码开始。",
           resultTitle: (value: string) => `“${value}” 的搜索结果`,
-          resultCount: (postCount: number, offerCount: number) =>
-            `找到 ${postCount} 篇文章，${offerCount} 个套餐。`,
-          serverDeals: "服务器比价",
-          offers: "匹配套餐",
+          resultCount: (postCount: number) => `找到 ${postCount} 篇相关文章。`,
+          allArticles: "全部文章",
+          allArticlesHref: "/fwq/page/1",
           articles: "匹配文章",
           noArticles: "没有找到匹配文章，可以换一个商家、地区或线路关键词。",
         };
-  const [{ data: posts }, offers] = query
-    ? await Promise.all([
-        searchPublishedPosts({ query, language, limit: 16 }),
-        searchServerOffers({ query, limit: 40 }),
-      ])
-    : [{ data: [] }, []];
+  const { data: posts } = query
+    ? await searchPublishedPosts({ query, language, limit: 24 })
+    : { data: [] };
 
   return (
     <main id="main-content" className="flex-1">
@@ -192,21 +185,16 @@ async function SearchContent({ searchParams }: SearchPageProps) {
                   {copy.resultTitle(query)}
                 </h2>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  {copy.resultCount(posts.length, offers.length)}
+                  {copy.resultCount(posts.length)}
                 </p>
               </div>
               <Button asChild variant="outline">
-                <Link href="/servers" prefetch>
-                  <Server className="size-4" />
-                  {copy.serverDeals}
+                <Link href={copy.allArticlesHref} prefetch>
+                  {copy.allArticles}
+                  <ArrowRight className="size-4" />
                 </Link>
               </Button>
             </div>
-
-            <section className="space-y-4">
-              <h3 className="text-xl font-semibold">{copy.offers}</h3>
-              <ServerOfferTable offers={offers} language={language} />
-            </section>
 
             <section className="space-y-4">
               <h3 className="text-xl font-semibold">{copy.articles}</h3>

@@ -31,30 +31,11 @@ const summaryClass = cn(
   "cursor-pointer select-none list-none group-open:bg-muted group-open:text-foreground [&::-webkit-details-marker]:hidden",
 );
 
-/** 「服务器比价」的 `<summary>`：主按钮外观。 */
-const primaryActionClass =
-  "inline-flex min-h-11 w-max cursor-pointer select-none list-none items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 group-open:bg-primary/90 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden";
-
-/**
- * 「服务器比价」命中当前页时的表现。
- *
- * 它是**实心**按钮，所以不能像普通项那样用下划线 —— 同色系的浅下划线在实心底上看不出来。
- * 也不该做成"按下态"（`bg-primary/85` 之类）：静态页面上显示"按下"语义是错的，那是交互反馈。
- * 用**选中态**表达：留 2px 间隙加一圈同色系淡光晕。
- *
- * `ring` 是 box-shadow，**不占布局**，所以导航行高不会因为高亮而变化。
- */
-const primaryActionActiveClass =
-  "ring-2 ring-primary/40 ring-offset-2 ring-offset-background";
-
 /** pt-3 保留标题到面板的指针通道；收起宽限时间在客户端统一处理。 */
 const panelBaseClass = "absolute top-full z-50 pt-3";
 
 /** 内容入口组的面板：左对齐。 */
 const panelClass = cn(panelBaseClass, "left-0");
-
-/** 最右的主入口组：右对齐，避免面板溢出容器右边缘。 */
-const primaryPanelClass = cn(panelBaseClass, "right-0");
 
 const panelListClass =
   "overflow-y-auto overscroll-contain rounded-2xl border border-border/80 bg-popover text-popover-foreground shadow-xl shadow-black/10";
@@ -168,8 +149,7 @@ export function DesktopNav({
         {categoriesFailed ? (
           <li>
             <Link
-              // 与「服务器比价」第一项同址：分类挂了时给一条仍然可达的比价入口。
-              href={nav.deals[0]?.href ?? "/servers"}
+              href={nav.latest.href}
               prefetch
               className={cn(navLinkClass, "text-muted-foreground")}
             >
@@ -177,32 +157,6 @@ export function DesktopNav({
             </Link>
           </li>
         ) : null}
-
-        {nav.knowledge ? (
-          <li>
-            <ActiveNavLink
-              link={nav.knowledge}
-              className={navLinkClass}
-              activeClassName={activeNavLinkClass}
-              prefetch
-            />
-          </li>
-        ) : null}
-
-        <ActiveNavGroup
-          title={copy.toolsTitle}
-          prefixes={groupPrefixes(nav.tools)}
-          summaryClassName={summaryClass}
-          activeClassName={activeNavLinkClass}
-          panelClassName={panelClass}
-        >
-          <NavGroupPanel
-            title={copy.toolsTitle}
-            description={copy.toolsDescription}
-            links={nav.tools}
-            panelClassName="w-[min(420px,calc(100vw-2rem))]"
-          />
-        </ActiveNavGroup>
 
         <li>
           <ActiveNavLink
@@ -215,23 +169,6 @@ export function DesktopNav({
             {nav.search.label}
           </ActiveNavLink>
         </li>
-
-        {/* 核心转化入口放最右，主按钮外观；仍是 <details>，四个子项不丢 */}
-        <ActiveNavGroup
-          title={copy.dealsTitle}
-          prefixes={groupPrefixes(nav.deals)}
-          summaryClassName={primaryActionClass}
-          activeClassName={primaryActionActiveClass}
-          panelClassName={primaryPanelClass}
-        >
-          <NavGroupPanel
-            title={copy.dealsTitle}
-            description={copy.dealsDescription}
-            links={nav.deals}
-            panelClassName="w-[min(520px,calc(100vw-2rem))]"
-            listClassName="grid-cols-2"
-          />
-        </ActiveNavGroup>
       </ul>
     </nav>
   );

@@ -41,17 +41,11 @@ const MAX_CLIENT_COMPONENT_LINES = 800;
  * 只能往下走。要加行数的话，先把该拆的部分拆出去，或者在本表里显式改基线并说明理由。
  */
 const FROZEN_LARGE_COMPONENTS: Record<string, number> = {
-  "src/features/cms/components/provider-monitor-manager.tsx": 2777,
-  "src/features/cms/components/knowledge-manager.tsx": 1617,
-  "src/features/cms/components/server-offer-admin-table.tsx": 1534,
   "src/features/cms/components/image-asset-manager.tsx": 1478,
-  "src/features/cms/components/provider-profile-sheet.tsx": 1414,
   "src/features/cms/components/ai-rewrite-task-manager.tsx": 1390,
   "src/features/cms/components/affman-tables.tsx": 1384,
   "src/features/cms/components/posts-tables.tsx": 1144,
-  "src/features/public/components/server-sizing-calculator.tsx": 1058,
   "src/features/cms/components/ai-rewrite-config-manager.tsx": 937,
-  "src/features/public/components/server-offer-table.tsx": 865,
   "src/components/endpoint/edit-post/edit-post.tsx": 839,
 };
 

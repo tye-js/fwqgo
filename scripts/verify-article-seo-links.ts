@@ -197,7 +197,7 @@ async function verifyAiRewriteInternalLinkScope() {
   assert.match(internalLinks, /input\.includeKnowledge \?\? true/);
   assert.match(
     internalLinks,
-    /const knowledgeRows: KnowledgeRelevanceCandidate\[\] = includeKnowledge/,
+    /const knowledgeRows: KnowledgeRelevanceCandidate\[\] = \[\]/,
   );
   assert.doesNotMatch(rewriteRunner, /regeneratePostInternalLinks/);
   assert.doesNotMatch(

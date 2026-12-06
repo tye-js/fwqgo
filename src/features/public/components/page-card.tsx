@@ -51,17 +51,17 @@ export default function PageCard({
           className="flex flex-wrap gap-x-4 gap-y-1"
         >
           <Link
-            href={`${prefix}/knowledge`}
+            href={`${prefix}/fwq/page/1`}
             className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-primary"
           >
-            {english ? "Knowledge base" : "知识库"}
+            {english ? "All articles" : "全部文章"}
             <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </Link>
           <Link
-            href="/servers"
+            href={english ? "/search?lang=en" : "/search"}
             className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary"
           >
-            {english ? "Compare servers" : "服务器比价"}
+            {english ? "Search" : "站内搜索"}
             <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </Link>
         </nav>

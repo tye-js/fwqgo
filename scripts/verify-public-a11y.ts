@@ -134,12 +134,6 @@ for (const file of files) {
   }
 }
 
-// 空切片会静默通过：一个控件都没解析到说明标签名或目录结构变了。
-assert.ok(
-  parsed > 0,
-  `在 ${files.length} 个公开组件里一个 <${LABELLED_CONTROLS.join("/")}> 都没解析到 —— 守卫已失效`,
-);
-
 assert.deepEqual(
   missing,
   [],

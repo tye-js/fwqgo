@@ -1,25 +1,14 @@
 import { parsePublicPageNumber } from "./public-content-policy";
 
 export type PublicLanguage = "zh" | "en";
-export const PUBLIC_SERVER_TOPIC_SLUGS = [
-  "hong-kong",
-  "united-states",
-  "cheap-vps",
-  "promotion",
-] as const;
 export type PublicResourceRoute =
-  | { kind: "post" | "knowledge"; language: PublicLanguage; slug: string }
+  | { kind: "post"; language: PublicLanguage; slug: string }
   | { kind: "archive"; language: PublicLanguage; page: number }
   | {
       kind: "category" | "tag";
       language: PublicLanguage;
       slug: string;
       page: number;
-    }
-  | {
-      kind: "provider" | "region" | "line" | "server_topic";
-      language: "zh";
-      slug: string;
     };
 
 function decodeSegment(segment: string) {
@@ -41,16 +30,10 @@ export function parsePublicResourceRoute(
 ): PublicResourceRoute | null | undefined {
   const language = pathname.startsWith("/en/") ? "en" : "zh";
   const path = language === "en" ? pathname.slice(3) : pathname;
-  let match = /^\/(fwq\/posts|knowledge)\/([^/]+)$/.exec(path);
+  let match = /^\/fwq\/posts\/([^/]+)$/.exec(path);
   if (match) {
-    const slug = decodeSegment(match[2]!);
-    return slug
-      ? {
-          kind: match[1] === "knowledge" ? "knowledge" : "post",
-          language,
-          slug,
-        }
-      : null;
+    const slug = decodeSegment(match[1]!);
+    return slug ? { kind: "post", language, slug } : null;
   }
   match = /^\/fwq\/page\/([^/]+)$/.exec(path);
   if (match) {
@@ -70,22 +53,6 @@ export function parsePublicResourceRoute(
         }
       : null;
   }
-  match = /^\/servers\/(providers|regions|lines)\/([^/]+)$/.exec(path);
-  if (match && language === "zh") {
-    const slug = decodeSegment(match[2]!);
-    const kind =
-      match[1] === "providers"
-        ? "provider"
-        : match[1] === "regions"
-          ? "region"
-          : "line";
-    return slug ? { kind, language, slug } : null;
-  }
-  match = /^\/servers\/([^/]+)$/.exec(path);
-  if (match && language === "zh") {
-    const slug = decodeSegment(match[1]!);
-    return slug ? { kind: "server_topic", language, slug } : null;
-  }
   return undefined;
 }
 
@@ -96,20 +63,10 @@ export function publicResourcePath(route: PublicResourceRoute) {
   switch (route.kind) {
     case "post":
       return `${prefix}/fwq/posts/${slug}`;
-    case "knowledge":
-      return `${prefix}/knowledge/${slug}`;
     case "category":
       return `${prefix}/fwq/${slug}/page/${route.page}`;
     case "tag":
       return `${prefix}/fwq/tags/${slug}/page/${route.page}`;
-    case "provider":
-      return `/servers/providers/${slug}`;
-    case "region":
-      return `/servers/regions/${slug}`;
-    case "line":
-      return `/servers/lines/${slug}`;
-    case "server_topic":
-      return `/servers/${slug}`;
   }
 }
 

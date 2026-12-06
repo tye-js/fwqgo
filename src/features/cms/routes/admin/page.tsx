@@ -471,16 +471,6 @@ export default async function Page() {
             tone={coverAttention > 0 ? "critical" : "neutral"}
           />
           <QueueItem
-            title="套餐待审核"
-            count={operations.offers.pendingReviewCount}
-            detail={`${operations.offers.needsFixCount} 条需修正 · ${operations.offers.visibleCount} 条前台可见`}
-            href="/servers/manage?reviewStatus=pending"
-            icon={PackageSearch}
-            tone={
-              operations.offers.pendingReviewCount > 0 ? "warning" : "neutral"
-            }
-          />
-          <QueueItem
             title="内容质量待处理"
             count={overview.contentAttentionCount}
             detail={`${overview.missingCoverCount} 篇缺封面 · ${overview.affiliateAttentionCount} 篇返利待检查`}

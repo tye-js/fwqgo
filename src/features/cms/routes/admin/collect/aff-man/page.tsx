@@ -3,7 +3,6 @@ import {
   getAffProviderCount,
   getAffProviderList,
 } from "@/features/cms/actions/aff-provider";
-import { getProviderProfileWorkspace } from "@/features/cms/actions/provider-profiles";
 import { AdminLoading } from "@/features/cms/components/admin-loading";
 import {
   AdminPageShell,
@@ -86,32 +85,6 @@ async function AffManList({
       console.error("返利商家管理页列表加载失败:", error);
       return { data: [], error: getErrorMessage(error) };
     });
-  const workspaceResult = await getProviderProfileWorkspace(
-    listResult.data.map((provider) => provider.id),
-  )
-    .then((result) => ({ data: result, error: null }))
-    .catch((error: unknown) => {
-      console.error("供应商档案与优惠码加载失败:", error);
-      return {
-        data: { promoCodes: [], latestSnapshots: [] },
-        error: getErrorMessage(error),
-      };
-    });
-  const promoCodesByProvider = new Map<
-    number,
-    typeof workspaceResult.data.promoCodes
-  >();
-  for (const promoCode of workspaceResult.data.promoCodes) {
-    const codes = promoCodesByProvider.get(promoCode.providerId) ?? [];
-    codes.push(promoCode);
-    promoCodesByProvider.set(promoCode.providerId, codes);
-  }
-  const snapshotsByProvider = new Map(
-    workspaceResult.data.latestSnapshots.map((snapshot) => [
-      snapshot.providerId,
-      snapshot,
-    ]),
-  );
   const tableData = listResult.data.map((provider) => ({
     id: provider.id,
     name: provider.name,
@@ -132,11 +105,10 @@ async function AffManList({
     prohibitedUsesSourceUrl: provider.prohibitedUsesSourceUrl,
     profileVerifiedAt: provider.profileVerifiedAt?.toISOString() ?? null,
     profileUpdatedAt: provider.profileUpdatedAt?.toISOString() ?? null,
-    promoCodes: promoCodesByProvider.get(provider.id) ?? [],
-    latestSnapshot: snapshotsByProvider.get(provider.id) ?? null,
+    promoCodes: [],
+    latestSnapshot: null,
   }));
-  const loadError =
-    listResult.error ?? countResult.error ?? workspaceResult.error;
+  const loadError = listResult.error ?? countResult.error;
 
   return (
     <AdminPageShell badge="采集配置" title="供应商档案">

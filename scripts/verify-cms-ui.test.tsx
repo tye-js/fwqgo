@@ -41,8 +41,6 @@ void test("nested CMS pages select one specific destination without prefix colli
     ["/posts/create/", "/posts/create"],
     ["/ai-rewrite/tasks/42#progress", "/ai-rewrite/tasks"],
     ["/ai-tasks/42", "/ai-tasks"],
-    ["/knowledge/sources", "/knowledge/sources"],
-    ["/knowledge/server-sizing", "/knowledge/server-sizing"],
     ["/seo/tag?lang=en", "/seo/tag"],
     ["/seo/category", "/seo/category"],
     ["/seo", "/seo"],
@@ -93,7 +91,7 @@ let pathname = "/";
 mock.module("next/navigation", () => ({ usePathname: () => pathname }));
 const { AppSidebar } = await import("./src/components/endpoint/app-sidebar.tsx");
 const { SidebarProvider } = await import("./src/components/ui/sidebar.tsx");
-for (const [path, destination] of [["/", "/"], ["/posts/drafts", "/posts/drafts"], ["/posts/edit/post/example", "/posts/edit"], ["/knowledge/sources", "/knowledge/sources"], ["/seo/tag", "/seo/tag"], ["/settings/image-generation", "/settings/image-generation"]]) {
+for (const [path, destination] of [["/", "/"], ["/posts/drafts", "/posts/drafts"], ["/posts/edit/post/example", "/posts/edit"], ["/seo/tag", "/seo/tag"], ["/settings/image-generation", "/settings/image-generation"]]) {
   pathname = path;
   for (const defaultOpen of [true, false]) {
     const $ = cheerio.load(renderToStaticMarkup(React.createElement(SidebarProvider, { defaultOpen }, React.createElement(AppSidebar))));
@@ -186,12 +184,9 @@ void test("admin pages with a failure fallback share one loader helper", () => {
   const helper = readFileSync("src/features/cms/lib/page-data.ts", "utf8");
   assert.match(helper, /export async function loadPageData/);
 
-  // 这 4 个页面此前各写各的 try/catch 或本地 loadPageData（4 种实现），统一到这里。
   for (const file of [
     "src/features/cms/routes/admin/ai-rewrite/tasks/page.tsx",
     "src/features/cms/routes/admin/collect/homepage-promoted/page.tsx",
-    "src/features/cms/routes/admin/knowledge/page.tsx",
-    "src/features/cms/routes/admin/servers/monitor/page.tsx",
   ]) {
     const source = readFileSync(file, "utf8");
     assert.match(source, /loadPageData/, `${file} must use the shared loader`);
@@ -201,20 +196,6 @@ void test("admin pages with a failure fallback share one loader helper", () => {
       `${file} must not keep its own {ok} failure shape`,
     );
   }
-});
-
-void test("knowledge list paginates instead of silently truncating at 300", () => {
-  const source = readFileSync("src/features/cms/actions/knowledge.ts", "utf8");
-  const overview = source.slice(
-    source.indexOf("export async function getKnowledgeAdminOverview"),
-    source.indexOf("export async function getKnowledgeAdminArticle"),
-  );
-
-  // `.limit(300)` 会让第 301 篇之后在后台列表里彻底消失且没有任何提示。
-  // 先剥掉行注释再断言 —— 源码里的说明文字本身会提到 `.limit(300)`。
-  assert.doesNotMatch(stripComments(overview), /\.limit\(300\)/);
-  assert.match(overview, /boundOffsetPaginationByTotal/);
-  assert.match(overview, /count\(\*\)::int/);
 });
 
 /**

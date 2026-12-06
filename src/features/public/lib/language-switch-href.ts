@@ -44,14 +44,6 @@ export function buildLanguageSwitchFallbackHref(
     return toHref("/search", params);
   }
 
-  if (pathname === "/knowledge" || pathname.startsWith("/knowledge/")) {
-    return targetLanguage === "en" ? "/en/knowledge" : "/knowledge";
-  }
-
-  if (pathname === "/en/knowledge" || pathname.startsWith("/en/knowledge/")) {
-    return targetLanguage === "zh" ? "/knowledge" : "/en/knowledge";
-  }
-
   // Trust pages share the same slug in both language trees, so the switch is a
   // prefix change rather than a translation lookup.
   const trustMatch =

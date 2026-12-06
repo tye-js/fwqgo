@@ -14,7 +14,6 @@ import {
   deleteCoverGenerationTaskAction,
   retryCoverGenerationTaskAction,
 } from "@/features/cms/actions/article-cover-image";
-import { retryProviderMonitorRunAction } from "@/features/cms/actions/provider-monitors";
 import { useAdminMutation } from "@/features/cms/hooks/use-admin-mutation";
 import { useTaskMutationFeedback } from "./task-mutation-feedback";
 import { Button } from "@/components/ui/button";
@@ -53,7 +52,10 @@ async function retryTask(
     return retryCoverGenerationTaskAction(taskId);
   }
 
-  return retryProviderMonitorRunAction(taskId);
+  return {
+    success: false,
+    error: "该历史任务类型已下线，不支持重试。",
+  } satisfies TaskActionResult;
 }
 
 async function cancelTask(type: UnifiedTaskActionType, taskId: number) {

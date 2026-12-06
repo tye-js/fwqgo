@@ -83,46 +83,46 @@ const aboutCopy: Record<PublicLanguage, AboutCopy> = {
     kicker: "关于服务器GO",
     heading: "我们只做一件事：把服务器这件事讲清楚。",
     intro:
-      "服务器GO 是一个独立的服务器选购研究站。我们汇总 VPS、云服务器与独立服务器的公开套餐信息，整理成可筛选、可比较的条目，并用知识库和选购工具补齐判断依据。",
-    primaryCta: { label: "浏览服务器比价", href: "/servers" },
-    secondaryCta: { label: "打开知识库", href: "/knowledge" },
+      "服务器GO 是一个独立的服务器与 VPS 资讯分享站。我们持续整理全球 VPS、云服务器与独立服务器的实测测评、网络线路体验与促销优惠动态，帮助你更高效地了解行业信息。",
+    primaryCta: { label: "浏览最新文章", href: "/fwq/page/1" },
+    secondaryCta: { label: "站内搜索", href: "/search" },
     snapshotTitle: "站点速览",
     snapshot: [
       { label: "内容语言", value: "中文 / English" },
-      { label: "数据更新", value: "跟随商家公开页滚动更新" },
-      { label: "内容范围", value: "套餐比价 · 测评 · 知识库 · 选购工具" },
+      { label: "内容更新", value: "持续追踪实测测评与限时优惠" },
+      { label: "内容范围", value: "服务器测评 · 线路实测 · 促销资讯 · 行业分享" },
       { label: "联系方式", value: SITE_CONTACT.email },
     ],
-    snapshotNote: "套餐价格、库存与活动条件均以商家结算页为准。",
+    snapshotNote: "文章中提及的价格、库存与活动条件均以商家官网结算页为准。",
     capabilityEyebrow: "WHAT WE DO",
-    capabilityTitle: "站内四条主线，各解决一个问题",
+    capabilityTitle: "围绕服务器资讯的四条主线",
     capabilityDescription:
-      "它们彼此独立，但共用同一套判断口径：可核验的字段优先于营销话术。",
+      "不堆砌夸大营销话术，聚焦实测数据、线路体验与真实促销动态。",
     capabilities: [
       {
         icon: Server,
-        title: "套餐比价",
+        title: "深度实测测评",
         description:
-          "把分散在商家页面的价格、地区、线路与库存整理成可筛选的条目。",
-        href: "/servers",
-      },
-      {
-        icon: BookOpen,
-        title: "测评与指南",
-        description: "结合真实使用场景，说明一款套餐适合谁、不适合谁。",
+          "记录 VPS 与独立服务器的硬件性能、三网回程、晚高峰丢包与 IP 纯净度。",
         href: "/fwq/page/1",
       },
       {
+        icon: BookOpen,
+        title: "促销与优惠动态",
+        description: "整理黑五、节假日与常规高性价比活动信息及优惠码。",
+        href: "/search?q=优惠",
+      },
+      {
         icon: Cpu,
-        title: "选购工具",
-        description: "按业务规模估算配置，按访问地区判断线路。",
-        href: "/tools/server-sizing",
+        title: "站内精准检索",
+        description: "按商家、机房地区、线路类型与关键词快速找到相关文章。",
+        href: "/search",
       },
       {
         icon: Globe2,
-        title: "知识库",
-        description: "把配置、线路、机房、IP 这些概念讲成人话。",
-        href: "/knowledge",
+        title: "商务与广告合作",
+        description: "为优质云厂商与服务商提供首页及文章页多位置推广合作。",
+        href: "/contact",
       },
     ],
     statsEyebrow: "BY THE NUMBERS",
@@ -216,62 +216,60 @@ const aboutCopy: Record<PublicLanguage, AboutCopy> = {
       },
     ],
     ctaTitle: "接下来，从这两处开始。",
-    ctaPrimary: { label: "浏览全部套餐", href: "/servers" },
-    ctaSecondary: { label: "进入知识库", href: "/knowledge" },
+    ctaPrimary: { label: "浏览最新文章", href: "/fwq/page/1" },
+    ctaSecondary: { label: "站内搜索", href: "/search" },
   },
   en: {
     kicker: "ABOUT FWQGO",
-    heading: "We make server decisions easier to verify.",
+    heading: "Independent VPS news, reviews, and route benchmarks.",
     intro:
-      "fwqgo is an independent research site for server buying decisions. We collect publicly available VPS, cloud and dedicated server plans into entries you can filter and compare, then back them with a knowledge base and sizing tools.",
-    // English has no /en/servers tree yet, so offer comparison points at the
-    // shared /servers table — the same target the English footer already uses.
-    primaryCta: { label: "Compare server offers", href: "/servers" },
-    secondaryCta: { label: "Open the knowledge base", href: "/en/knowledge" },
+      "fwqgo is an independent VPS and server news publication. We share hands-on server benchmarks, route quality tests, and hosting promotion updates.",
+    primaryCta: { label: "Read latest articles", href: "/en/fwq/page/1" },
+    secondaryCta: { label: "Search articles", href: "/search?lang=en" },
     snapshotTitle: "At a glance",
     snapshot: [
       { label: "Languages", value: "中文 / English" },
-      { label: "Data updates", value: "Rolling, following provider pages" },
+      { label: "Updates", value: "Continuous reviews and hosting promo coverage" },
       {
         label: "Scope",
-        value: "Plan comparison · Reviews · Knowledge base · Tools",
+        value: "VPS Reviews · Route Benchmarks · Hosting Deals · News",
       },
       { label: "Contact", value: SITE_CONTACT.email },
     ],
     snapshotNote:
-      "Plan prices, stock and promotion terms are always governed by the provider's checkout page.",
+      "Prices, stock, and promotion terms mentioned in articles are always governed by the provider's checkout page.",
     capabilityEyebrow: "WHAT WE DO",
-    capabilityTitle: "Four tracks, each solving one problem",
+    capabilityTitle: "Four pillars of our coverage",
     capabilityDescription:
-      "They are independent, but share one standard: verifiable fields outrank marketing copy.",
+      "Verifiable benchmarks and practical observations over marketing hype.",
     capabilities: [
       {
         icon: Server,
-        title: "Plan comparison",
+        title: "Hands-on benchmarks",
         description:
-          "Provider prices, regions, routes and stock, turned into filterable entries.",
-        href: "/servers",
-      },
-      {
-        icon: BookOpen,
-        title: "Reviews and guides",
-        description:
-          "Which workloads a plan suits, and which it does not, grounded in real use.",
+          "CPU, disk I/O, peak-hour routing, packet loss, and IP quality checks.",
         href: "/en/fwq/page/1",
       },
       {
-        icon: Cpu,
-        title: "Sizing tools",
+        icon: BookOpen,
+        title: "Deal & promo coverage",
         description:
-          "Estimate resources from workload, judge routes from where users are.",
-        href: "/en/tools/server-sizing",
+          "Timely roundups of seasonal sales, restocks, and verified promo codes.",
+        href: "/search?lang=en&q=coupon",
+      },
+      {
+        icon: Cpu,
+        title: "Fast article search",
+        description:
+          "Find posts by provider, location, carrier route, or topic keyword.",
+        href: "/search?lang=en",
       },
       {
         icon: Globe2,
-        title: "Knowledge base",
+        title: "Sponsorship & contact",
         description:
-          "Specifications, routes, datacentres and IP types, explained plainly.",
-        href: "/en/knowledge",
+          "Reach hosting buyers through transparent homepage and article ad slots.",
+        href: "/en/contact",
       },
     ],
     statsEyebrow: "BY THE NUMBERS",
@@ -365,8 +363,8 @@ const aboutCopy: Record<PublicLanguage, AboutCopy> = {
       },
     ],
     ctaTitle: "Start from one of these.",
-    ctaPrimary: { label: "Open the knowledge base", href: "/en/knowledge" },
-    ctaSecondary: { label: "Read the latest articles", href: "/en/fwq/page/1" },
+    ctaPrimary: { label: "Read the latest articles", href: "/en/fwq/page/1" },
+    ctaSecondary: { label: "Search articles", href: "/search?lang=en" },
   },
 };
 

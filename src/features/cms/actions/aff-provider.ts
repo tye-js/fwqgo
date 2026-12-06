@@ -33,7 +33,6 @@ import { parsePostgresIntegerId } from "@fwqgo/core/utils";
 import { ilikeContains } from "@/server/db/search";
 import { clearOutboundAffiliateProviderCache } from "@/server/links/outbound-short-link";
 import { withAdminAudit } from "@/features/cms/lib/admin-audit";
-import { enqueueProviderMonitorTask } from "@/server/offers/provider-monitor";
 
 type AffProviderActionResult =
   | { data: typeof affServiceProviders.$inferSelect }
@@ -622,14 +621,8 @@ async function updateAffProviderImpl(
       };
     }
 
-    for (const monitor of mutation.monitors) {
-      await enqueueProviderMonitorTask(monitor.id, updatedAt);
-    }
     clearOutboundAffiliateProviderCache();
     revalidatePath("/collect/aff-man");
-    if (mutation.offerAffiliateChanged) {
-      revalidatePath("/servers/monitor");
-    }
     return { data: mutation.result };
   } catch (error) {
     console.error("更新返利商家失败:", error);

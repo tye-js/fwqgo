@@ -5,7 +5,6 @@ import { AboutPage, type AboutStats } from "@/features/public/components/about-p
 import Footer from "@/features/public/components/footer";
 import Header from "@/features/public/components/header";
 import { getPublishedPostCount } from "@/features/public/data/post";
-import { listPublishedKnowledgeArticles } from "@/features/public/data/knowledge";
 import {
   trustPageAlternates,
   trustPagePath,
@@ -19,45 +18,16 @@ import { getTrustDocument } from "@/features/public/lib/trust-pages";
 import { cacheTags, tagCache } from "@fwqgo/cache/tags";
 import { isDatabaseFreeBuild } from "@fwqgo/core/build-verification";
 import { jsonLdScriptContent } from "@fwqgo/core/utils";
-import {
-  getPublicServerOfferCount,
-  getServerOfferCollectionIndex,
-} from "@/server/offers/server-offers";
-
-/**
- * Reads one counter and drops it when the read fails. A metric that cannot be
- * verified is omitted from the page rather than guessed at; that is the whole
- * point of showing numbers on a trust page.
- */
-async function readCount(read: () => Promise<number>): Promise<number | undefined> {
-  try {
-    const value = await read();
-    return Number.isFinite(value) && value >= 0 ? value : undefined;
-  } catch {
-    return undefined;
-  }
-}
 
 async function loadAboutStats(language: PublicLanguage): Promise<AboutStats> {
   "use cache";
   cacheLife({ stale: 900, revalidate: 3600, expire: 86_400 });
-  // The counters mirror CMS-owned data, so they must join the existing cache
-  // tag invalidation or the page would keep showing pre-publish numbers.
-  tagCache(cacheTags.posts, cacheTags.serverOffers, cacheTags.knowledge);
+  tagCache(cacheTags.posts);
   if (isDatabaseFreeBuild()) return {};
 
-  const [offerCount, collections, knowledge, posts] = await Promise.all([
-    readCount(() => getPublicServerOfferCount()),
-    getServerOfferCollectionIndex(200).catch(() => null),
-    listPublishedKnowledgeArticles({ language, page: 1 }).catch(() => null),
-    getPublishedPostCount(language).catch(() => null),
-  ]);
+  const posts = await getPublishedPostCount(language).catch(() => null);
 
   return {
-    offerCount,
-    providerCount: collections?.providers.length,
-    knowledgeCount:
-      knowledge && knowledge.total > 0 ? knowledge.total : undefined,
     postCount: posts?.data,
   };
 }

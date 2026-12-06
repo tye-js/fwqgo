@@ -5,7 +5,6 @@ import {
   getHomepagePostsWithTags,
   getHomepageSidebarData,
 } from "@/features/public/data/post";
-import { getHomepageTopics } from "@/features/public/data/homepage-topics";
 import { PublicHomePage } from "@/features/public/components/home-page";
 import Header from "@/features/public/components/header";
 import Footer from "@/features/public/components/footer";
@@ -64,16 +63,14 @@ async function EnglishHomeContent() {
     cacheTags.categories,
     cacheTags.tags,
     cacheTags.sidebar,
-    cacheTags.serverOffers,
   );
   // Local verification builds never require a production database.
   if (isDatabaseFreeBuild()) return null;
-  const [{ data: posts }, { data: sidebarData }, homepageSlots, topics] =
+  const [{ data: posts }, { data: sidebarData }, homepageSlots] =
     await Promise.all([
       getHomepagePostsWithTags("en"),
       getHomepageSidebarData("en"),
       getActiveHomepageSlots("en"),
-      getHomepageTopics("en"),
     ]);
   // 「推广」区只在没有任何 sidebar 运营位时才退回到这批文章；存在运营位时
   // 它的结果必然被丢弃，所以不要为它发起查询。
@@ -90,7 +87,6 @@ async function EnglishHomeContent() {
       sidebarData={sidebarData}
       promotedPosts={promotedPosts}
       homepageSlots={homepageSlots}
-      topics={topics}
     />
   );
 }

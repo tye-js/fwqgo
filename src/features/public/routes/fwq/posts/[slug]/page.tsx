@@ -6,20 +6,16 @@ import {
   getRecommendedPosts,
 } from "@/features/public/data/post";
 
-import { resolveServerOfferAvailability } from "@fwqgo/core/server-offer-status";
 import {
   jsonLdScriptContent,
   normalizeDecodedSlug,
-  toAbsoluteHttpUrl,
 } from "@fwqgo/core/utils";
 import Link from "@/features/public/components/public-link";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import {
-  ArrowRight,
   ChevronRight,
   Languages,
-  SquareLibrary,
   Tags,
 } from "lucide-react";
 import {
@@ -31,11 +27,7 @@ import {
   ArticleTocSidebar,
 } from "@/features/public/components/article-detail";
 import { PostViewCount } from "@/features/public/components/post-view-count";
-import { RelatedServerOfferCards } from "@/features/public/components/related-server-offer-cards";
-import {
-  ArticleRelatedKnowledge,
-  ArticleRelatedSidebar,
-} from "@/features/public/components/article-related-links";
+import { ArticleRelatedSidebar } from "@/features/public/components/article-related-links";
 import { ArticleCategoryPosts } from "@/features/public/components/article-category-posts";
 import { ArticlePrevNext } from "@/features/public/components/article-prev-next";
 import { LatestPostsSidebar } from "@/features/public/components/latest-posts-sidebar";
@@ -44,14 +36,6 @@ import { ArticleShareActions } from "@/features/public/components/article-share-
 import { AdSlotZone } from "@/features/public/components/ad-slot-zone";
 import { getActiveHomepageSlots } from "@/server/homepage/homepage-slots";
 import { notFound } from "next/navigation";
-import {
-  getRelatedServerOffersForPost,
-  offerTopics,
-} from "@/server/offers/server-offers";
-import {
-  isSupportedServerOfferCurrency,
-  parseServerOfferAmount,
-} from "@fwqgo/core/server-offer-price";
 import { getChineseArticlePresentation } from "@/features/public/lib/article-presentation";
 import {
   getPublicArticleStaticParams,
@@ -63,93 +47,6 @@ function getSiteUrl() {
   return (process.env.NEXT_PUBLIC_URL ?? "https://fwqgo.com").replace(
     /\/+$/,
     "",
-  );
-}
-
-async function RelatedOffersSection({
-  postId,
-  tagNames,
-}: {
-  postId: number;
-  tagNames: string[];
-}) {
-  const relatedOffers = await getRelatedServerOffersForPost({
-    postId,
-    tagNames,
-  });
-  const directOffers = relatedOffers.filter(
-    (offer) => offer.sourcePostId === postId,
-  );
-  const inferredOffers = relatedOffers.filter(
-    (offer) => offer.sourcePostId !== postId,
-  );
-  const offerJsonLd = relatedOffers.slice(0, 6).flatMap((offer) => {
-    const purchaseUrl = toAbsoluteHttpUrl(offer.purchaseUrl, getSiteUrl());
-    const price = parseServerOfferAmount(offer.priceAmount);
-    const currency = offer.currency?.trim().toUpperCase();
-    if (
-      !purchaseUrl ||
-      price === null ||
-      price <= 0 ||
-      !isSupportedServerOfferCurrency(currency)
-    ) {
-      return [];
-    }
-
-    return {
-      "@context": "https://schema.org",
-      "@type": "Product",
-      name: offer.title,
-      brand: offer.providerName
-        ? {
-            "@type": "Brand",
-            name: offer.providerName,
-          }
-        : undefined,
-      category: "VPS and Server Hosting",
-      description: [offer.region, offer.lineType, offer.promoCode]
-        .filter(Boolean)
-        .join(" / "),
-      offers: {
-        "@type": "Offer",
-        url: purchaseUrl,
-        price: String(price),
-        priceCurrency: currency,
-        availability: resolveServerOfferAvailability(offer.status),
-      },
-    };
-  });
-
-  if (relatedOffers.length === 0) return null;
-
-  return (
-    <>
-      {offerJsonLd.length > 0 ? (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: jsonLdScriptContent(offerJsonLd),
-          }}
-        />
-      ) : null}
-      <div className="space-y-8">
-        {directOffers.length > 0 ? (
-          <RelatedServerOfferCards
-            title="本文套餐速览"
-            description="正文中提取的套餐，购买前请再次核对库存和续费价格。"
-            offers={directOffers}
-            compact
-          />
-        ) : null}
-        {inferredOffers.length > 0 ? (
-          <RelatedServerOfferCards
-            title="同主题服务器套餐"
-            description="根据本文标签、地区和线路匹配的其他可购买套餐。"
-            offers={inferredOffers}
-          />
-        ) : null}
-      </div>
-    </>
   );
 }
 
@@ -219,16 +116,7 @@ async function PostPageContent({
   if (isPublicArticleStaticParamsPlaceholder(decodedSlug)) notFound();
   const presentation = await getChineseArticlePresentation(decodedSlug);
   if (!presentation) notFound();
-  const { post, contentHtml, tocItems, internalLinks, relatedPostLinks, seo } =
-    presentation;
-  const matchedTopics = offerTopics.filter((topic) => {
-    const text = `${post.title} ${post.description ?? ""} ${post.tags
-      .map((tag) => tag.tag.name)
-      .join(" ")}`;
-    return topic.keywords.some((keyword) =>
-      text.toLowerCase().includes(keyword.toLowerCase()),
-    );
-  });
+  const { post, contentHtml, tocItems, relatedPostLinks, seo } = presentation;
   const articleUrl = seo.articleUrl;
   const categoryUrl = `/fwq/${encodeURIComponent(post.categorySlug)}/page/1`;
 
@@ -397,13 +285,6 @@ async function PostPageContent({
               heading="精选服务器推荐"
             />
 
-            <Suspense fallback={null}>
-              <RelatedOffersSection
-                postId={post.id}
-                tagNames={post.tags.map((tag) => tag.tag.name)}
-              />
-            </Suspense>
-
             {relatedPostLinks.length > 0 ? (
               <ArticleRelatedSidebar links={relatedPostLinks} />
             ) : (
@@ -420,8 +301,6 @@ async function PostPageContent({
               categoryName={post.categoryName}
               categoryHref={categoryUrl}
             />
-
-            <ArticleRelatedKnowledge links={internalLinks.relatedKnowledge} />
 
             {post.tags.length > 0 ? (
               <section className="border-t border-border/70 pt-5">
@@ -449,45 +328,6 @@ async function PostPageContent({
                       </span>
                     ),
                   )}
-                </div>
-              </section>
-            ) : null}
-
-            {matchedTopics.length > 0 ? (
-              <section className="border-t border-border/70 pt-5">
-                <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                  <SquareLibrary
-                    className="size-4 text-primary"
-                    aria-hidden="true"
-                  />
-                  继续浏览服务器专题
-                </div>
-                <div className="mt-2 grid sm:grid-cols-2 sm:gap-x-5">
-                  {matchedTopics.map((topic) => (
-                    <Link
-                      key={topic.slug}
-                      href={`/servers/${encodeURIComponent(topic.slug)}`}
-                      prefetch={false}
-                      className="group flex min-h-11 items-center justify-between gap-3 border-b border-border/60 text-sm font-medium text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                    >
-                      {topic.title}
-                      <ArrowRight
-                        className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
-                        aria-hidden="true"
-                      />
-                    </Link>
-                  ))}
-                  <Link
-                    href="/servers"
-                    prefetch={false}
-                    className="group flex min-h-11 items-center justify-between gap-3 border-b border-border/60 text-sm font-medium text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                  >
-                    全部服务器比价
-                    <ArrowRight
-                      className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
-                      aria-hidden="true"
-                    />
-                  </Link>
                 </div>
               </section>
             ) : null}

@@ -1,11 +1,5 @@
 import Link from "@/features/public/components/public-link";
-import {
-  ArrowUpRight,
-  BookOpen,
-  Cpu,
-  Globe2,
-  SlidersHorizontal,
-} from "lucide-react";
+import { ArrowUpRight, BookOpen, Mail, Rss, Search } from "lucide-react";
 
 export function PublicDiscovery({
   language = "zh",
@@ -19,45 +13,45 @@ export function PublicDiscovery({
   const entries = [
     {
       icon: BookOpen,
-      title: english ? "Understand the essentials" : "先把基础弄明白",
+      title: english ? "Read the latest articles" : "浏览最新服务器资讯",
       description: english
-        ? "Read practical explanations of server specifications, IPs and workloads."
-        : "读懂配置、IP 与业务场景，了解每个参数意味着什么。",
-      href: `${prefix}/knowledge`,
-      label: english ? "Knowledge base" : "服务器知识库",
+        ? "Explore recent VPS benchmarks, network route tests, and hosting promo updates."
+        : "按时间浏览全站最新的 VPS 实测测评、线路报告与商家优惠动态。",
+      href: `${prefix}/fwq/page/1`,
+      label: english ? "Latest articles" : "最新文章",
     },
     {
-      icon: Globe2,
-      title: english ? "Find the right network" : "找到适合的线路",
+      icon: Search,
+      title: english ? "Search by provider or route" : "按商家与线路检索",
       description: english
-        ? "Start with your users and carriers, then compare network routes."
-        : "从用户地区与运营商出发，判断 CN2、CMI 等线路是否适合。",
-      href: `${prefix}/tools/network-lines`,
-      label: english ? "Network guide" : "线路选择工具",
+        ? "Look up providers, regions, CN2/CMIN2 routes, and coupon codes across all posts."
+        : "直接搜索商家名称、机房地区、CN2/CMIN2 线路或最新优惠码。",
+      href: english ? "/search?lang=en" : "/search",
+      label: english ? "Site search" : "站内搜索",
     },
     {
-      icon: Cpu,
-      title: english ? "Size your next project" : "给项目选对配置",
+      icon: Rss,
+      title: english ? "Follow via RSS" : "订阅 RSS 更新",
       description: english
-        ? "Estimate CPU, memory and storage around your actual workload."
-        : "结合项目规模，梳理 CPU、内存和存储需求。",
-      href: `${prefix}/tools/server-sizing`,
-      label: english ? "Sizing tool" : "配置选择工具",
+        ? "Subscribe in your feed reader to catch new server reviews and promo alerts."
+        : "通过 RSS 阅读器第一时间获取新发布的 VPS 测评与限时促销情报。",
+      href: "/feed.xml",
+      label: english ? "RSS feed" : "RSS 订阅",
     },
     {
-      icon: SlidersHorizontal,
-      title: english ? "Compare before you buy" : "把套餐放在一起比",
+      icon: Mail,
+      title: english ? "Sponsor & advertise" : "广告投放与合作",
       description: english
-        ? "Filter available plans by budget, location and specifications."
-        : "按预算、地区和配置筛选套餐，核对价格与购买条件。",
-      href: "/servers",
-      label: english ? "Server inventory" : "查看服务器库存",
+        ? "Reach VPS buyers with homepage banners, sidebar slots, and article placements."
+        : "了解首页横幅、侧栏及文章页推广位合作，直达服务器核心读者群。",
+      href: `${prefix}/contact`,
+      label: english ? "Contact us" : "联系合作",
     },
   ];
 
   return (
     <nav
-      aria-label={english ? "Server buying resources" : "服务器选购资源"}
+      aria-label={english ? "Explore fwqgo" : "探索服务器go"}
       className={
         compact ? "grid gap-2" : "grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
       }

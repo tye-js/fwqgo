@@ -18,27 +18,16 @@ import Footer from "@/features/public/components/footer";
 import Header from "@/features/public/components/header";
 import { LatestPostsSidebar } from "@/features/public/components/latest-posts-sidebar";
 import PageCard from "@/features/public/components/page-card";
-import { RelatedServerOfferCards } from "@/features/public/components/related-server-offer-cards";
 import { PaginationComponent } from "@/features/shared/components/pagination";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { jsonLdScriptContent } from "@fwqgo/core/utils";
-import { getServerOffersByKeywords } from "@/server/offers/server-offers";
 
 function getSiteUrl() {
   return (process.env.NEXT_PUBLIC_URL ?? "https://fwqgo.com").replace(
     /\/+$/,
     "",
-  );
-}
-
-function splitKeywords(value: string | null | undefined) {
-  return (
-    value
-      ?.split(/[,，、\s]+/)
-      .map((item) => item.trim())
-      .filter(Boolean) ?? []
   );
 }
 
@@ -65,18 +54,11 @@ async function CategoryPageContent({
     totalPage,
   } = await resolveCategoryPage(params.category, params.pageNo, "en");
 
-  const [
-    { data: posts, error: postsError },
-    { data: latestPosts },
-    relatedOffers,
-  ] = await Promise.all([
-    getPostsWithTagsByCategoryId(category.id, pageNo, "en"),
-    getLatestPostsForSidebar("en"),
-    getServerOffersByKeywords({
-      keywords: [category.name, ...splitKeywords(category.keywords)],
-      limit: 6,
-    }),
-  ]);
+  const [{ data: posts, error: postsError }, { data: latestPosts }] =
+    await Promise.all([
+      getPostsWithTagsByCategoryId(category.id, pageNo, "en"),
+      getLatestPostsForSidebar("en"),
+    ]);
 
   if (postsError) throw new Error(postsError);
   if (!posts) notFound();
@@ -118,12 +100,6 @@ async function CategoryPageContent({
           description={pageDescription}
           totalCount={totalCount ?? 0}
           pageNo={pageNo}
-          language="en"
-        />
-        <RelatedServerOfferCards
-          title={`${category.name} related offers`}
-          description="Structured server offers matched to this category."
-          offers={relatedOffers}
           language="en"
         />
         <div className="space-y-4">
