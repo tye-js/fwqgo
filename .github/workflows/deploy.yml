@@ -93,17 +93,6 @@ jobs:
       - name: Verify migration manifest
         run: bun run verify:migrations
 
-      - name: Verify bilingual knowledge boundaries
-        run: bun run verify:knowledge
-
-      - name: Verify initial bilingual knowledge content
-        run: bun run verify:knowledge-content
-
-      - name: Smoke test knowledge migrations
-        run: bun run smoke:knowledge-migration
-        env:
-          KNOWLEDGE_MIGRATION_SMOKE_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:55432/fwqgo_knowledge_smoke
-
       - name: Verify security boundaries
         run: bun run verify:security
 

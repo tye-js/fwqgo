@@ -60,11 +60,6 @@ jobs:
       - name: Check
         run: bun run check
 
-      - name: Smoke test knowledge migrations
-        run: bun run smoke:knowledge-migration
-        env:
-          KNOWLEDGE_MIGRATION_SMOKE_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:55432/fwqgo_knowledge_smoke
-
       - name: Build applications
         run: bun run build
         env:

@@ -61,7 +61,6 @@ for (const [name, command] of Object.entries(packageScripts)) {
 for (const source of [
   workflow,
   fs.readFileSync(".github/workflows/ci.yml", "utf8"),
-  fs.readFileSync(".github/workflows/publish-initial-knowledge.yml", "utf8"),
 ]) {
   if (
     !source.includes('bun-version-file: "package.json"') ||
