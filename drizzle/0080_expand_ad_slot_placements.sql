@@ -1,0 +1,2 @@
+ALTER TABLE "homepage_slots" DROP CONSTRAINT "homepage_slots_placement_check";--> statement-breakpoint
+ALTER TABLE "homepage_slots" ADD CONSTRAINT "homepage_slots_placement_check" CHECK ("homepage_slots"."placement" in ('hero_primary', 'promo_grid', 'featured_offers', 'sidebar', 'article_top', 'article_sidebar', 'article_in_content', 'article_bottom'));

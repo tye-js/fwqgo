@@ -50,12 +50,15 @@ for(const language of ["zh","en"]){
   assert.equal(empty("h1").length,1);assert.equal(empty("[data-testid=article-card]").length,0);assert.equal(empty("[data-testid=home-topics]").length,0);assert.equal(empty("[data-testid=home-editor-picks]").length,0);
   const overlap=cheerio.load(renderToStaticMarkup(React.createElement(PublicHomePage,{...props,sidebarData:{editorPicks:posts.slice(0,5)},promotedPosts:[]})));
  assert.equal(overlap("[data-testid=home-editor-picks]").length,0);
- const slots=["hero_primary",...Array(7).fill("sidebar"),...Array(7).fill("promo_grid"),"featured_offers"].map((placement,id)=>({id,placement,contentType:"image_link",resolvedTargetUrl:"https://example.com/promo-"+id,resolvedTitle:"Promotion "+id,resolvedImageUrl:null,resolvedDescription:null,resolvedAltText:""}));
+ const slots=[...Array(2).fill("hero_primary"),...Array(7).fill("sidebar"),...Array(7).fill("promo_grid"),...Array(2).fill("featured_offers")].map((placement,id)=>({id,placement,contentType:"image_link",resolvedTargetUrl:"https://example.com/promo-"+id,resolvedTitle:"Promotion "+id,resolvedImageUrl:null,resolvedDescription:null,resolvedAltText:""}));
  const promoted=cheerio.load(renderToStaticMarkup(React.createElement(PublicHomePage,{...props,homepageSlots:slots})));
- assert.equal(promoted('a[href^="https://example.com/promo-"]').length,13);
- assert.equal(promoted('[data-testid=home-sidebar-promotions] a').length,6);assert.equal(promoted('[data-testid=home-promotion-grid] a').length,6);
- assert.equal(promoted('a[href="https://example.com/promo-15"]').length,0);
+ assert.equal(promoted('a[href^="https://example.com/promo-"]').length,18);
+ assert.equal(promoted('[data-testid=home-top-banners] a[href^="https://example.com/promo-"]').length,2);
+ assert.equal(promoted('[data-testid=home-sidebar-promotions] a[href^="https://example.com/promo-"]').length,7);
+ assert.equal(promoted('[data-testid=home-promotion-grid] a[href^="https://example.com/promo-"]').length,7);
+ assert.equal(promoted('[data-testid=home-infeed-ads] a[href^="https://example.com/promo-"]').length,2);
  assert.ok(promoted('aside').text().includes(language==="en"?"Sponsored":"推广"));
+ assert.ok($('[data-ad-placeholder="true"]').length>=4,"Empty homepage ad slots should render sponsor placeholders");
 }
 `,
   });

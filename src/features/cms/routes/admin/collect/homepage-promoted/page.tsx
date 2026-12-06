@@ -92,8 +92,8 @@ async function HomepageSlotContent({
       }
     >
       <AdminSectionCard
-        title="推广位配置"
-        description="前台只读取当前语言、位置和时间范围内有效的推广位；未配置时对应位置保持为空。"
+        title="广告与推广位配置"
+        description="覆盖首页与文章页共 8 个广告位，每个位置均支持无限条扩展并按排序值展示；某位置暂无有效广告时，前台会自动展示「广告位招租」占位卡片。"
       >
         <HomepageSlotManager
           slots={slots}

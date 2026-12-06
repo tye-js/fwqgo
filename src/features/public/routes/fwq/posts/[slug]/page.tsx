@@ -41,6 +41,8 @@ import { ArticlePrevNext } from "@/features/public/components/article-prev-next"
 import { LatestPostsSidebar } from "@/features/public/components/latest-posts-sidebar";
 import { WebmasterStatement } from "@/features/public/components/webmaster-statement";
 import { ArticleShareActions } from "@/features/public/components/article-share-actions";
+import { AdSlotZone } from "@/features/public/components/ad-slot-zone";
+import { getActiveHomepageSlots } from "@/server/homepage/homepage-slots";
 import { notFound } from "next/navigation";
 import {
   getRelatedServerOffersForPost,
@@ -230,13 +232,18 @@ async function PostPageContent({
   const articleUrl = seo.articleUrl;
   const categoryUrl = `/fwq/${encodeURIComponent(post.categorySlug)}/page/1`;
 
-  // 三个附加模块都是已缓存读，跟着正文一起进 ISR，不额外增加回源次数。
-  const [latestPostsResult, adjacentPostsResult, categoryPostsResult] =
-    await Promise.all([
-      getLatestPostsForSidebar(),
-      getAdjacentPublishedPosts(post.id),
-      getPostsWithTagsByCategoryId(post.categoryId, 1),
-    ]);
+  // 附加模块都是已缓存读，跟着正文一起进 ISR，不额外增加回源次数。
+  const [
+    latestPostsResult,
+    adjacentPostsResult,
+    categoryPostsResult,
+    adSlots,
+  ] = await Promise.all([
+    getLatestPostsForSidebar(),
+    getAdjacentPublishedPosts(post.id),
+    getPostsWithTagsByCategoryId(post.categoryId, 1),
+    getActiveHomepageSlots("zh"),
+  ]);
   const latestPosts = latestPostsResult.data ?? [];
   const [previousPost, nextPost] = adjacentPostsResult.data;
   const categoryPosts = (categoryPostsResult.data ?? []).filter(
@@ -273,7 +280,16 @@ async function PostPageContent({
     ],
   };
   return (
-    <div className="pb-10 pt-2 md:pt-4">
+    <div className="space-y-5 pb-10 pt-2 md:pt-4">
+      {/* 文章页顶部横幅广告位：支持无限条横幅平铺 */}
+      <AdSlotZone
+        placement="article_top"
+        slots={adSlots}
+        layout="banner-strip"
+        language="zh"
+        testId="article-top-ads"
+      />
+
       <ArticleDetailLayout
         toc={
           tocItems.length > 0 ? (
@@ -281,9 +297,25 @@ async function PostPageContent({
           ) : null
         }
         latest={
-          latestPosts.length > 0 ? (
-            <LatestPostsSidebar posts={latestPosts} variant="compact" />
-          ) : null
+          <div className="space-y-5">
+            <section className="public-panel overflow-hidden">
+              <div className="portal-section-header">
+                <h2 className="portal-section-heading">赞助推荐</h2>
+              </div>
+              <div className="p-3.5">
+                <AdSlotZone
+                  placement="article_sidebar"
+                  slots={adSlots}
+                  layout="sidebar-stack"
+                  language="zh"
+                  testId="article-sidebar-ads"
+                />
+              </div>
+            </section>
+            {latestPosts.length > 0 ? (
+              <LatestPostsSidebar posts={latestPosts} variant="compact" />
+            ) : null}
+          </div>
         }
       >
         <article className="article-reading-surface">
@@ -354,7 +386,17 @@ async function PostPageContent({
             dangerouslySetInnerHTML={{ __html: contentHtml }}
           />
 
-          <div className="mt-10 space-y-8">
+          <div className="mt-8 space-y-8">
+            {/* 文章正文下方高转化广告位：支持无限条扩展 */}
+            <AdSlotZone
+              placement="article_in_content"
+              slots={adSlots}
+              layout="in-feed"
+              language="zh"
+              testId="article-in-content-ads"
+              heading="精选服务器推荐"
+            />
+
             <Suspense fallback={null}>
               <RelatedOffersSection
                 postId={post.id}
@@ -454,6 +496,16 @@ async function PostPageContent({
               previous={previousPost}
               next={nextPost}
               language="zh"
+            />
+
+            {/* 文章页底部通栏广告区：多列网格，无数量上限 */}
+            <AdSlotZone
+              placement="article_bottom"
+              slots={adSlots}
+              layout="grid"
+              language="zh"
+              testId="article-bottom-ads"
+              heading="更多合作商家"
             />
 
             <WebmasterStatement />

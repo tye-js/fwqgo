@@ -17,9 +17,13 @@ import {
 export const homepageSlotLanguages = ["zh", "en"] as const;
 export const homepageSlotPlacements = [
   "hero_primary",
-  "promo_grid",
   "featured_offers",
   "sidebar",
+  "promo_grid",
+  "article_top",
+  "article_sidebar",
+  "article_in_content",
+  "article_bottom",
 ] as const;
 export const homepageSlotContentTypes = [
   "post",

@@ -22,6 +22,8 @@ import {
 import { ArticleCategoryPosts } from "@/features/public/components/article-category-posts";
 import { ArticlePrevNext } from "@/features/public/components/article-prev-next";
 import { LatestPostsSidebar } from "@/features/public/components/latest-posts-sidebar";
+import { AdSlotZone } from "@/features/public/components/ad-slot-zone";
+import { getActiveHomepageSlots } from "@/server/homepage/homepage-slots";
 import {
   getAdjacentPublishedPosts,
   getLatestPostsForSidebar,
@@ -187,13 +189,18 @@ async function EnglishPostContent({ params }: PageProps) {
   const categoryName = nonEmptyValue(post.categoryEnName) ?? post.categoryName;
   const categoryUrl = `/en/fwq/${encodeURIComponent(categorySlug)}/page/1`;
 
-  // 三个附加模块都是已缓存读，跟着正文一起进 ISR，不额外增加回源次数。
-  const [latestPostsResult, adjacentPostsResult, categoryPostsResult] =
-    await Promise.all([
-      getLatestPostsForSidebar("en"),
-      getAdjacentPublishedPosts(post.id, "en"),
-      getPostsWithTagsByCategoryId(post.categoryId, 1, "en"),
-    ]);
+  // 附加模块都是已缓存读，跟着正文一起进 ISR，不额外增加回源次数。
+  const [
+    latestPostsResult,
+    adjacentPostsResult,
+    categoryPostsResult,
+    adSlots,
+  ] = await Promise.all([
+    getLatestPostsForSidebar("en"),
+    getAdjacentPublishedPosts(post.id, "en"),
+    getPostsWithTagsByCategoryId(post.categoryId, 1, "en"),
+    getActiveHomepageSlots("en"),
+  ]);
   const latestPosts = latestPostsResult.data ?? [];
   const [previousPost, nextPost] = adjacentPostsResult.data;
   const categoryPosts = (categoryPostsResult.data ?? []).filter(
@@ -231,7 +238,15 @@ async function EnglishPostContent({ params }: PageProps) {
   };
   return (
     <main id="main-content" className="flex-1">
-      <div className="container mx-auto px-4 py-4 sm:px-6 md:py-6">
+      <div className="container mx-auto space-y-5 px-4 py-4 sm:px-6 md:py-6">
+        <AdSlotZone
+          placement="article_top"
+          slots={adSlots}
+          layout="banner-strip"
+          language="en"
+          testId="article-top-ads"
+        />
+
         <ArticleDetailLayout
           toc={
             tocItems.length > 0 ? (
@@ -239,13 +254,29 @@ async function EnglishPostContent({ params }: PageProps) {
             ) : null
           }
           latest={
-            latestPosts.length > 0 ? (
-              <LatestPostsSidebar
-                posts={latestPosts}
-                language="en"
-                variant="compact"
-              />
-            ) : null
+            <div className="space-y-5">
+              <section className="public-panel overflow-hidden">
+                <div className="portal-section-header">
+                  <h2 className="portal-section-heading">Sponsored</h2>
+                </div>
+                <div className="p-3.5">
+                  <AdSlotZone
+                    placement="article_sidebar"
+                    slots={adSlots}
+                    layout="sidebar-stack"
+                    language="en"
+                    testId="article-sidebar-ads"
+                  />
+                </div>
+              </section>
+              {latestPosts.length > 0 ? (
+                <LatestPostsSidebar
+                  posts={latestPosts}
+                  language="en"
+                  variant="compact"
+                />
+              ) : null}
+            </div>
           }
         >
           <article className="article-reading-surface">
@@ -320,7 +351,16 @@ async function EnglishPostContent({ params }: PageProps) {
               dangerouslySetInnerHTML={{ __html: contentHtml }}
             />
 
-            <div className="mt-10 space-y-8">
+            <div className="mt-8 space-y-8">
+              <AdSlotZone
+                placement="article_in_content"
+                slots={adSlots}
+                layout="in-feed"
+                language="en"
+                testId="article-in-content-ads"
+                heading="Featured Sponsors"
+              />
+
               <Suspense fallback={null}>
                 <RelatedOffersSection
                   postId={relatedPostId}
@@ -376,6 +416,15 @@ async function EnglishPostContent({ params }: PageProps) {
                 previous={previousPost}
                 next={nextPost}
                 language="en"
+              />
+
+              <AdSlotZone
+                placement="article_bottom"
+                slots={adSlots}
+                layout="grid"
+                language="en"
+                testId="article-bottom-ads"
+                heading="Sponsored Showcase"
               />
             </div>
           </article>

@@ -64,10 +64,14 @@ type Slot = Awaited<ReturnType<typeof getAdminHomepageSlots>>[number];
 type SlotOptions = Awaited<ReturnType<typeof getHomepageSlotOptions>>;
 
 const placementLabels: Record<string, string> = {
-  hero_primary: "首屏主推广",
-  promo_grid: "推广内容区",
-  featured_offers: "精选套餐",
-  sidebar: "文章侧栏",
+  hero_primary: "首页 · 顶部横幅群",
+  featured_offers: "首页 · 信息流插播",
+  sidebar: "首页 · 右侧栏广告位",
+  promo_grid: "首页 · 底部通栏卡片墙",
+  article_top: "文章页 · 顶部横幅群",
+  article_sidebar: "文章页 · 右侧栏广告位",
+  article_in_content: "文章页 · 正文下方广告位",
+  article_bottom: "文章页 · 底部通栏卡片墙",
 };
 
 const contentTypeLabels: Record<string, string> = {
@@ -171,12 +175,10 @@ function SlotEditor({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>
-            {slot ? "编辑首页推广位" : "新增首页推广位"}
-          </DialogTitle>
+          <DialogTitle>{slot ? "编辑广告/推广位" : "新增广告/推广位"}</DialogTitle>
           <DialogDescription>
             当前配置{language === "en" ? "英文" : "中文"}
-            首页。排序值越小，在同一位置越靠前。
+            站点。同一位置无数量上限，排序值越小越靠前。
           </DialogDescription>
         </DialogHeader>
         <form action={submit} className="space-y-4">
@@ -400,7 +402,19 @@ export function HomepageSlotManager({
   const [editing, setEditing] = useState<Slot | null>(null);
   const [deleting, setDeleting] = useState<Slot | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [placementFilter, setPlacementFilter] = useState<string>("all");
   const [isPending, startTransition] = useTransition();
+
+  const filteredSlots = slots.filter((slot) => {
+    if (placementFilter === "all") return true;
+    if (placementFilter === "home") {
+      return !slot.placement.startsWith("article_");
+    }
+    if (placementFilter === "article") {
+      return slot.placement.startsWith("article_");
+    }
+    return slot.placement === placementFilter;
+  });
 
   function openEditor(slot: Slot | null) {
     setEditing(slot);
@@ -422,10 +436,27 @@ export function HomepageSlotManager({
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Select value={placementFilter} onValueChange={setPlacementFilter}>
+            <SelectTrigger className="min-h-11 w-56">
+              <SelectValue placeholder="按位置筛选" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">全部位置（{slots.length}）</SelectItem>
+              <SelectItem value="home">全部首页广告位</SelectItem>
+              <SelectItem value="article">全部文章页广告位</SelectItem>
+              {Object.entries(placementLabels).map(([value, label]) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
         <Button type="button" size="sm" onClick={() => openEditor(null)}>
           <Plus className="size-4" />
-          新增推广位
+          新增广告/推广位
         </Button>
       </div>
       <div className="overflow-hidden rounded-md border border-border/70 bg-background">
@@ -441,17 +472,17 @@ export function HomepageSlotManager({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {slots.length === 0 ? (
+            {filteredSlots.length === 0 ? (
               <TableRow>
                 <TableCell
                   colSpan={6}
                   className="py-10 text-center text-sm text-muted-foreground"
                 >
-                  尚未配置新推广位，前台会继续使用旧推荐数据作为兜底。
+                  当前筛选下暂无已配置广告位；前台未配置的位置会展示「广告位招租」占位卡片。
                 </TableCell>
               </TableRow>
             ) : null}
-            {slots.map((slot) => {
+            {filteredSlots.map((slot) => {
               const state = scheduleState(slot, referenceTime);
               return (
                 <TableRow key={slot.id}>

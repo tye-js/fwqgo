@@ -131,12 +131,12 @@ function ArticleCard({
         aria-labelledby={titleId}
         data-testid="article-card"
         data-variant="home-list"
-        className="grid min-w-0 grid-cols-[88px_minmax(0,1fr)] items-center gap-x-3 border-b border-border/70 py-4 first:pt-0 last:border-0 sm:grid-cols-[176px_minmax(0,1fr)] sm:gap-x-5 sm:py-5"
+        className="group grid min-w-0 grid-cols-[88px_minmax(0,1fr)] items-center gap-x-3.5 border-b border-border/75 py-3.5 last:border-0 sm:grid-cols-[176px_minmax(0,1fr)] sm:gap-x-4 sm:py-4"
       >
         <Link
           href={href}
           aria-label={copy.imageLabel}
-          className="relative block aspect-[4/3] overflow-hidden rounded-md bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:aspect-[8/5]"
+          className="relative block aspect-[4/3] overflow-hidden rounded-md border border-border/60 bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:aspect-[8/5]"
         >
           <SafePostImage
             src={post.imgUrl}
@@ -152,18 +152,17 @@ function ArticleCard({
           >
             <Heading
               id={titleId}
-              className="font-editorial break-words text-base font-semibold leading-6 text-foreground [overflow-wrap:anywhere] hover:text-primary sm:text-lg sm:leading-7"
+              className="font-editorial break-words text-[15px] font-bold leading-6 text-foreground [overflow-wrap:anywhere] transition-colors group-hover:text-primary sm:text-[17px] sm:leading-6"
             >
               {post.title}
             </Heading>
           </Link>
           {post.description?.trim() ? (
-            <p className="mt-1 line-clamp-2 break-words text-sm leading-6 text-muted-foreground">
+            <p className="mt-0.5 line-clamp-2 break-words text-[13px] leading-5 text-muted-foreground sm:text-sm">
               {post.description}
             </p>
           ) : null}
-          {/* 日期与标签同排：卡片高度不再被拆成三行，缩略图也能和文字块垂直居中。 */}
-          <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground [&_a]:min-w-11 [&_a]:max-w-full">
+          <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground [&_a]:min-w-11 [&_a]:max-w-full">
             {date ? (
               <time
                 dateTime={new Date(post.createdAt).toISOString()}
@@ -174,7 +173,7 @@ function ArticleCard({
               </time>
             ) : null}
             {visibleTags.length > 0 ? (
-              <div className="flex min-w-0 flex-wrap items-center gap-x-3 break-words [overflow-wrap:anywhere]">
+              <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 break-words [overflow-wrap:anywhere]">
                 {visibleTags.slice(0, 3).map(({ tag }) => (
                   <ArticleTagLabel
                     key={tag.id}

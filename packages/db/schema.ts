@@ -2221,7 +2221,7 @@ export const homepageSlots = pgTable(
     ),
     placementCheck: check(
       "homepage_slots_placement_check",
-      sql`${table.placement} in ('hero_primary', 'promo_grid', 'featured_offers', 'sidebar')`,
+      sql`${table.placement} in ('hero_primary', 'promo_grid', 'featured_offers', 'sidebar', 'article_top', 'article_sidebar', 'article_in_content', 'article_bottom')`,
     ),
   }),
 );

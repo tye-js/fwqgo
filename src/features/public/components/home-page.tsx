@@ -5,7 +5,9 @@ import {
   BookOpen,
   Cpu,
   Globe2,
+  Megaphone,
   Search,
+  Server,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { PostWithTags } from "@/types";
@@ -16,12 +18,7 @@ import type {
 import type { HomepageTopics } from "@/features/public/data/homepage-topics";
 import ArticleCard from "./article-card";
 import { HeroTagSearch } from "./hero-tag-search";
-import {
-  HomepagePrimaryPromotion,
-  HomepagePromotionGrid,
-  HomepageSidebarPromotions,
-  type ActiveHomepageSlot,
-} from "./homepage-promotion-slots";
+import { AdSlotZone, type ActiveAdSlot } from "./ad-slot-zone";
 
 type SidebarPost = {
   id: number;
@@ -33,6 +30,7 @@ type SidebarPost = {
 type FallbackPromotion = Awaited<
   ReturnType<typeof getHomepageFallbackPromotions>
 >[number];
+
 export type PublicHomePageProps = {
   language?: "zh" | "en";
   posts: PostWithTags[];
@@ -43,7 +41,7 @@ export type PublicHomePageProps = {
    * 由页面层按需取：存在 sidebar 运营位时这批数据必然被丢弃，不该发起查询。
    */
   promotedPosts: FallbackPromotion[];
-  homepageSlots: ActiveHomepageSlot[];
+  homepageSlots: ActiveAdSlot[];
   topics: HomepageTopics;
 };
 
@@ -60,17 +58,17 @@ function ReadingLink({
     <Link
       href={`${language === "en" ? "/en" : ""}/fwq/posts/${encodeURIComponent(post.slug)}`}
       prefetch={false}
-      className="group flex min-h-11 gap-3 rounded-sm border-b border-border/70 py-3 last:border-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group flex min-h-11 gap-2.5 border-b border-border/70 py-2.5 last:border-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span className="public-stat mt-0.5 text-lg font-medium text-primary/70">
-        {String(index + 1).padStart(2, "0")}
+      <span className="public-stat mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded bg-primary/10 text-xs font-bold text-primary">
+        {index + 1}
       </span>
       <span className="min-w-0">
-        <span className="block break-words text-sm font-medium leading-6 text-foreground group-hover:text-primary">
+        <span className="block break-words text-sm font-medium leading-5 text-foreground group-hover:text-primary">
           {post.title}
         </span>
         {post.description ? (
-          <span className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">
+          <span className="mt-1 line-clamp-2 text-xs leading-4 text-muted-foreground">
             {post.description}
           </span>
         ) : null}
@@ -89,8 +87,6 @@ export function PublicHomePage({
 }: PublicHomePageProps) {
   const english = language === "en";
   const prefix = english ? "/en" : "";
-  // Preserve the query's createdAt DESC, id DESC ordering while preventing
-  // repeated IDs from producing duplicate cards or recommendations.
   const seen = new Set<number>();
   const feed = posts
     .filter(({ id }) => {
@@ -107,14 +103,8 @@ export function PublicHomePage({
       return true;
     })
     .slice(0, 3);
-  const heroSlot = homepageSlots.find(
-    (slot) => slot.placement === "hero_primary",
-  );
   const sidebarSlots = homepageSlots.filter(
     (slot) => slot.placement === "sidebar",
-  );
-  const promoSlots = homepageSlots.filter(
-    (slot) => slot.placement === "promo_grid",
   );
   const resources = [
     {
@@ -136,19 +126,26 @@ export function PublicHomePage({
 
   return (
     <main id="main-content" className="min-w-0 flex-1">
+      {/* 门户顶部紧凑主视觉区：标题 + 搜索 + 地区/线路快速筛选条 */}
       <section className="public-hero">
-        <div className="public-container py-5 sm:py-6">
-          <div className="grid items-center gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,420px)] xl:gap-6">
+        <div className="public-container py-4 sm:py-5">
+          <div className="grid items-center gap-3.5 xl:grid-cols-[minmax(0,1fr)_minmax(0,440px)] xl:gap-6">
             <div className="min-w-0">
-              <h1 className="font-editorial break-words text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded bg-primary/10 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-primary">
+                  <Server className="size-3.5" aria-hidden="true" />
+                  {english ? "VPS & Server Deal Portal" : "服务器优惠与测评门户"}
+                </span>
+              </div>
+              <h1 className="font-editorial mt-2 break-words text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-[1.75rem]">
                 {english
                   ? "Server deals & buying guides"
                   : "服务器优惠与选购指南"}
               </h1>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              <p className="mt-1 text-sm leading-6 text-muted-foreground">
                 {english
-                  ? "Read the latest deals and reviews to choose your next server."
-                  : "读最新优惠与测评，找到适合自己的服务器。"}
+                  ? "Real-time VPS promos, network benchmarks, and buying tools."
+                  : "聚合全球 VPS 促销情报、CN2/CMIN2 线路实测与性价比套餐推荐。"}
               </p>
             </div>
             {english ? (
@@ -183,7 +180,10 @@ export function PublicHomePage({
             )}
           </div>
           {topics.regions.length > 0 || topics.lines.length > 0 ? (
-            <div className="mt-3 space-y-1" data-testid="home-topics">
+            <div
+              className="mt-3.5 space-y-1.5 border-t border-border/70 pt-3"
+              data-testid="home-topics"
+            >
               {[
                 {
                   key: "regions",
@@ -202,16 +202,16 @@ export function PublicHomePage({
                     key={key}
                     data-topic-kind={key}
                     aria-label={label}
-                    className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"
+                    className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1"
                   >
-                    <span className="mr-1 text-xs font-medium text-muted-foreground">
+                    <span className="mr-1 shrink-0 text-xs font-semibold text-muted-foreground">
                       {label}
                     </span>
                     {items.map(({ label: topicLabel, href }) => (
                       <Link
                         key={href}
                         href={href}
-                        className="inline-flex min-h-11 min-w-11 max-w-full items-center rounded-lg border border-border/70 bg-card/70 px-3 py-1 text-xs font-medium text-foreground transition-colors [overflow-wrap:anywhere] hover:border-primary/30 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="inline-flex min-h-11 min-w-11 max-w-full items-center rounded-md border border-border/80 bg-card px-3 py-1 text-xs font-medium text-foreground transition-colors [overflow-wrap:anywhere] hover:border-primary/40 hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         {topicLabel}
                       </Link>
@@ -223,138 +223,204 @@ export function PublicHomePage({
         </div>
       </section>
 
-      <div className="public-container space-y-6 py-5 sm:py-6">
-        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
-          <section className="min-w-0" aria-labelledby="home-articles-title">
-            <h2 id="home-articles-title" className="public-section-title mb-4">
-              {english ? "Latest articles" : "最新文章"}
-            </h2>
-            {feed.length > 0 ? (
-              <div
-                className="rounded-lg border border-border/70 bg-card p-3 sm:p-5"
-                data-testid="home-feed"
-              >
-                {feed.map((post, index) => (
-                  <ArticleCard
-                    key={post.id}
-                    post={post}
-                    language={language}
-                    variant="home-list"
-                    priority={index === 0}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="public-panel p-5">
-                <p className="font-semibold">
-                  {english
-                    ? "New articles are on their way"
-                    : "更多文章正在准备中"}
-                </p>
-                <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                  {english
-                    ? "Explore the knowledge base and buying tools in the meantime."
-                    : "你可以先浏览知识库，或使用选购工具梳理需求。"}
-                </p>
-              </div>
-            )}
-            <Link
-              href={`${prefix}/fwq/page/1`}
-              className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-semibold transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      <div className="public-container space-y-5 py-5">
+        {/* 顶部横幅广告群：支持无限条横幅平铺，无广告时展示招租占位 */}
+        <AdSlotZone
+          placement="hero_primary"
+          slots={homepageSlots}
+          layout="banner-strip"
+          language={language}
+          testId="home-top-banners"
+        />
+
+        {/* 高密度两栏门户主体：左侧资讯流 + 右侧多模块侧栏 */}
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="min-w-0 space-y-5">
+            <section
+              className="public-panel overflow-hidden"
+              aria-labelledby="home-articles-title"
             >
-              {english ? "Browse all articles" : "浏览全部文章"}
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
-          </section>
-          <aside className="min-w-0 space-y-5">
-            {editorPicks.length > 0 ? (
-              <section
-                className="public-panel p-5"
-                data-testid="home-editor-picks"
-              >
-                <h2 className="text-base font-semibold">
-                  {english ? "Editor's picks" : "站长推荐"}
+              <div className="portal-section-header">
+                <h2
+                  id="home-articles-title"
+                  className="portal-section-heading"
+                >
+                  {english ? "Latest deals & reviews" : "最新优惠与测评"}
                 </h2>
-                {editorPicks.map((post, index) => (
-                  <ReadingLink
-                    key={post.id}
-                    post={post}
-                    index={index}
-                    language={language}
-                  />
-                ))}
-              </section>
-            ) : null}
-            <section className="public-panel p-5">
-              <h2 className="mb-2 text-base font-semibold">
-                {english ? "Tools & knowledge" : "选购工具与知识"}
-              </h2>
-              <nav aria-label={english ? "Buying resources" : "选购资源"}>
-                {resources.map(({ href, label, icon: Icon }) => (
-                  <Link
-                    key={href}
-                    href={href}
-                    className="flex min-h-11 items-center gap-3 rounded-lg px-2 py-2 text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <Icon
-                      className="size-4 shrink-0 text-primary"
-                      aria-hidden="true"
+                <Link
+                  href={`${prefix}/fwq/page/1`}
+                  className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                >
+                  {english ? "All articles" : "全部文章"}
+                  <ArrowRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+              {feed.length > 0 ? (
+                <div className="px-3.5 py-2 sm:px-5" data-testid="home-feed">
+                  {feed.map((post, index) => (
+                    <ArticleCard
+                      key={post.id}
+                      post={post}
+                      language={language}
+                      variant="home-list"
+                      priority={index === 0}
                     />
-                    <span className="min-w-0 flex-1 break-words">{label}</span>
-                    <ArrowUpRight
-                      className="size-4 shrink-0"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                ))}
-              </nav>
-              <Link
-                href="/servers"
-                className="mt-3 flex min-h-11 items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <span>
-                  {english ? "Server offers (Chinese)" : "查看服务器套餐"}
-                </span>
-                <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
-              </Link>
+                  ))}
+                </div>
+              ) : (
+                <div className="p-5">
+                  <p className="font-semibold">
+                    {english
+                      ? "New articles are on their way"
+                      : "更多文章正在准备中"}
+                  </p>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                    {english
+                      ? "Explore the knowledge base and buying tools in the meantime."
+                      : "你可以先浏览知识库，或使用选购工具梳理需求。"}
+                  </p>
+                </div>
+              )}
+              <div className="border-t border-border/70 bg-muted/20 p-3 sm:px-5">
+                <Link
+                  href={`${prefix}/fwq/page/1`}
+                  className="flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-semibold text-foreground transition-colors hover:border-primary/45 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {english ? "Browse all articles" : "浏览全部文章"}
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </div>
             </section>
-            {heroSlot ? (
-              <HomepagePrimaryPromotion slot={heroSlot} language={language} />
-            ) : null}
-            {sidebarSlots.length > 0 || promotedPosts.length > 0 ? (
-              <section
-                className="public-panel p-5"
-                data-testid="home-sidebar-promotions"
-              >
-                <h2 className="mb-3 text-base font-semibold">
-                  {english ? "Sponsored" : "推广"}
+
+            {/* 信息流插播广告位：支持无限条精选商家/套餐卡片 */}
+            <AdSlotZone
+              placement="featured_offers"
+              slots={homepageSlots}
+              layout="in-feed"
+              language={language}
+              testId="home-infeed-ads"
+              heading={english ? "Featured Sponsors" : "优选商家推荐"}
+            />
+          </div>
+
+          {/* 右侧高密度门户侧栏 */}
+          <aside className="min-w-0 space-y-5">
+            {/* 侧栏广告位：优先曝光，无上限纵向堆叠 */}
+            <section
+              className="public-panel overflow-hidden"
+              data-testid="home-sidebar-promotions"
+            >
+              <div className="portal-section-header">
+                <h2 className="portal-section-heading">
+                  {english ? "Sponsored" : "推广合作"}
                 </h2>
-                {sidebarSlots.length > 0 ? (
-                  <HomepageSidebarPromotions slots={sidebarSlots} />
-                ) : (
-                  promotedPosts
-                    .slice(0, 3)
-                    .map((post, index) => (
+                <Link
+                  href={english ? "/en/contact" : "/contact"}
+                  prefetch={false}
+                  className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary"
+                >
+                  <Megaphone className="size-3.5" aria-hidden="true" />
+                  {english ? "Advertise" : "投放"}
+                </Link>
+              </div>
+              <div className="space-y-3 p-4">
+                <AdSlotZone
+                  placement="sidebar"
+                  slots={homepageSlots}
+                  layout="sidebar-stack"
+                  language={language}
+                  showPlaceholder={sidebarSlots.length === 0}
+                  testId="home-sidebar-ad-zone"
+                />
+                {sidebarSlots.length === 0 && promotedPosts.length > 0 ? (
+                  <div className="border-t border-border/70 pt-2">
+                    {promotedPosts.slice(0, 3).map((post, index) => (
                       <ReadingLink
                         key={post.id}
                         post={post}
                         index={index}
                         language={language}
                       />
-                    ))
-                )}
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            </section>
+
+            {editorPicks.length > 0 ? (
+              <section
+                className="public-panel overflow-hidden"
+                data-testid="home-editor-picks"
+              >
+                <div className="portal-section-header">
+                  <h2 className="portal-section-heading">
+                    {english ? "Editor's picks" : "站长推荐"}
+                  </h2>
+                </div>
+                <div className="px-4 py-1.5">
+                  {editorPicks.map((post, index) => (
+                    <ReadingLink
+                      key={post.id}
+                      post={post}
+                      index={index}
+                      language={language}
+                    />
+                  ))}
+                </div>
               </section>
             ) : null}
+
+            <section className="public-panel overflow-hidden">
+              <div className="portal-section-header">
+                <h2 className="portal-section-heading">
+                  {english ? "Tools & knowledge" : "选购工具与比价"}
+                </h2>
+              </div>
+              <div className="p-3.5">
+                <nav aria-label={english ? "Buying resources" : "选购资源"}>
+                  {resources.map(({ href, label, icon: Icon }) => (
+                    <Link
+                      key={href}
+                      href={href}
+                      className="flex min-h-11 items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted/70 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <Icon
+                        className="size-4 shrink-0 text-primary"
+                        aria-hidden="true"
+                      />
+                      <span className="min-w-0 flex-1 break-words">
+                        {label}
+                      </span>
+                      <ArrowUpRight
+                        className="size-4 shrink-0 text-muted-foreground"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  ))}
+                </nav>
+                <Link
+                  href="/servers"
+                  className="mt-2.5 flex min-h-11 items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <span>
+                    {english ? "Server offers (Chinese)" : "查看服务器套餐比价"}
+                  </span>
+                  <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+                </Link>
+              </div>
+            </section>
           </aside>
         </div>
-        {promoSlots.length > 0 ? (
-          <section data-testid="home-promotion-grid">
-            <h2 className="mb-4 text-base font-semibold">
-              {english ? "Sponsored" : "推广"}
-            </h2>
-            <HomepagePromotionGrid slots={promoSlots} />
-          </section>
-        ) : null}
+
+        {/* 首页底部通栏广告区：多列网格，无数量上限 */}
+        <AdSlotZone
+          placement="promo_grid"
+          slots={homepageSlots}
+          layout="grid"
+          language={language}
+          testId="home-promotion-grid"
+          heading={english ? "Sponsored Showcase" : "精选推荐商家"}
+        />
       </div>
     </main>
   );
