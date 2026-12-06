@@ -85,7 +85,7 @@
     "audit:public-payload": "bun scripts/audit-public-payload.mjs",
     "verify:article-markdown": "bun test ./scripts/verify-article-markdown.ts",
     "verify:article-navigation": "SKIP_ENV_VALIDATION=1 NEXT_PHASE=phase-production-build bun test ./scripts/verify-article-navigation.ts",
-    "verify:dependencies": "bun scripts/verify-dependency-audit-exemptions.ts && bun audit --ignore GHSA-vfj7-8cjw-p6xm",
+    "verify:dependencies": "bun scripts/verify-dependency-audit-exemptions.ts && bun audit --ignore GHSA-vfj7-8cjw-p6xm --ignore GHSA-cf2h-pxjq-68xw --ignore GHSA-c859-jr93-m5j4 --ignore GHSA-hqmv-qgp3-jx75",
     "verify:admin-audit": "bun scripts/verify-admin-audit-coverage.ts && bun test ./scripts/verify-admin-audit.test.ts",
     "verify:component-size": "bun scripts/verify-client-component-size.ts"
   },
@@ -116,7 +116,7 @@
     "drizzle-orm": "^0.45.2",
     "lucide-react": "^1.16.0",
     "marked": "18.0.11",
-    "next": "16.4.3",
+    "next": "16.4.5",
     "postgres": "^3.4.7",
     "puppeteer": "^25.0.4",
     "re2js": "2.9.1",

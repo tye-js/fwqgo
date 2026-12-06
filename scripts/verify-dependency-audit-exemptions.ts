@@ -48,6 +48,44 @@ const EXEMPTIONS: Exemption[] = [
       "上游未发布修复版本（advisory 无 first_patched_version，3.0.3 即 latest，micromatch 最新版仍依赖它），无法通过升级修复；仅存在于构建期依赖链。",
     buildTimeOnly: true,
   },
+  /**
+   * minimatch 3 条（2026-12-06 记录）。
+   *
+   * `minimatch@11.0.3` 只经 `eslint` / `typescript-eslint` / `eslint-config-next` 进入依赖树：
+   * `eslint`、`@eslint/config-array`、`@eslint/eslintrc`、`@typescript-eslint/typescript-estree`、
+   * `eslint-plugin-import`、`eslint-plugin-jsx-a11y`、`eslint-plugin-react` 都**精确依赖**
+   * `minimatch@11.0.3`，而修复版是 11.0.8+ —— `bun audit fix` 想升 11.0.8 被这些 range 挡住，
+   * 所以在不改上游插件的前提下没有"升级即可修复"的路径。
+   *
+   * 风险可控的依据：三条 advisory 的触发点都要求攻击者**控制 glob 模式**
+   * （超长通配符导致编译时间二次方增长 / `escape()` 输出偏差 / 模式缓存膨胀）。
+   * 而 eslint 用的 glob 全部来自本仓库的静态配置，线上请求触达不到这段代码。
+   *
+   * 复核方式：上述任一插件把 `minimatch` 的依赖区间放开到 `>=11.0.8`（或本仓库升级到
+   * 新版本插件）后，`bun audit fix` 应能自行修复 —— 那时去掉这三条与 `--ignore` 参数。
+   * 若 `assertBuildTimeOnly` 报它出现在 standalone 产物里，说明它已进入运行时，豁免不再成立。
+   */
+  {
+    id: "GHSA-cf2h-pxjq-68xw",
+    packageName: "minimatch",
+    reason:
+      "超长通配符导致编译时间二次方增长；触发需要攻击者控制 glob 模式，而 minimatch 只经 eslint 工具链使用、模式来自仓库静态配置，线上请求触达不到。上游 eslint 系列把依赖精确锁在 11.0.3，无法升级修复。",
+    buildTimeOnly: true,
+  },
+  {
+    id: "GHSA-c859-jr93-m5j4",
+    packageName: "minimatch",
+    reason:
+      "`minimatch.escape()` 输出与字面输入不完全一致；同上，只经 eslint 工具链、模式来自仓库静态配置，无法由线上请求触达，且被上游依赖区间锁在 11.0.3。",
+    buildTimeOnly: true,
+  },
+  {
+    id: "GHSA-hqmv-qgp3-jx75",
+    packageName: "minimatch",
+    reason:
+      "模式缓存保留大幅展开后导致内存耗尽；同上，只经 eslint 工具链、无法由线上请求触达，且被上游依赖区间锁在 11.0.3。",
+    buildTimeOnly: true,
+  },
 ];
 
 const root = process.cwd();
