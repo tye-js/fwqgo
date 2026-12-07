@@ -32,6 +32,7 @@ import { ArticleCategoryPosts } from "@/features/public/components/article-categ
 import { ArticlePrevNext } from "@/features/public/components/article-prev-next";
 import { LatestPostsSidebar } from "@/features/public/components/latest-posts-sidebar";
 import { WebmasterStatement } from "@/features/public/components/webmaster-statement";
+import { ArticleProseBody } from "@/features/public/components/article-prose-body";
 import { ArticleShareActions } from "@/features/public/components/article-share-actions";
 import { AdSlotZone } from "@/features/public/components/ad-slot-zone";
 import { getActiveHomepageSlots } from "@/server/homepage/homepage-slots";
@@ -269,10 +270,12 @@ async function PostPageContent({
             <ArticleMobileToc items={tocItems} label="本文目录" />
           </div>
 
-          <div
-            className={`${ARTICLE_PROSE_CLASS_NAME} mt-8`}
-            dangerouslySetInnerHTML={{ __html: contentHtml }}
-          />
+          <ArticleProseBody language="zh">
+            <div
+              className={`${ARTICLE_PROSE_CLASS_NAME} mt-8`}
+              dangerouslySetInnerHTML={{ __html: contentHtml }}
+            />
+          </ArticleProseBody>
 
           <div className="mt-8 space-y-8">
             {/* 文章正文下方高转化广告位：支持无限条扩展 */}

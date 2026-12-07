@@ -276,6 +276,30 @@
     @apply my-6 max-w-full overflow-x-auto rounded-md border border-border bg-zinc-950 p-4 text-sm text-zinc-100 shadow-sm;
   }
 
+  .article-prose .article-code-block {
+    @apply my-6 overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950 shadow-sm;
+  }
+
+  .article-prose .article-code-block-header {
+    @apply flex items-center justify-between gap-3 border-b border-zinc-800 bg-zinc-900/90 px-4 py-1.5;
+  }
+
+  .article-prose .article-code-block-lang {
+    @apply font-mono text-xs font-medium tracking-wider text-zinc-400 select-none;
+  }
+
+  .article-prose .article-code-copy-btn {
+    @apply inline-flex min-h-11 items-center rounded-md border border-zinc-700 bg-zinc-800 px-3 text-xs font-medium text-zinc-100 transition-colors hover:border-zinc-500 hover:bg-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer;
+  }
+
+  .article-prose .article-code-copy-btn[data-copied="true"] {
+    @apply border-emerald-500/60 bg-emerald-600/20 text-emerald-300;
+  }
+
+  .article-prose .article-code-block pre {
+    @apply my-0 rounded-none border-0 shadow-none;
+  }
+
   .article-prose :where(:not(pre) > code) {
     @apply rounded bg-muted px-1.5 py-0.5 text-sm text-foreground;
   }

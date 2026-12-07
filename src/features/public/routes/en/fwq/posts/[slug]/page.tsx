@@ -12,6 +12,7 @@ import {
   ArticleDetailLayout,
   ArticleTocSidebar,
 } from "@/features/public/components/article-detail";
+import { ArticleProseBody } from "@/features/public/components/article-prose-body";
 import { ArticleShareActions } from "@/features/public/components/article-share-actions";
 import { ArticleRelatedSidebar } from "@/features/public/components/article-related-links";
 import { ArticleCategoryPosts } from "@/features/public/components/article-category-posts";
@@ -242,10 +243,12 @@ async function EnglishPostContent({ params }: PageProps) {
               <ArticleMobileToc items={tocItems} label="Contents" />
             </div>
 
-            <div
-              className={`${ARTICLE_PROSE_CLASS_NAME} mt-8`}
-              dangerouslySetInnerHTML={{ __html: contentHtml }}
-            />
+            <ArticleProseBody language="en">
+              <div
+                className={`${ARTICLE_PROSE_CLASS_NAME} mt-8`}
+                dangerouslySetInnerHTML={{ __html: contentHtml }}
+              />
+            </ArticleProseBody>
 
             <div className="mt-8 space-y-8">
               <AdSlotZone
