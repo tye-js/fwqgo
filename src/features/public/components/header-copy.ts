@@ -12,6 +12,7 @@ export type PublicLanguage = "zh" | "en";
 
 export type HeaderCopy = {
   homeLabel: string;
+  homeNavLabel: string;
   languageLabel: string;
   /** 导航顶层直链，桌面与移动共用。 */
   latestArticles: string;
@@ -32,6 +33,7 @@ export type HeaderCopy = {
 export const headerCopy: Record<PublicLanguage, HeaderCopy> = {
   zh: {
     homeLabel: "服务器GO Cloud Infra Research",
+    homeNavLabel: "首页",
     languageLabel: "English",
     latestArticles: "最新资讯",
     searchHref: "/search",
@@ -50,6 +52,7 @@ export const headerCopy: Record<PublicLanguage, HeaderCopy> = {
   },
   en: {
     homeLabel: "fwqgo Cloud Infra Research",
+    homeNavLabel: "Home",
     languageLabel: "中文",
     latestArticles: "Latest",
     searchHref: "/search?lang=en",

@@ -174,6 +174,92 @@ export function TrustDocumentPage({
           </div>
         </section>
 
+        {doc.channels?.length ? (
+          <section
+            aria-labelledby="contact-ad-matrix"
+            className="public-panel overflow-hidden"
+          >
+            <div className="portal-section-header">
+              <h2 id="contact-ad-matrix" className="portal-section-heading">
+                {english
+                  ? "Available Sponsorship Placements"
+                  : "全站可投放广告位一览"}
+              </h2>
+              <span className="rounded bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+                {english ? "Unlimited Slots" : "支持灵活扩展"}
+              </span>
+            </div>
+            <div className="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-3">
+              {(english
+                ? [
+                    {
+                      name: "Hero Spotlight",
+                      desc: "Prime dark-theme above-the-fold showcase on the homepage with CTA.",
+                    },
+                    {
+                      name: "In-Feed Native Card",
+                      desc: "Inserted directly inside the homepage article stream for high click-through.",
+                    },
+                    {
+                      name: "Sticky Sidebar Stack",
+                      desc: "Persistent right-rail placement on homepage and article pages.",
+                    },
+                    {
+                      name: "Article Top Banner",
+                      desc: "Horizontal spotlight directly above article prose on every post.",
+                    },
+                    {
+                      name: "Post-Article Conversion",
+                      desc: "High-intent sponsor card right after readers finish an article.",
+                    },
+                    {
+                      name: "Bottom Showcase Grid",
+                      desc: "Multi-column visual sponsor wall at the bottom of homepage and posts.",
+                    },
+                  ]
+                : [
+                    {
+                      name: "首屏旗舰广告位",
+                      desc: "首页首屏暗色高对比主推舞台，全站最高曝光与点击转化。",
+                    },
+                    {
+                      name: "首页信息流插播",
+                      desc: "自然嵌入首页文章流第 4 篇之后，原生阅读体验与高点击率兼顾。",
+                    },
+                    {
+                      name: "全站吸顶侧栏位",
+                      desc: "首页与文章页右侧栏全程可见，支持图文与自定义跳转链接。",
+                    },
+                    {
+                      name: "文章页顶部横幅",
+                      desc: "正文正上方黄金曝光区，覆盖所有搜索引擎长尾落地流量。",
+                    },
+                    {
+                      name: "正文文末转化位",
+                      desc: "读者读完实测/教程后的强意向承接位，适合主力套餐与优惠码。",
+                    },
+                    {
+                      name: "底部精选商家墙",
+                      desc: "首页与文章页底部多列展示卡片，支持长期品牌露出。",
+                    },
+                  ]
+              ).map((item) => (
+                <div
+                  key={item.name}
+                  className="rounded-lg border border-border/80 bg-background/60 p-4"
+                >
+                  <h3 className="text-sm font-bold text-foreground">
+                    {item.name}
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-5 text-muted-foreground">
+                    {item.desc}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
         <section
           aria-labelledby="trust-cta"
           className="rounded-2xl border border-primary/15 bg-primary/5 p-6 sm:p-8"

@@ -40,7 +40,7 @@ for(const language of ["zh","en"]){
  assert.deepEqual($("[data-testid=home-editor-picks] a").toArray().map(node=>$(node).attr("href")),posts.slice(9,12).map(post=>prefix+"/fwq/posts/"+post.slug));
  for(const href of [prefix+"/fwq/page/1",prefix+"/contact","/feed.xml"]){assert.ok($('a[href="'+href+'"]').length>0,href);}
  assert.equal($('main a[href="/servers"]').length,0);
- if(language==="en"){assert.equal($('a[href^="/fwq/"]').length,0);assert.equal($('input[name="lang"]').attr("value"),"en");}
+ if(language==="en"){assert.equal($('a[href^="/fwq/"]').length,0);assert.ok($('a[href="/search?lang=en"]').length>0);}
  assert.ok(!html.includes("undefined"));assert.ok(!html.includes("NaN"));
  $("a[href]").each((_,a)=>{assert.equal($(a).attr("target"),"_blank");assert.equal($(a).find("a").length,0);});
   const empty=cheerio.load(renderToStaticMarkup(React.createElement(PublicHomePage,{...props,posts:[],sidebarData:{editorPicks:[]},promotedPosts:[]})));
@@ -153,7 +153,7 @@ for(const language of ["zh","en"]){
    assert.equal($("img").attr("sizes"),"(max-width: 639px) 88px, 176px");
    assert.equal($("time").length,1);
    const sparse=cheerio.load(renderToStaticMarkup(React.createElement(ArticleCard,{post:{...post,description:null,imgUrl:null,createdAt:"bad date",tags:[{tag:{id:9,name:"Missing slug",slug:" ",publiclyIndexable:true}}]},language,variant})));
-   assert.equal(sparse("time").length,0);assert.equal(sparse("p").length,0);assert.equal(sparse('a[href*="/tags/"]').length,0);assert.equal(sparse("svg").length,1);
+   assert.equal(sparse("time").length,0);assert.equal(sparse("p").length,0);assert.equal(sparse('a[href*="/tags/"]').length,0);assert.equal(sparse("img").length,0);assert.equal(sparse("svg").length,0);
   }
  }
 }

@@ -48,7 +48,7 @@ function LanguageSwitchButton({
     <Button
       asChild
       variant="outline"
-      className="hidden min-h-11 shrink-0 rounded-xl border-border/70 xl:inline-flex"
+      className="hidden min-h-11 shrink-0 rounded-lg border-border/80 bg-background text-xs font-medium sm:inline-flex"
     >
       {useSwitchLink ? (
         <LanguageSwitchLink currentLanguage={language} prefetch>
@@ -85,68 +85,133 @@ export default async function HeaderComponent({
   });
   const categoriesFailed = Boolean(error);
 
+  const quickChannelLinks = [
+    nav.home,
+    nav.latest,
+    ...nav.featuredCategories,
+  ];
+
   return (
-    <header className="sticky top-0 z-50 border-b border-border/80 bg-card/95 pt-[env(safe-area-inset-top)] shadow-[0_1px_0_hsl(var(--border)/0.4)] backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-border/85 bg-card/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
       <PublicAnchor href="#main-content" className="public-skip-link">
         {language === "en" ? "Skip to content" : "跳转到正文"}
       </PublicAnchor>
-      <div className="public-container">
-        <div className="flex min-h-[4.25rem] items-center justify-between gap-3 xl:min-h-[4.5rem]">
-          <Link
-            href={language === "en" ? "/en" : "/"}
-            prefetch
-            className="inline-flex min-h-11 shrink-0 items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            aria-label={copy.homeLabel}
-          >
-            <BrandLogo compact />
-          </Link>
 
-          <DesktopNav
-            copy={copy}
-            nav={nav}
-            categoriesFailed={categoriesFailed}
-          />
-
-          <div className="flex shrink-0 items-center gap-2">
+      {/* 第一层：主功能栏（品牌 + 全局内联搜索 + 商业合作 + 语言切换） */}
+      <div className="border-b border-border/60">
+        <div className="public-container">
+          <div className="flex min-h-[3.75rem] items-center justify-between gap-3">
             <Link
-              href={copy.advertiseHref}
-              prefetch={false}
-              className="hidden min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-primary/25 bg-primary/5 px-3 text-xs font-semibold text-primary transition-colors hover:border-primary/45 hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xl:inline-flex"
+              href={language === "en" ? "/en" : "/"}
+              prefetch
+              className="inline-flex min-h-11 shrink-0 items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              aria-label={copy.homeLabel}
             >
-              <Megaphone className="size-3.5" aria-hidden="true" />
-              {copy.advertiseLabel}
+              <BrandLogo compact />
             </Link>
 
-            <React.Suspense
-              fallback={
+            <form
+              action="/search"
+              method="get"
+              role="search"
+              aria-label={copy.searchLabel}
+              className="hidden min-w-0 flex-1 max-w-md items-center md:flex"
+            >
+              {language === "en" ? (
+                <input type="hidden" name="lang" value="en" />
+              ) : null}
+              <label className="relative flex min-w-0 flex-1 items-center">
+                <span className="sr-only">{copy.searchPlaceholder}</span>
+                <Search
+                  className="pointer-events-none absolute left-3.5 size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  name="q"
+                  required
+                  placeholder={copy.searchPlaceholder}
+                  className="h-11 w-full rounded-l-lg border border-r-0 border-border/90 bg-muted/45 pl-10 pr-3 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary/60 focus:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                />
+              </label>
+              <button
+                type="submit"
+                className="inline-flex h-11 min-h-11 shrink-0 cursor-pointer items-center rounded-r-lg border border-primary bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {copy.searchLabel}
+              </button>
+            </form>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <Link
+                href={copy.advertiseHref}
+                prefetch={false}
+                className="hidden min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3.5 text-xs font-semibold text-amber-800 transition-colors hover:border-amber-500/60 hover:bg-amber-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-amber-300 sm:inline-flex"
+              >
+                <Megaphone className="size-3.5" aria-hidden="true" />
+                {copy.advertiseLabel}
+              </Link>
+
+              <React.Suspense
+                fallback={
+                  <LanguageSwitchButton
+                    language={language}
+                    label={copy.languageLabel}
+                    useSwitchLink={false}
+                  />
+                }
+              >
                 <LanguageSwitchButton
                   language={language}
                   label={copy.languageLabel}
-                  useSwitchLink={false}
                 />
-              }
-            >
-              <LanguageSwitchButton
+              </React.Suspense>
+
+              <Link
+                href={copy.searchHref}
+                prefetch
+                aria-label={copy.searchLabel}
+                className="inline-flex size-11 items-center justify-center rounded-lg border border-border/80 bg-background text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+              >
+                <Search className="size-4" aria-hidden="true" />
+              </Link>
+
+              <MobileNavDrawer
                 language={language}
-                label={copy.languageLabel}
+                copy={copy}
+                nav={nav}
+                categoriesFailed={categoriesFailed}
               />
-            </React.Suspense>
+            </div>
+          </div>
+        </div>
+      </div>
 
-            <Link
-              href={copy.searchHref}
-              prefetch
-              aria-label={copy.searchLabel}
-              className="inline-flex size-11 items-center justify-center rounded-xl border border-border/80 bg-background text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xl:hidden"
-            >
-              <Search className="size-4" aria-hidden="true" />
-            </Link>
-
-            <MobileNavDrawer
-              language={language}
+      {/* 第二层：频道导航条（桌面完整菜单 + 平板/移动单行横滑直达） */}
+      <div className="bg-card/85">
+        <div className="public-container">
+          <div className="flex min-h-11 items-center justify-between gap-2">
+            <DesktopNav
               copy={copy}
               nav={nav}
               categoriesFailed={categoriesFailed}
             />
+
+            <nav
+              aria-label={copy.articleCategories}
+              className="public-channel-scroll -mx-1 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1 xl:hidden"
+            >
+              {quickChannelLinks.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  prefetch={false}
+                  className="inline-flex min-h-11 shrink-0 items-center rounded-md px-2.5 text-sm font-medium text-foreground/85 transition-colors hover:bg-muted hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
           </div>
         </div>
       </div>

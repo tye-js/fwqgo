@@ -8,6 +8,14 @@ import { DISPLAY_TIME_ZONE } from "@fwqgo/core/display-time-zone";
 
 type ArticleCardTag = PostWithTags["tags"][number]["tag"];
 
+const DEFAULT_PLACEHOLDER_PATH = "/img/placeholders/fwq-placeholder.png";
+
+function hasRealCoverImage(imgUrl: string | null | undefined): boolean {
+  const trimmed = imgUrl?.trim();
+  if (!trimmed || trimmed === DEFAULT_PLACEHOLDER_PATH) return false;
+  return true;
+}
+
 function ArticleTagLabel({
   tag,
   tagPrefix,
@@ -124,6 +132,8 @@ function ArticleCard({
     readMore: language === "en" ? "Read article" : "阅读全文",
   };
 
+  const showCover = hasRealCoverImage(post.imgUrl);
+
   if (variant === "home-list") {
     const date = formatArticleDate(post.createdAt, locale);
     return (
@@ -131,20 +141,27 @@ function ArticleCard({
         aria-labelledby={titleId}
         data-testid="article-card"
         data-variant="home-list"
-        className="group grid min-w-0 grid-cols-[88px_minmax(0,1fr)] items-center gap-x-3.5 border-b border-border/75 py-3.5 last:border-0 sm:grid-cols-[176px_minmax(0,1fr)] sm:gap-x-4 sm:py-4"
+        className={cn(
+          "group min-w-0 border-b border-border/75 py-4 last:border-0",
+          showCover
+            ? "grid grid-cols-[88px_minmax(0,1fr)] items-center gap-x-3.5 sm:grid-cols-[176px_minmax(0,1fr)] sm:gap-x-4"
+            : "block",
+        )}
       >
-        <Link
-          href={href}
-          aria-label={copy.imageLabel}
-          className="relative block aspect-[4/3] overflow-hidden rounded-md border border-border/60 bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:aspect-[8/5]"
-        >
-          <SafePostImage
-            src={post.imgUrl}
-            alt={post.title}
-            sizes={cardImageSizes(variant)}
-            priority={priority ?? false}
-          />
-        </Link>
+        {showCover ? (
+          <Link
+            href={href}
+            aria-label={copy.imageLabel}
+            className="relative block aspect-[4/3] overflow-hidden rounded-md border border-border/60 bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:aspect-[8/5]"
+          >
+            <SafePostImage
+              src={post.imgUrl}
+              alt={post.title}
+              sizes={cardImageSizes(variant)}
+              priority={priority ?? false}
+            />
+          </Link>
+        ) : null}
         <div className="min-w-0">
           <Link
             href={href}
@@ -189,6 +206,8 @@ function ArticleCard({
     );
   }
 
+  const showListCover = variant !== "list" || showCover;
+
   return (
     <article
       aria-labelledby={titleId}
@@ -199,6 +218,7 @@ function ArticleCard({
         className={cn(
           "grid min-w-0",
           variant === "list" &&
+            showListCover &&
             "md:grid-cols-[224px_minmax(0,1fr)] lg:grid-cols-[232px_minmax(0,1fr)]",
           variant === "feature" &&
             "sm:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]",
@@ -206,26 +226,28 @@ function ArticleCard({
             "grid-cols-[88px_minmax(0,1fr)] sm:grid-cols-[112px_minmax(0,1fr)]",
         )}
       >
-        <Link
-          href={href}
-          aria-label={copy.imageLabel}
-          className={cn(
-            "public-card-image relative aspect-[16/9] overflow-hidden bg-muted focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-            variant === "list" &&
-              "m-3 mb-0 rounded-xl md:m-4 md:mr-0 md:self-center",
-            variant === "feature" &&
-              "border-b border-border/60 sm:aspect-auto sm:min-h-56 sm:border-b-0 sm:border-r",
-            variant === "compact" &&
-              "m-3 mr-0 aspect-square self-center rounded-lg",
-          )}
-        >
-          <SafePostImage
-            src={post.imgUrl}
-            alt={post.title}
-            sizes={cardImageSizes(variant)}
-            priority={priority ?? variant === "feature"}
-          />
-        </Link>
+        {showListCover ? (
+          <Link
+            href={href}
+            aria-label={copy.imageLabel}
+            className={cn(
+              "public-card-image relative aspect-[16/9] overflow-hidden bg-muted focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+              variant === "list" &&
+                "m-3 mb-0 rounded-xl md:m-4 md:mr-0 md:self-center",
+              variant === "feature" &&
+                "border-b border-border/60 sm:aspect-auto sm:min-h-56 sm:border-b-0 sm:border-r",
+              variant === "compact" &&
+                "m-3 mr-0 aspect-square self-center rounded-lg",
+            )}
+          >
+            <SafePostImage
+              src={post.imgUrl}
+              alt={post.title}
+              sizes={cardImageSizes(variant)}
+              priority={priority ?? variant === "feature"}
+            />
+          </Link>
+        ) : null}
 
         <div
           className={cn(

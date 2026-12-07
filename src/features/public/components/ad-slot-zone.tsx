@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ArrowUpRight, ImageIcon, Megaphone } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ImageIcon, Megaphone, Sparkles } from "lucide-react";
 
 import Link, { PublicAnchor } from "@/features/public/components/public-link";
 import { SafePostImage } from "@/features/public/components/safe-post-image";
@@ -18,10 +18,19 @@ export type ActiveAdSlot = Awaited<
 >[number];
 
 export type AdSlotLayout =
+  | "hero-showcase"
   | "banner-strip"
   | "sidebar-stack"
   | "in-feed"
   | "grid";
+
+const DEFAULT_PLACEHOLDER_PATH = "/img/placeholders/fwq-placeholder.png";
+
+function resolveRealAdImage(url: string | null | undefined): string | null {
+  const trimmed = url?.trim();
+  if (!trimmed || trimmed === DEFAULT_PLACEHOLDER_PATH) return null;
+  return trimmed;
+}
 
 type AdSlotCopy = {
   badge: string;
@@ -35,10 +44,10 @@ const PLACEMENT_META: Record<
   { zh: { label: string; spec: string }; en: { label: string; spec: string } }
 > = {
   hero_primary: {
-    zh: { label: "首页顶部横幅位", spec: "支持多条横幅平铺 · 宽幅图文直达" },
+    zh: { label: "首屏旗舰广告位", spec: "首屏黄金曝光 · 支持单条旗舰或无限多条平铺" },
     en: {
-      label: "Homepage Top Banner",
-      spec: "Supports unlimited horizontal banners",
+      label: "Hero Spotlight Ad",
+      spec: "Above-the-fold flagship banner · unlimited slots",
     },
   },
   featured_offers: {
@@ -163,6 +172,40 @@ function AdSlotPlaceholder({
   const meta = PLACEMENT_META[placement][language];
   const contactHref = language === "en" ? "/en/contact" : "/contact";
 
+  if (layout === "hero-showcase") {
+    return (
+      <Link
+        href={contactHref}
+        prefetch={false}
+        data-ad-placeholder="true"
+        className="public-hero-spotlight group flex min-h-24 flex-col justify-between gap-4 overflow-hidden rounded-xl border border-slate-800/90 px-5 py-5 text-slate-100 shadow-md transition-all hover:border-amber-400/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-row sm:items-center sm:px-7"
+      >
+        <div className="flex min-w-0 items-center gap-4">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-amber-400/30 bg-amber-400/15 text-amber-300">
+            <Megaphone className="size-5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded bg-amber-400/20 px-2 py-0.5 text-[11px] font-semibold text-amber-300">
+                {meta.label}
+              </span>
+              <span className="text-base font-bold text-white group-hover:text-amber-200">
+                {copy.availableTitle}
+              </span>
+            </div>
+            <p className="mt-1 text-xs leading-5 text-slate-300 sm:text-sm">
+              {meta.spec} · {copy.unlimitedHint}
+            </p>
+          </div>
+        </div>
+        <span className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors group-hover:bg-primary/90">
+          {copy.availableCta}
+          <ArrowUpRight className="size-4" aria-hidden="true" />
+        </span>
+      </Link>
+    );
+  }
+
   if (layout === "sidebar-stack") {
     return (
       <Link
@@ -230,6 +273,165 @@ function AdSlotPlaceholder({
   );
 }
 
+function HeroSpotlightCard({
+  slot,
+  badge,
+  language,
+  featured = false,
+}: {
+  slot: ActiveAdSlot;
+  badge: string;
+  language: "zh" | "en";
+  featured?: boolean;
+}) {
+  const imageUrl = resolveRealAdImage(slot.resolvedImageUrl);
+  const ctaLabel = language === "en" ? "View details" : "查看方案详情";
+  const sponsorPill = language === "en" ? "Featured Sponsor" : "置顶推广";
+
+  return (
+    <AdSlotLink
+      slot={slot}
+      className={
+        featured
+          ? "public-hero-spotlight group relative flex h-full flex-col justify-between gap-5 overflow-hidden rounded-xl border border-slate-800/90 p-5 text-slate-50 shadow-md transition-all hover:border-primary/70 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-6 lg:flex-row lg:items-center lg:gap-7"
+          : "public-hero-spotlight group relative flex h-full flex-col justify-between gap-3.5 overflow-hidden rounded-xl border border-slate-800/90 p-4 text-slate-50 shadow-sm transition-all hover:border-primary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-5"
+      }
+    >
+      <div className="min-w-0 flex-1 space-y-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1 rounded-md border border-amber-400/35 bg-amber-400/15 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-amber-300">
+            <Sparkles className="size-3 shrink-0" aria-hidden="true" />
+            {featured ? sponsorPill : badge}
+          </span>
+        </div>
+        <h2
+          className={
+            featured
+              ? "font-editorial break-words text-lg font-bold leading-snug tracking-tight text-white transition-colors group-hover:text-blue-300 sm:text-2xl"
+              : "font-editorial break-words text-base font-bold leading-snug text-white transition-colors group-hover:text-blue-300"
+          }
+        >
+          {slot.resolvedTitle}
+        </h2>
+        {slot.resolvedDescription ? (
+          <p
+            className={
+              featured
+                ? "line-clamp-2 max-w-2xl text-sm leading-6 text-slate-300"
+                : "line-clamp-2 text-xs leading-5 text-slate-300"
+            }
+          >
+            {slot.resolvedDescription}
+          </p>
+        ) : null}
+        <div className="pt-1">
+          <span
+            className={
+              featured
+                ? "inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-sm transition-colors group-hover:bg-primary/90"
+                : "inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-blue-300 group-hover:text-blue-200"
+            }
+          >
+            {ctaLabel}
+            <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </span>
+        </div>
+      </div>
+
+      {featured && imageUrl ? (
+        <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden rounded-lg border border-white/10 bg-slate-900 lg:w-72 xl:w-80">
+          <SafePostImage
+            src={imageUrl}
+            alt={slot.resolvedAltText}
+            sizes="(max-width: 1023px) calc(100vw - 3rem), 320px"
+            priority
+          />
+        </div>
+      ) : null}
+    </AdSlotLink>
+  );
+}
+
+function HeroShowcaseItems({
+  slots,
+  badge,
+  language,
+}: {
+  slots: ActiveAdSlot[];
+  badge: string;
+  language: "zh" | "en";
+}) {
+  if (slots.length === 1) {
+    return (
+      <HeroSpotlightCard
+        slot={slots[0]!}
+        badge={badge}
+        language={language}
+        featured
+      />
+    );
+  }
+
+  if (slots.length === 2) {
+    return (
+      <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
+        {slots.map((slot) => (
+          <HeroSpotlightCard
+            key={slot.id}
+            slot={slot}
+            badge={badge}
+            language={language}
+          />
+        ))}
+      </div>
+    );
+  }
+
+  const [primary, second, third, ...rest] = slots;
+  return (
+    <div className="space-y-3.5">
+      <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <HeroSpotlightCard
+            slot={primary!}
+            badge={badge}
+            language={language}
+            featured
+          />
+        </div>
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
+          {second ? (
+            <HeroSpotlightCard
+              slot={second}
+              badge={badge}
+              language={language}
+            />
+          ) : null}
+          {third ? (
+            <HeroSpotlightCard
+              slot={third}
+              badge={badge}
+              language={language}
+            />
+          ) : null}
+        </div>
+      </div>
+      {rest.length > 0 ? (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {rest.map((slot) => (
+            <HeroSpotlightCard
+              key={slot.id}
+              slot={slot}
+              badge={badge}
+              language={language}
+            />
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function BannerStripItems({
   slots,
   badge,
@@ -253,7 +455,7 @@ function BannerStripItems({
   return (
     <div className={gridClass}>
       {slots.map((slot) => {
-        const imageUrl = slot.resolvedImageUrl?.trim() ?? null;
+        const imageUrl = resolveRealAdImage(slot.resolvedImageUrl);
         return (
           <AdSlotLink
             key={slot.id}
@@ -309,7 +511,7 @@ function SidebarStackItems({
   return (
     <div className="space-y-2.5">
       {slots.map((slot) => {
-        const imageUrl = slot.resolvedImageUrl?.trim() ?? null;
+        const imageUrl = resolveRealAdImage(slot.resolvedImageUrl);
         return (
           <AdSlotLink
             key={slot.id}
@@ -373,7 +575,7 @@ function InFeedItems({
   return (
     <div className={gridClass}>
       {slots.map((slot) => {
-        const imageUrl = slot.resolvedImageUrl?.trim() ?? null;
+        const imageUrl = resolveRealAdImage(slot.resolvedImageUrl);
         return (
           <AdSlotLink
             key={slot.id}
@@ -425,7 +627,7 @@ function GridItems({
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {slots.map((slot) => {
-        const imageUrl = slot.resolvedImageUrl?.trim() ?? null;
+        const imageUrl = resolveRealAdImage(slot.resolvedImageUrl);
         return (
           <AdSlotLink
             key={slot.id}
@@ -530,6 +732,12 @@ export function AdSlotZone({
         <AdSlotPlaceholder
           placement={placement}
           layout={layout}
+          language={language}
+        />
+      ) : layout === "hero-showcase" ? (
+        <HeroShowcaseItems
+          slots={matched}
+          badge={copy.badge}
           language={language}
         />
       ) : layout === "banner-strip" ? (

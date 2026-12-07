@@ -1,7 +1,7 @@
 import Link from "@/features/public/components/public-link";
 
 import { cn } from "@fwqgo/core/utils";
-import { ArrowUpRight, Search } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 import { ActiveNavGroup, ActiveNavLink } from "./active-nav-link";
 import type { HeaderCopy } from "./header-copy";
@@ -125,7 +125,17 @@ export function DesktopNav({
 
   return (
     <nav className="hidden xl:block" aria-label={copy.navigationTitle}>
-      <ul className="flex items-center gap-0.5">
+      <ul className="flex items-center gap-1">
+        <li>
+          <Link
+            href={nav.home.href}
+            prefetch
+            className={navLinkClass}
+          >
+            {nav.home.label}
+          </Link>
+        </li>
+
         <li>
           <ActiveNavLink
             link={nav.latest}
@@ -173,18 +183,6 @@ export function DesktopNav({
             </Link>
           </li>
         ) : null}
-
-        <li className="ml-1 pl-1 border-l border-border/70">
-          <ActiveNavLink
-            link={nav.search}
-            className={navLinkClass}
-            activeClassName={activeNavLinkClass}
-            prefetch
-          >
-            <Search className="size-4" aria-hidden="true" />
-            {nav.search.label}
-          </ActiveNavLink>
-        </li>
       </ul>
     </nav>
   );

@@ -176,7 +176,7 @@ for (const home of [zhHome, enHome]) {
   );
 }
 assert.match(homeView, /variant="home-list"/);
-assert.match(homeView, /xl:grid-cols-\[minmax\(0,1fr\)_300px\]/);
+assert.match(homeView, /xl:grid-cols-\[minmax\(0,1fr\)_320px\]/);
 assert.doesNotMatch(homeView, /CouponLink|totalOfferCount|latestUpdate/);
 assert.match(latestPostsSidebar, /min-h-11/);
 for (const source of [zhArticle, enArticle]) {
@@ -383,7 +383,7 @@ assert.doesNotMatch(
   /hover:bg-primary hover:text-primary-foreground/,
   "导航项的 hover 是浅底 + 文字加深；不要回到整块实心主色（一排链接扫过去像在闪按钮）",
 );
-assert.match(desktopNav, /<Search/, "搜索项必须带图标，否则与相邻链接无差别");
+assert.match(header, /<Search/, "搜索框必须带图标，提升可辨识度");
 
 // 面板的对齐类必须是**完整字面量**：Tailwind 在源码里做子串匹配，
 // `panelClass.replace(...)` 这种拼出来的类名扫不到、会静默失效。

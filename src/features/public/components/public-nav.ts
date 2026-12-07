@@ -38,9 +38,11 @@ export type PublicNavLink = {
 };
 
 export type PublicNavModel = {
+  /** 首页入口。 */
+  home: PublicNavLink;
   /** 顶层直链。 */
   latest: PublicNavLink;
-  /** 提炼到顶栏直显的 4 个核心资讯频道。 */
+  /** 提炼到二级频道条直显的 6 个核心资讯频道。 */
   featuredCategories: PublicNavLink[];
   /** 动态分类（来自数据库，全部有稿分类）。 */
   categories: PublicNavLink[];
@@ -118,7 +120,7 @@ export function buildPublicNav(input: {
   const pickedFeatured: PublicNavLink[] = [];
   const pickedHrefs = new Set<string>();
   for (const preferredSlug of FEATURED_CATEGORY_SLUG_ORDER) {
-    if (pickedFeatured.length >= 4) break;
+    if (pickedFeatured.length >= 6) break;
     const found = activeCategories.find((c) => c.slug === preferredSlug);
     if (!found) continue;
     const link = toNavLink(found);
@@ -127,13 +129,17 @@ export function buildPublicNav(input: {
     pickedHrefs.add(link.href);
   }
   for (const link of allCategoryLinks) {
-    if (pickedFeatured.length >= 4) break;
+    if (pickedFeatured.length >= 6) break;
     if (pickedHrefs.has(link.href)) continue;
     pickedFeatured.push(link);
     pickedHrefs.add(link.href);
   }
 
   return {
+    home: {
+      label: copy.homeNavLabel,
+      href: language === "en" ? "/en" : "/",
+    },
     latest: {
       label: copy.latestArticles,
       href: `${prefix}/fwq/page/1`,
