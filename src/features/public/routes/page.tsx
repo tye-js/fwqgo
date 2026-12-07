@@ -1,55 +1,18 @@
-import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
-import {
-  getHomepageFallbackPromotions,
-  getHomepagePostsWithTags,
-  getHomepageSidebarData,
-} from "@/features/public/data/post";
 import { PublicHomePage } from "@/features/public/components/home-page";
 import Header from "@/features/public/components/header";
 import Footer from "@/features/public/components/footer";
 import { getSiteSeoConfig } from "@/features/shared/data/site-seo";
-import { getActiveHomepageSlots } from "@/server/homepage/homepage-slots";
 import {
-  buildOrganizationJsonLd,
-  buildWebSiteJsonLd,
-} from "@/features/public/lib/site-structured-data";
-import { jsonLdScriptContent } from "@fwqgo/core/utils";
+  buildHomepageJsonLd,
+  buildHomepageMetadata,
+  loadHomepageData,
+} from "@/features/public/lib/home-route";
 import { cacheTags, tagCache } from "@fwqgo/cache/tags";
 import { isDatabaseFreeBuild } from "@fwqgo/core/build-verification";
 
-function getSiteUrl() {
-  return (process.env.NEXT_PUBLIC_URL ?? "https://fwqgo.com").replace(
-    /\/+$/,
-    "",
-  );
-}
-
-export async function generateMetadata(): Promise<Metadata> {
-  const { data } = await getSiteSeoConfig("zh");
-
-  return {
-    title: data.title,
-    description: data.description,
-    keywords: data.keywords,
-    alternates: {
-      canonical: getSiteUrl(),
-      languages: {
-        "zh-CN": getSiteUrl(),
-        en: `${getSiteUrl()}/en`,
-        "x-default": getSiteUrl(),
-      },
-      types: {
-        "application/rss+xml": "/feed.xml",
-      },
-    },
-    openGraph: {
-      title: data.title,
-      description: data.description,
-      url: getSiteUrl(),
-      siteName: data.siteName,
-    },
-  };
+export async function generateMetadata() {
+  return buildHomepageMetadata("zh");
 }
 
 async function HomeContent() {
@@ -66,34 +29,11 @@ async function HomeContent() {
   );
   // Local verification builds never require a production database.
   if (isDatabaseFreeBuild()) return null;
-  const [{ data: posts }, { data: sidebarData }, homepageSlots] =
-    await Promise.all([
-      getHomepagePostsWithTags("zh"),
-      getHomepageSidebarData("zh"),
-      getActiveHomepageSlots("zh"),
-    ]);
-  // 「推广」区只在没有任何 sidebar 运营位时才退回到这批文章；存在运营位时
-  // 它的结果必然被丢弃，所以不要为它发起查询。
-  const hasSidebarSlot = homepageSlots.some(
-    (slot) => slot.placement === "sidebar",
-  );
-  const promotedPosts = hasSidebarSlot
-    ? []
-    : await getHomepageFallbackPromotions("zh");
-  return (
-    <PublicHomePage
-      language="zh"
-      posts={posts}
-      sidebarData={sidebarData}
-      promotedPosts={promotedPosts}
-      homepageSlots={homepageSlots}
-    />
-  );
+  const data = await loadHomepageData("zh");
+  return <PublicHomePage language="zh" {...data} />;
 }
 
 export default async function Home() {
-  // Start the cached SEO config alongside the cached body, then resolve the
-  // body before rendering so the complete homepage stays in the first HTML.
   const seoPromise = getSiteSeoConfig("zh");
   const content = await HomeContent();
   const { data: seo } = await seoPromise;
@@ -101,16 +41,7 @@ export default async function Home() {
     <div className="flex min-h-dvh flex-col bg-background">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: jsonLdScriptContent([
-            buildWebSiteJsonLd({
-              language: "zh",
-              name: seo.siteName,
-              description: seo.description,
-            }),
-            buildOrganizationJsonLd({ name: seo.siteName }),
-          ]),
-        }}
+        dangerouslySetInnerHTML={{ __html: buildHomepageJsonLd("zh", seo) }}
       />
       <Header language="zh" />
       {content}

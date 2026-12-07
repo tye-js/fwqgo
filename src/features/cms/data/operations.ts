@@ -273,10 +273,8 @@ export async function getCmsTaskOperationsSummary() {
     queueStatusCounts,
     aiFailures,
     coverFailures,
-    offerFailures,
     aiActiveTasks,
     coverActiveTasks,
-    offerActiveTasks,
     backgroundJobs,
   ] = await Promise.all([
     getTaskQueueStatusCounts(),
@@ -322,32 +320,6 @@ export async function getCmsTaskOperationsSummary() {
       .limit(5),
     db
       .select({
-        id: providerMonitorRuns.id,
-        monitorName: providerMonitors.name,
-        providerName: affServiceProviders.name,
-        status: providerMonitorRuns.status,
-        errorTitle: providerMonitorRuns.errorTitle,
-        errorDetail: providerMonitorRuns.errorDetail,
-        createdAt: providerMonitorRuns.createdAt,
-        updatedAt: providerMonitorRuns.finishedAt,
-      })
-      .from(providerMonitorRuns)
-      .innerJoin(
-        providerMonitors,
-        eq(providerMonitorRuns.monitorId, providerMonitors.id),
-      )
-      .innerJoin(
-        affServiceProviders,
-        eq(providerMonitors.providerId, affServiceProviders.id),
-      )
-      .where(eq(providerMonitorRuns.status, "failed"))
-      .orderBy(
-        desc(providerMonitorRuns.finishedAt),
-        desc(providerMonitorRuns.startedAt),
-      )
-      .limit(5),
-    db
-      .select({
         id: aiRewriteTasks.id,
         status: aiRewriteTasks.status,
         sourceUrl: aiRewriteTasks.sourceUrl,
@@ -380,31 +352,6 @@ export async function getCmsTaskOperationsSummary() {
         desc(imageCoverGenerationTasks.createdAt),
       )
       .limit(40),
-    db
-      .select({
-        id: providerMonitorRuns.id,
-        monitorName: providerMonitors.name,
-        providerName: affServiceProviders.name,
-        status: providerMonitorRuns.status,
-        startedAt: providerMonitorRuns.startedAt,
-        createdAt: providerMonitorRuns.createdAt,
-        updatedAt: providerMonitorRuns.finishedAt,
-      })
-      .from(providerMonitorRuns)
-      .innerJoin(
-        providerMonitors,
-        eq(providerMonitorRuns.monitorId, providerMonitors.id),
-      )
-      .innerJoin(
-        affServiceProviders,
-        eq(providerMonitors.providerId, affServiceProviders.id),
-      )
-      .where(eq(providerMonitorRuns.status, "running"))
-      .orderBy(
-        desc(providerMonitorRuns.startedAt),
-        desc(providerMonitorRuns.id),
-      )
-      .limit(40),
     getAdminBackgroundJobSnapshots(),
   ]);
 
@@ -426,16 +373,6 @@ export async function getCmsTaskOperationsSummary() {
       status: task.status,
       message: failureMessage(task.errorTitle, task.errorDetail),
       href: `/ai-tasks/covers/${task.id}`,
-      createdAt: serializeDate(task.createdAt),
-      updatedAt: serializeDate(task.updatedAt),
-    })),
-    ...offerFailures.map((task) => ({
-      source: "offer" as const,
-      id: task.id,
-      title: `${task.providerName} · ${task.monitorName}`,
-      status: task.status,
-      message: failureMessage(task.errorTitle, task.errorDetail),
-      href: `/ai-tasks/providers/${task.id}`,
       createdAt: serializeDate(task.createdAt),
       updatedAt: serializeDate(task.updatedAt),
     })),
@@ -470,18 +407,6 @@ export async function getCmsTaskOperationsSummary() {
         title: taskTitle(task.title, `文章 #${task.postId}`),
         status: task.status,
         href: `/ai-tasks/covers/${task.id}`,
-        updatedAt: task.updatedAt,
-        startedAt: task.startedAt,
-        createdAt: task.createdAt,
-      }),
-    ),
-    ...offerActiveTasks.map((task) =>
-      activeTaskRowToStaleTask({
-        source: "offer",
-        id: task.id,
-        title: `${task.providerName} · ${task.monitorName}`,
-        status: task.status,
-        href: `/ai-tasks/providers/${task.id}`,
         updatedAt: task.updatedAt,
         startedAt: task.startedAt,
         createdAt: task.createdAt,
@@ -1026,113 +951,4 @@ export async function getCoverTaskDetail(taskId: number) {
 
 export type CoverTaskDetail = NonNullable<
   Awaited<ReturnType<typeof getCoverTaskDetail>>
->;
-
-export async function getProviderRunDetail(runId: number) {
-  await requireAdminSession();
-
-  const [run] = await db
-    .select({
-      id: providerMonitorRuns.id,
-      monitorId: providerMonitorRuns.monitorId,
-      monitorName: providerMonitors.name,
-      providerName: affServiceProviders.name,
-      adapter: providerMonitors.adapter,
-      purpose: providerMonitors.purpose,
-      endpointUrl: providerMonitors.endpointUrl,
-      autoPublish: providerMonitors.autoPublish,
-      missingThreshold: providerMonitors.missingThreshold,
-      status: providerMonitorRuns.status,
-      httpStatus: providerMonitorRuns.httpStatus,
-      responseHash: providerMonitorRuns.responseHash,
-      received: providerMonitorRuns.received,
-      created: providerMonitorRuns.created,
-      pending: providerMonitorRuns.pending,
-      updated: providerMonitorRuns.updated,
-      unchanged: providerMonitorRuns.unchanged,
-      skipped: providerMonitorRuns.skipped,
-      missing: providerMonitorRuns.missing,
-      errorTitle: providerMonitorRuns.errorTitle,
-      errorDetail: providerMonitorRuns.errorDetail,
-      createdAt: providerMonitorRuns.createdAt,
-      startedAt: providerMonitorRuns.startedAt,
-      finishedAt: providerMonitorRuns.finishedAt,
-    })
-    .from(providerMonitorRuns)
-    .innerJoin(
-      providerMonitors,
-      eq(providerMonitorRuns.monitorId, providerMonitors.id),
-    )
-    .innerJoin(
-      affServiceProviders,
-      eq(providerMonitors.providerId, affServiceProviders.id),
-    )
-    .where(eq(providerMonitorRuns.id, runId))
-    .limit(1);
-
-  if (!run) return null;
-  const terminalStepStatus = stepStatusForTask(run.status);
-  const steps: UnifiedTaskStep[] = [
-    {
-      key: "created",
-      name: "创建采集运行",
-      status: "success",
-      description: `${run.providerName} · ${run.monitorName}`,
-      time: serializeDate(run.createdAt),
-    },
-    {
-      key: "fetch",
-      name: "请求供应商网站",
-      status: terminalStepStatus,
-      description:
-        run.status === "failed"
-          ? failureMessage(run.errorTitle, run.errorDetail)
-          : run.httpStatus
-            ? `供应商响应 HTTP ${run.httpStatus}`
-            : "正在等待供应商响应",
-      time: serializeDate(run.finishedAt ?? run.startedAt),
-      payload: run.responseHash ? `responseHash=${run.responseHash}` : null,
-    },
-    {
-      key: "normalize",
-      name: "解析、校验与幂等同步",
-      status: terminalStepStatus,
-      description: providerRunDescription(run),
-      time: serializeDate(run.finishedAt),
-    },
-    {
-      key: "review",
-      name: "候选审核与缺失判定",
-      status:
-        run.status === "succeeded"
-          ? "success"
-          : run.status === "failed"
-            ? "failed"
-            : "pending",
-      description: `待审核 ${run.pending} 个；本次缺失 ${run.missing} 个，连续 ${run.missingThreshold} 次缺失后停售`,
-      time: serializeDate(run.finishedAt),
-    },
-  ];
-
-  return {
-    ...run,
-    title: `${run.providerName} · ${run.monitorName}`,
-    description: providerRunDescription(run),
-    error:
-      run.errorTitle || run.errorDetail
-        ? failureMessage(run.errorTitle, run.errorDetail)
-        : null,
-    progress: serializeProgress(null, run.status),
-    steps,
-    createdAt: serializeDate(run.createdAt),
-    updatedAt: serializeDate(run.finishedAt ?? run.startedAt),
-    startedAt: serializeDate(run.startedAt),
-    finishedAt: serializeDate(run.finishedAt),
-    canRetry: run.status === "failed",
-    canCancel: false,
-  };
-}
-
-export type ProviderRunDetail = NonNullable<
-  Awaited<ReturnType<typeof getProviderRunDetail>>
 >;

@@ -13,7 +13,6 @@ import {
   parsePublicResourceRoute,
   publicResourcePath,
 } from "../packages/core/public-route-policy";
-import { resolveServerEntity } from "../packages/core/server-entity";
 
 for (const value of [
   "0",
@@ -170,50 +169,6 @@ assert.equal(
     url: `${htmlRequest.url}?utm_source=x`,
   }),
   false,
-);
-
-const entities = [
-  {
-    id: 1,
-    slug: "united-states",
-    name: "美国",
-    enName: "United States",
-    aliases: "US,USA",
-  },
-  {
-    id: 2,
-    slug: "united-kingdom",
-    name: "英国",
-    enName: "United Kingdom",
-    aliases: "UK,GB",
-  },
-];
-assert.equal(
-  resolveServerEntity(entities, "United States")?.slug,
-  "united-states",
-);
-assert.equal(resolveServerEntity(entities, "usa")?.slug, "united-states");
-assert.equal(
-  resolveServerEntity(entities, "Deploy in Multiple Locations"),
-  null,
-);
-assert.equal(
-  resolveServerEntity([{ id: 1, slug: "United States", name: "US" }], "US"),
-  null,
-);
-assert.equal(
-  resolveServerEntity(
-    [...entities, { id: 3, slug: "ambiguous", name: "USA" }],
-    "USA",
-  ),
-  null,
-);
-assert.equal(
-  resolveServerEntity(
-    [{ id: 16, slug: "racknerd-16", name: "RackNerd" }],
-    "racknerd",
-  )?.slug,
-  "racknerd-16",
 );
 
 const migration = readFileSync("drizzle/0068_public_slug_history.sql", "utf8");

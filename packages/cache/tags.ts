@@ -1,5 +1,4 @@
 import { cacheTag, revalidatePath, revalidateTag, updateTag } from "next/cache";
-import { knowledgeIndexRenderPath } from "@fwqgo/core/knowledge-index";
 
 export const cacheTags = {
   categories: "categories",
@@ -162,40 +161,19 @@ export function getPublicCacheEventTargets(
     [cacheTags.knowledge, cacheTags.sitemap, cacheTags.internalLinks].forEach(
       (tag) => tags.add(tag),
     );
-    [
-      "/knowledge",
-      "/en/knowledge",
-      knowledgeIndexRenderPath("zh"),
-      knowledgeIndexRenderPath("en"),
-      "/sitemap.xml",
-      "/sitemap-knowledge.xml",
-    ].forEach((path) => paths.add(path));
+    ["/sitemap.xml"].forEach((path) => paths.add(path));
     uniquePositiveIds(payload.knowledgeArticleIds).forEach((id) =>
       tags.add(cacheTags.knowledgeArticle(id)),
     );
     uniqueSlugs(payload.knowledgeSlugs).forEach((slug) => {
       tags.add(cacheTags.knowledgeSlug(slug));
-      paths.add(`/knowledge/${encodeURIComponent(slug)}`);
-      paths.add(`/en/knowledge/${encodeURIComponent(slug)}`);
     });
   } else if (event === "network-experience.changed") {
     [cacheTags.networkExperience, cacheTags.sitemap].forEach((tag) =>
       tags.add(tag),
     );
-    [
-      "/tools/network-lines",
-      "/en/tools/network-lines",
-      "/sitemap.xml",
-      "/sitemap-tools.xml",
-    ].forEach((path) => paths.add(path));
   } else if (event === "server-sizing.changed") {
     [cacheTags.serverSizing, cacheTags.sitemap].forEach((tag) => tags.add(tag));
-    [
-      "/tools/server-sizing",
-      "/en/tools/server-sizing",
-      "/sitemap.xml",
-      "/sitemap-tools.xml",
-    ].forEach((path) => paths.add(path));
   }
 
   return { tags: [...tags], paths: [...paths] };
@@ -249,23 +227,6 @@ function legacyPathsForTags(tags: Set<string>) {
   }
   if (tags.has(cacheTags.categories)) paths.add("/sitemap-categories.xml");
   if (tags.has(cacheTags.tags)) paths.add("/sitemap-tags.xml");
-  if (tags.has(cacheTags.serverOffers)) {
-    paths.add("/servers");
-    paths.add("/sitemap-servers.xml");
-  }
-  if (tags.has(cacheTags.knowledge)) {
-    paths.add("/knowledge");
-    paths.add("/en/knowledge");
-    paths.add(knowledgeIndexRenderPath("zh"));
-    paths.add(knowledgeIndexRenderPath("en"));
-    paths.add("/sitemap-knowledge.xml");
-  }
-  if (
-    tags.has(cacheTags.networkExperience) ||
-    tags.has(cacheTags.serverSizing)
-  ) {
-    paths.add("/sitemap-tools.xml");
-  }
   return paths;
 }
 

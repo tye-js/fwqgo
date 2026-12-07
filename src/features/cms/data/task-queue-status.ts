@@ -6,7 +6,6 @@ import {
   adminBackgroundJobs,
   aiRewriteTasks,
   imageCoverGenerationTasks,
-  providerMonitorRuns,
 } from "@fwqgo/db/schema";
 
 /**
@@ -43,7 +42,7 @@ export async function getTaskQueueStatusCounts() {
   "use cache";
   cacheLife({ stale: 5, revalidate: 5, expire: 60 });
 
-  const [ai, cover, offer, background] = await Promise.all([
+  const [ai, cover, background] = await Promise.all([
     db
       .select({ status: aiRewriteTasks.status, count: count() })
       .from(aiRewriteTasks)
@@ -56,16 +55,12 @@ export async function getTaskQueueStatusCounts() {
       .from(imageCoverGenerationTasks)
       .groupBy(imageCoverGenerationTasks.status),
     db
-      .select({ status: providerMonitorRuns.status, count: count() })
-      .from(providerMonitorRuns)
-      .groupBy(providerMonitorRuns.status),
-    db
       .select({ status: adminBackgroundJobs.status, count: count() })
       .from(adminBackgroundJobs)
       .groupBy(adminBackgroundJobs.status),
   ]);
 
-  return { ai, cover, offer, background };
+  return { ai, cover, offer: [] as TaskQueueStatusRow[], background };
 }
 
 export type TaskQueueStatusRow = {

@@ -84,7 +84,7 @@ function displayContent(slot: Slot) {
   if (slot.contentType === "post")
     return slot.postTitle ?? `文章 #${slot.postId}`;
   if (slot.contentType === "offer")
-    return slot.offerTitle ?? `套餐 #${slot.offerId}`;
+    return `历史套餐 #${slot.offerId}`;
   return slot.title ?? slot.imagePath ?? `图片 #${slot.imageAssetId}`;
 }
 

@@ -6,11 +6,7 @@ import {
   type PublicCacheEventPayload,
 } from "@fwqgo/cache/tags";
 import { readDb } from "@fwqgo/db";
-import {
-  knowledgeArticles,
-  posts,
-  publicSlugRedirects,
-} from "@fwqgo/db/schema";
+import { posts, publicSlugRedirects } from "@fwqgo/db/schema";
 
 /** Optional URL purging; never performs a zone-wide purge. */
 export async function purgePublicEdgeCache(
@@ -34,8 +30,6 @@ export async function purgePublicEdgeCache(
     "post.changed",
     "image.changed",
     "taxonomy.changed",
-    "knowledge.changed",
-    "offer.changed",
     "seo.changed",
     "homepage.changed",
   ].includes(event);
@@ -62,18 +56,6 @@ export async function purgePublicEdgeCache(
   const affectedIds = [
     ...new Set([...postIds, ...rows.map((post) => post.id)]),
   ];
-  if (event === "image.changed") {
-    const articles = await readDb
-      .select({
-        slug: knowledgeArticles.slug,
-        language: knowledgeArticles.language,
-      })
-      .from(knowledgeArticles);
-    for (const article of articles)
-      paths.add(
-        `${article.language === "en" ? "/en" : ""}/knowledge/${encodeURIComponent(article.slug)}`,
-      );
-  }
   if (affectedIds.length > 0) {
     const aliases = await readDb
       .select({

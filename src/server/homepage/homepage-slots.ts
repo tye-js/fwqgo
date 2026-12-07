@@ -7,12 +7,7 @@ import { versionUploadImageReferences } from "@fwqgo/core/upload-image-version";
 import { requireAdminSession } from "@fwqgo/auth/session";
 import { cacheTags, tagCache } from "@fwqgo/cache/tags";
 import { db, readDb } from "@fwqgo/db";
-import {
-  homepageSlots,
-  imageAssets,
-  posts,
-  serverOffers,
-} from "@fwqgo/db/schema";
+import { homepageSlots, imageAssets, posts } from "@fwqgo/db/schema";
 
 export const homepageSlotLanguages = ["zh", "en"] as const;
 export const homepageSlotPlacements = [
@@ -60,17 +55,6 @@ const activeHomepageSlotSelection = {
   postPublished: posts.published,
   postLanguage: posts.language,
   offerId: homepageSlots.offerId,
-  offerTitle: serverOffers.title,
-  offerProviderName: serverOffers.providerName,
-  offerRegion: serverOffers.region,
-  offerLineType: serverOffers.lineType,
-  offerPriceAmount: serverOffers.priceAmount,
-  offerCurrency: serverOffers.currency,
-  offerBillingCycle: serverOffers.billingCycle,
-  offerPromoCode: serverOffers.promoCode,
-  offerPurchaseUrl: serverOffers.purchaseUrl,
-  offerArticleUrl: serverOffers.articleUrl,
-  offerStatus: serverOffers.status,
   imageAssetId: homepageSlots.imageAssetId,
   imagePath: imageAssets.path,
   imageHash: imageAssets.hash,
@@ -89,7 +73,6 @@ export async function getActiveHomepageSlots(
     cacheTags.homepage,
     cacheTags.homepageSlots,
     cacheTags.posts,
-    cacheTags.serverOffers,
   );
 
   const now = new Date();
@@ -98,7 +81,6 @@ export async function getActiveHomepageSlots(
       .select(activeHomepageSlotSelection)
       .from(homepageSlots)
       .leftJoin(posts, eq(homepageSlots.postId, posts.id))
-      .leftJoin(serverOffers, eq(homepageSlots.offerId, serverOffers.id))
       .leftJoin(imageAssets, eq(homepageSlots.imageAssetId, imageAssets.id))
       .where(
         and(
@@ -107,10 +89,6 @@ export async function getActiveHomepageSlots(
           or(isNull(homepageSlots.startsAt), lte(homepageSlots.startsAt, now)),
           or(isNull(homepageSlots.endsAt), gt(homepageSlots.endsAt, now)),
           or(
-            and(
-              eq(homepageSlots.contentType, "offer"),
-              eq(serverOffers.visible, true),
-            ),
             and(
               eq(homepageSlots.contentType, "image_link"),
               eq(imageAssets.status, "active"),
@@ -137,28 +115,12 @@ export async function getActiveHomepageSlots(
         : null;
       const fallbackImage =
         row.imageLargePath ?? row.imagePath ?? row.postImageUrl ?? null;
-      const defaultTarget =
-        row.contentType === "post"
-          ? postHref
-          : row.contentType === "offer"
-            ? (row.offerPurchaseUrl ?? row.offerArticleUrl)
-            : null;
-      const offerDescription = [
-        row.offerProviderName,
-        row.offerRegion,
-        row.offerLineType,
-      ]
-        .filter(Boolean)
-        .join(" · ");
+      const defaultTarget = row.contentType === "post" ? postHref : null;
 
       return {
         ...row,
-        resolvedTitle:
-          row.title ?? row.postTitle ?? row.offerTitle ?? "推广内容",
-        resolvedDescription:
-          row.description ??
-          row.postDescription ??
-          (offerDescription ? offerDescription : null),
+        resolvedTitle: row.title ?? row.postTitle ?? "推广内容",
+        resolvedDescription: row.description ?? row.postDescription ?? null,
         resolvedImageUrl:
           fallbackImage && row.imagePath && row.imageHash
             ? versionUploadImageReferences(
@@ -174,7 +136,6 @@ export async function getActiveHomepageSlots(
           (language === "en" ? row.imageAltEn : row.imageAltZh) ??
           row.title ??
           row.postTitle ??
-          row.offerTitle ??
           "",
       };
     });
@@ -194,7 +155,6 @@ export async function getAdminHomepageSlots(language: HomepageSlotLanguage) {
     })
     .from(homepageSlots)
     .leftJoin(posts, eq(homepageSlots.postId, posts.id))
-    .leftJoin(serverOffers, eq(homepageSlots.offerId, serverOffers.id))
     .leftJoin(imageAssets, eq(homepageSlots.imageAssetId, imageAssets.id))
     .where(eq(homepageSlots.language, language))
     .orderBy(
@@ -206,22 +166,12 @@ export async function getAdminHomepageSlots(language: HomepageSlotLanguage) {
 
 export async function getHomepageSlotOptions(language: HomepageSlotLanguage) {
   await requireAdminSession();
-  const [postOptions, offerOptions, imageOptions] = await Promise.all([
+  const [postOptions, imageOptions] = await Promise.all([
     readDb
       .select({ id: posts.id, title: posts.title, slug: posts.slug })
       .from(posts)
       .where(and(eq(posts.language, language), eq(posts.published, true)))
       .orderBy(desc(posts.createdAt))
-      .limit(200),
-    readDb
-      .select({
-        id: serverOffers.id,
-        title: serverOffers.title,
-        providerName: serverOffers.providerName,
-      })
-      .from(serverOffers)
-      .where(eq(serverOffers.visible, true))
-      .orderBy(desc(serverOffers.updatedAt), desc(serverOffers.createdAt))
       .limit(200),
     readDb
       .select({
@@ -234,7 +184,15 @@ export async function getHomepageSlotOptions(language: HomepageSlotLanguage) {
       .orderBy(desc(imageAssets.createdAt))
       .limit(200),
   ]);
-  return { postOptions, offerOptions, imageOptions };
+  return {
+    postOptions,
+    offerOptions: [] as Array<{
+      id: number;
+      title: string;
+      providerName: string | null;
+    }>,
+    imageOptions,
+  };
 }
 
 export type HomepageSlotMutationInput = {
@@ -274,15 +232,7 @@ export async function saveHomepageSlot(
     if (!post) throw new Error("所选文章不存在、未发布或语言不匹配");
   }
   if (input.contentType === "offer") {
-    if (!input.offerId) throw new Error("请选择推广套餐");
-    const [offer] = await readDb
-      .select({ id: serverOffers.id })
-      .from(serverOffers)
-      .where(
-        and(eq(serverOffers.id, input.offerId), eq(serverOffers.visible, true)),
-      )
-      .limit(1);
-    if (!offer) throw new Error("所选套餐不存在或已经隐藏");
+    throw new Error("套餐比价已下线，请使用文章或图片外链广告位");
   }
   if (input.imageAssetId) {
     const [image] = await readDb
@@ -305,7 +255,7 @@ export async function saveHomepageSlot(
   const values = {
     ...input,
     postId: input.contentType === "post" ? (input.postId ?? null) : null,
-    offerId: input.contentType === "offer" ? (input.offerId ?? null) : null,
+    offerId: null,
     imageAssetId: input.imageAssetId ?? null,
     updatedAt: now,
   };
