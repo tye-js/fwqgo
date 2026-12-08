@@ -312,59 +312,42 @@ function FooterView({
   ];
 
   return (
-    <footer className="border-t border-border/70 bg-card text-foreground">
+    <footer className="border-t border-border/80 bg-muted/35 text-foreground">
       <div className="public-container pb-[max(2rem,calc(env(safe-area-inset-bottom)+2rem))] pt-10">
-        <div className="mb-9 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-7">
-          <div>
-            <p className="public-kicker mb-2">FWQGO / CLOUD INFRASTRUCTURE</p>
-            <p className="font-editorial text-xl font-semibold sm:text-2xl">
-              {language === "en"
-                ? "Understand more. Choose with confidence."
-                : "看懂技术，选对服务器。"}
-            </p>
-          </div>
-          <Link
-            href={language === "en" ? "/en/fwq/page/1" : "/fwq/page/1"}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary/5 px-5 text-sm font-semibold text-primary hover:bg-primary/10"
-          >
-            {language === "en" ? "Read latest articles" : "浏览最新资讯"}
-            <ArrowUpRight className="size-4" aria-hidden="true" />
-          </Link>
-        </div>
-        <div className="grid gap-8 lg:grid-cols-[minmax(260px,0.85fr)_minmax(0,2fr)]">
-          <section className="min-w-0 space-y-5">
+        <div className="grid gap-10 lg:grid-cols-[minmax(260px,0.9fr)_minmax(0,2fr)]">
+          <section className="min-w-0 space-y-4">
             <div>
               <BrandLogo
                 compact
                 className="items-start"
                 textClassName="pt-0.5"
               />
-              <p className="mt-4 max-w-md text-sm leading-7 text-muted-foreground">
+              <p className="mt-3 max-w-sm text-sm leading-6 text-muted-foreground">
                 {copy.description}
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3">
+            <div className="flex flex-wrap items-center gap-2">
               {copy.highlights.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
                   prefetch={false}
-                  className="flex min-h-11 items-center justify-center rounded-md border border-border/70 bg-background px-2 text-center text-xs font-medium text-foreground transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  className="inline-flex min-h-11 items-center rounded-lg border border-border/80 bg-card px-3 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {link.title}
                 </Link>
               ))}
             </div>
 
-            <div className="grid gap-2 text-sm text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
               <ContactEmailLink email={copy.contactEmail} />
               <Suspense
                 fallback={
                   <Link
                     href={language === "en" ? "/" : "/en"}
                     prefetch={false}
-                    className="inline-flex min-h-11 w-fit items-center gap-2 rounded-md px-2 transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    className="inline-flex min-h-11 w-fit items-center gap-2 rounded-md px-2 transition-colors hover:bg-card hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <Globe2 className="size-4 text-primary" />
                     {copy.languageLabel}
@@ -374,7 +357,7 @@ function FooterView({
                 <LanguageSwitchLink
                   currentLanguage={language}
                   prefetch={false}
-                  className="inline-flex min-h-11 w-fit items-center gap-2 rounded-md px-2 transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  className="inline-flex min-h-11 w-fit items-center gap-2 rounded-md px-2 transition-colors hover:bg-card hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <Globe2 className="size-4 text-primary" />
                   {copy.languageLabel}
@@ -385,7 +368,7 @@ function FooterView({
 
           <nav
             aria-label={copy.navigationLabel}
-            className="grid gap-7 sm:grid-cols-2 xl:grid-cols-3"
+            className="grid gap-8 sm:grid-cols-3"
           >
             {groups.map((group) => (
               <FooterGroupView key={group.title} group={group} />
@@ -393,9 +376,9 @@ function FooterView({
           </nav>
         </div>
 
-        <div className="mt-8 flex flex-col gap-3 border-t border-border/70 pt-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-8 flex flex-col gap-3 border-t border-border/75 pt-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>&copy; 2020-2026 {copy.copyright}</p>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-4">
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck className="size-3.5" />
               {language === "en"
@@ -404,7 +387,7 @@ function FooterView({
             </span>
             <PublicAnchor
               href="/feed.xml"
-              className="inline-flex min-h-11 items-center gap-1.5 font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              className="inline-flex min-h-11 items-center gap-1.5 font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Rss className="size-3.5" aria-hidden="true" />
               {language === "en" ? "RSS feed" : "RSS 订阅"}

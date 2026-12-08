@@ -1,20 +1,20 @@
 /* Public-site tokens and surfaces. CMS continues to use its own theme. */
 html.public-site {
-  --background: 210 22% 97%;
-  --foreground: 222 47% 11%;
+  --background: 0 0% 100%;
+  --foreground: 240 10% 6%;
   --card: 0 0% 100%;
-  --card-foreground: 222 47% 11%;
-  --primary: 217 91% 48%;
+  --card-foreground: 240 10% 6%;
+  --primary: 221 83% 53%;
   --primary-foreground: 0 0% 100%;
-  --muted: 214 24% 94%;
-  --muted-foreground: 215 16% 42%;
-  --border: 214 20% 89%;
-  --input: 214 20% 84%;
-  --ring: 217 91% 48%;
+  --muted: 210 20% 97%;
+  --muted-foreground: 220 9% 43%;
+  --border: 220 13% 90%;
+  --input: 220 13% 85%;
+  --ring: 221 83% 53%;
   --radius: 0.75rem;
-  --public-soft: 216 95% 96%;
-  --public-ink: 222 47% 11%;
-  --public-shadow: 0 1px 3px hsl(222 40% 18% / 0.04);
+  --public-soft: 214 100% 97%;
+  --public-ink: 240 10% 6%;
+  --public-shadow: 0 1px 2px hsl(240 10% 10% / 0.03);
 }
 
 html.public-site.dark {
@@ -139,23 +139,31 @@ html.public-site.dark {
 .public-site .public-hero {
   position: relative;
   border-bottom: 1px solid hsl(var(--border) / 0.85);
-  background: hsl(var(--card));
+  background: hsl(var(--muted) / 0.55);
 }
 
 .public-site .public-hero-spotlight {
   position: relative;
   background:
     radial-gradient(
-      ellipse 70% 120% at 92% 0%,
-      hsl(217 91% 55% / 0.24),
+      ellipse 65% 115% at 94% 0%,
+      hsl(221 83% 53% / 0.28),
       transparent 58%
     ),
     radial-gradient(
-      ellipse 55% 90% at 8% 100%,
-      hsl(38 92% 50% / 0.14),
+      ellipse 50% 85% at 6% 100%,
+      hsl(38 92% 50% / 0.16),
       transparent 55%
     ),
-    linear-gradient(135deg, #0b1220 0%, #111827 55%, #0f172a 100%);
+    linear-gradient(135deg, #090b10 0%, #111521 55%, #0c101b 100%);
+}
+
+.public-site .public-hero-grid-accent {
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.12) 1px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
 }
 
 .public-site .public-channel-scroll {
@@ -169,20 +177,18 @@ html.public-site.dark {
 
 .public-site .public-page-intro {
   position: relative;
-  border: 1px solid hsl(var(--border) / 0.9);
-  border-radius: 0.75rem;
-  background: hsl(var(--card));
-  box-shadow: var(--public-shadow);
-  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  border-bottom: 1px solid hsl(var(--border) / 0.9);
+  padding-block: clamp(0.75rem, 2vw, 1.5rem);
+  padding-inline: 0;
 }
 
 .public-site .public-page-intro h1 {
   overflow-wrap: anywhere;
   font-family: var(--font-editorial), var(--font-ui), sans-serif;
-  font-size: clamp(1.5rem, 2.4vw, 2.125rem);
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.025em;
+  font-size: clamp(1.625rem, 2.8vw, 2.375rem);
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
 }
 
 .public-site .public-stat {

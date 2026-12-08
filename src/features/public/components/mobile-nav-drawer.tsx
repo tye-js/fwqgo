@@ -220,7 +220,7 @@ export function MobileNavDrawer({
           type="button"
           variant="outline"
           size="icon"
-          className="rounded-xl xl:hidden"
+          className="rounded-lg lg:hidden"
           aria-label={copy.navigationTitle}
         >
           <Menu className="size-5" aria-hidden="true" />
@@ -249,31 +249,31 @@ export function MobileNavDrawer({
             />
           </MobileNavLink>
 
-          {nav.featuredCategories.length > 0 ? (
-            <div className="grid grid-cols-2 gap-2">
-              {nav.featuredCategories.map((link) => (
-                <MobileNavLink
-                  key={link.href}
-                  href={link.href}
-                  prefetch={false}
-                  className="flex min-h-11 items-center gap-2 rounded-xl border border-border/70 bg-muted/30 px-3 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <Flame
-                    className="size-3.5 shrink-0 text-primary"
-                    aria-hidden="true"
-                  />
-                  <span className="min-w-0 truncate">{link.label}</span>
-                </MobileNavLink>
-              ))}
-            </div>
+          {nav.reviews ? (
+            <MobileNavLink
+              href={nav.reviews.href}
+              prefetch={false}
+              className={sheetLinkStrong}
+            >
+              <Flame
+                className="size-4 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              <span className="flex-1">{nav.reviews.label}</span>
+              <ChevronRight
+                className="size-4 shrink-0 text-muted-foreground"
+                aria-hidden="true"
+              />
+            </MobileNavLink>
           ) : null}
 
-          {nav.categories.length > 0 ? (
+          {nav.groups.map((group) => (
             <MobileNavGroup
-              title={copy.articleCategories}
+              key={group.key}
+              title={group.title}
               icon={Layers3}
             >
-              {nav.categories.map((link) => (
+              {group.links.map((link) => (
                 <MobileNavLink
                   key={link.href}
                   href={link.href}
@@ -284,7 +284,7 @@ export function MobileNavDrawer({
                 </MobileNavLink>
               ))}
             </MobileNavGroup>
-          ) : null}
+          ))}
           {categoriesFailed ? (
             <p className="rounded-xl border border-dashed border-border/70 px-3 py-3 text-sm leading-6 text-muted-foreground">
               {copy.errorDescription}
@@ -294,7 +294,7 @@ export function MobileNavDrawer({
           <MobileNavLink
             href={nav.advertise.href}
             prefetch={false}
-            className="flex min-h-11 items-center gap-3 rounded-xl border border-primary/25 bg-primary/5 px-3 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-h-11 items-center gap-3 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-sm font-semibold text-amber-800 transition-colors hover:bg-amber-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-amber-300"
           >
             <Megaphone className="size-4 shrink-0" aria-hidden="true" />
             <span className="flex-1">{nav.advertise.label}</span>

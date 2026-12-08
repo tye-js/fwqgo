@@ -164,7 +164,7 @@ assert.doesNotMatch(
 );
 assert.doesNotMatch(articleDetail, /line-clamp-2/);
 assert.match(postViewCount, /flex min-h-11 [^"\n]*items-center/);
-assert.match(footer, /grid grid-cols-1 gap-2 min-\[420px\]:grid-cols-3/);
+assert.match(footer, /flex flex-wrap items-center gap-2/);
 assert.match(footer, /block break-words text-xs leading-5/);
 assert.match(fwqLayout, /flex min-h-dvh flex-col/);
 assert.doesNotMatch(fwqLayout, /min-h-\[90vh\]/);
@@ -176,7 +176,7 @@ for (const home of [zhHome, enHome]) {
   );
 }
 assert.match(homeView, /variant="home-list"/);
-assert.match(homeView, /xl:grid-cols-\[minmax\(0,1fr\)_320px\]/);
+assert.match(homeView, /xl:grid-cols-\[minmax\(0,1fr\)_300px\]/);
 assert.doesNotMatch(homeView, /CouponLink|totalOfferCount|latestUpdate/);
 assert.match(latestPostsSidebar, /min-h-11/);
 for (const source of [zhArticle, enArticle]) {
@@ -359,8 +359,8 @@ assert.match(articleCard, /min-h-11/);
 // 「xl 以上才显示」这条断言改到新文件上。
 // 2026-09-23：移动端抽屉整体拆到了 mobile-nav-drawer.tsx（header.tsx 从 269 行回到 110 行），
 // 桌面导航拆到了 desktop-nav.tsx。两个断言改到新文件上。
-assert.match(mobileNavDrawer, /className="[^"\n]*xl:hidden"/);
-assert.match(desktopNav, /<nav className="hidden xl:block"/);
+assert.match(mobileNavDrawer, /className="[^"\n]*lg:hidden"/);
+assert.match(desktopNav, /<nav className="hidden lg:block"/);
 assert.match(mobileNavDrawer, /max-h-dvh w-\[88vw\]/);
 assert.match(mobileNavDrawer, /<SheetClose asChild>/);
 assert.match(header, /<MobileNavDrawer/);
@@ -383,7 +383,7 @@ assert.doesNotMatch(
   /hover:bg-primary hover:text-primary-foreground/,
   "导航项的 hover 是浅底 + 文字加深；不要回到整块实心主色（一排链接扫过去像在闪按钮）",
 );
-assert.match(header, /<Search/, "搜索框必须带图标，提升可辨识度");
+assert.match(header, /<SearchCommandButton/, "搜索入口必须以极简 Icon 按钮常驻顶栏");
 
 // 面板的对齐类必须是**完整字面量**：Tailwind 在源码里做子串匹配，
 // `panelClass.replace(...)` 这种拼出来的类名扫不到、会静默失效。

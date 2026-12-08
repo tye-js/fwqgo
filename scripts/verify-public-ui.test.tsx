@@ -33,11 +33,12 @@ for(const language of ["zh","en"]){
  const html=renderToStaticMarkup(React.createElement(PublicHomePage,props));const $=cheerio.load(html);
  assert.equal($("main#main-content").length,1);assert.equal($("h1").length,1);
  assert.deepEqual($("[data-testid=home-feed] h3").toArray().map(node=>$(node).text()),posts.slice(0,9).map(post=>post.title));
- assert.equal($("[data-variant=home-list]").length,9);
+ assert.equal($("[data-variant=magazine]").length,3);
+ assert.equal($("[data-variant=home-list]").length,6);
  assert.equal($("[data-testid=home-feed] img[loading=eager]").length,1);
  assert.equal($("[data-testid=home-feed] img[loading=lazy]").length,8);
  assert.equal($("[data-testid=home-feed] article").first().find("p").length,0);
- assert.deepEqual($("[data-testid=home-editor-picks] a").toArray().map(node=>$(node).attr("href")),posts.slice(9,12).map(post=>prefix+"/fwq/posts/"+post.slug));
+ assert.deepEqual($("[data-testid=home-editor-picks] a").toArray().map(node=>$(node).attr("href")),posts.slice(9,13).map(post=>prefix+"/fwq/posts/"+post.slug));
  for(const href of [prefix+"/fwq/page/1",prefix+"/contact","/feed.xml"]){assert.ok($('a[href="'+href+'"]').length>0,href);}
  assert.equal($('main a[href="/servers"]').length,0);
  if(language==="en"){assert.equal($('a[href^="/fwq/"]').length,0);assert.ok($('a[href="/search?lang=en"]').length>0);}

@@ -338,15 +338,35 @@ function HeroSpotlightCard({
         </div>
       </div>
 
-      {featured && imageUrl ? (
-        <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden rounded-lg border border-white/10 bg-slate-900 lg:w-72 xl:w-80">
-          <SafePostImage
-            src={imageUrl}
-            alt={slot.resolvedAltText}
-            sizes="(max-width: 1023px) calc(100vw - 3rem), 320px"
-            priority
-          />
-        </div>
+      {featured ? (
+        imageUrl ? (
+          <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden rounded-lg border border-white/10 bg-slate-900 lg:w-72 xl:w-80">
+            <SafePostImage
+              src={imageUrl}
+              alt={slot.resolvedAltText}
+              sizes="(max-width: 1023px) calc(100vw - 3rem), 320px"
+              priority
+            />
+          </div>
+        ) : (
+          <div className="public-hero-grid-accent hidden w-64 shrink-0 flex-col justify-between rounded-xl border border-white/10 bg-white/[0.03] p-5 lg:flex xl:w-72">
+            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-amber-300/90">
+              <span>{language === "en" ? "Spotlight" : "旗舰精选"}</span>
+              <ArrowUpRight className="size-4 text-slate-400 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-amber-300" aria-hidden="true" />
+            </div>
+            <div className="my-4 space-y-1.5">
+              <p className="text-xs font-medium text-slate-400">
+                {language === "en" ? "Verified Partner Pick" : "站内推荐方案"}
+              </p>
+              <p className="text-sm font-semibold leading-5 text-slate-100">
+                {language === "en"
+                  ? "Direct benchmark, route breakdown & deployment guide"
+                  : "实测路由数据 · 完整配置清单 · 直达详情"}
+              </p>
+            </div>
+            <div className="h-1 w-12 rounded-full bg-gradient-to-r from-amber-400 to-blue-500" />
+          </div>
+        )
       ) : null}
     </AdSlotLink>
   );

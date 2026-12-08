@@ -1,15 +1,14 @@
 /**
- * 前台导航的**唯一数据源**：桌面下拉与移动抽屉共用这一份结构，各自只负责渲染差异。
+ * 前台导航的**唯一数据源**：桌面 5 组重组菜单与移动抽屉共用这一份结构。
  *
- * 此前两边是两份独立定义（文案、href、层级都重复），已经漂移：
+ * 将数据库 16 个扁平历史分类按用户决策心智重组为 5 个一级入口：
+ * 1. 最新（直链）
+ * 2. 优惠情报（下拉：促销优惠 / 便宜 VPS / 站长推荐 + 热门专题）
+ * 3. 深度实测（直链：服务器测评）
+ * 4. 按地区选（下拉：美国 / 中国香港 / 日本 / 韩国 / 国内）
+ * 5. 线路与特性（下拉：原生IP / 不限流量 / 出海 / 高防 / 超大带宽 / 免费 + 高频线路标签）
  *
- * - 英文「最新文章」桌面写 `Journal`、移动写 `Latest articles`；
- * - 分类链接的拼法两处各写一遍（桌面内联模板串、移动一个 `categoryHref()`）；
- * - 「选购工具」两项的标题与描述也各写一遍。
- *
- * 所以这里承担三件事：**导航结构**、**URL 拼法**、**当前页匹配规则**。
- * 调用方只管怎么渲染，不用再拼路径、也不用按 href 形态去猜「我在哪一页」。
- * 文案仍然从 `header-copy.ts` 取，本文件里不出现裸字符串。
+ * 所有底层 URL 保持 `/fwq/<slug>/page/1` 原样，零 SEO 损失、零死链。
  */
 
 import {
@@ -19,49 +18,72 @@ import {
 
 import type { HeaderCopy, PublicLanguage } from "./header-copy";
 
-/** 导航里的一个链接。`description` 只在桌面的下拉面板里显示。 */
 export type PublicNavLink = {
   label: string;
   href: string;
   description?: string | null;
-  /**
-   * 当前路径命中其中任一前缀时，这一项视为「当前页」。
-   *
-   * 规则放在数据层而不是让渲染组件按 href 形态去猜，因为两者对不上：
-   * 「服务器分类」这一组的 href 指向第一个具体分类，但要匹配的是整个
-   * `/fwq/<分类>/page/N` 形态；「最新文章」反过来要排除分类页，只能匹配
-   * `/fwq/page/`。这些差异只有数据层知道。
-   *
-   * 不填表示这一项不参与高亮（比如下拉面板里的子项 —— 用户看不到它，高亮无意义）。
-   */
   matchPrefixes?: readonly string[];
 };
 
+export type PublicNavGroup = {
+  key: "deals" | "regions" | "features";
+  title: string;
+  description: string;
+  links: PublicNavLink[];
+  shortcuts?: PublicNavLink[];
+};
+
 export type PublicNavModel = {
-  /** 首页入口。 */
   home: PublicNavLink;
-  /** 顶层直链。 */
   latest: PublicNavLink;
-  /** 提炼到二级频道条直显的 6 个核心资讯频道。 */
+  /** 深度实测直链（当分类存在时） */
+  reviews: PublicNavLink | null;
+  /** 重组后的 3 个下拉分组：优惠情报、按地区选、线路与特性 */
+  groups: PublicNavGroup[];
+  /** 保留平铺列表供测试/兜底复用 */
   featuredCategories: PublicNavLink[];
-  /** 动态分类（来自数据库，全部有稿分类）。 */
   categories: PublicNavLink[];
   search: PublicNavLink;
   advertise: PublicNavLink;
 };
 
-/** 顶栏优先直显的频道 slug 顺序（按中文 slug 匹配，不依赖固定 ID）。 */
-const FEATURED_CATEGORY_SLUG_ORDER = [
-  "server-reviews",
-  "promotions",
-  "usa-vps",
-  "hk-vps",
+const DEAL_SLUGS = ["promotions", "cheap-vps", "zztj"] as const;
+const REVIEW_SLUG = "server-reviews";
+const REGION_SLUGS = ["usa-vps", "hk-vps", "jp-vps", "kr-vps", "fuwuqi"] as const;
+const FEATURE_SLUGS = [
   "isp-vps",
-  "cheap-vps",
-  "zztj",
+  "unlimited-traffic-vps",
+  "export-vps",
+  "ddos-vps",
+  "large-bandwidth-vps",
+  "free-vps",
+  "vps",
 ] as const;
 
-/** 语言前缀：英文站在 `/en` 下，中文站在根路径。 */
+/**
+ * 导航展现层的可读名称清洗：
+ * - 数据库中历史分类名如「香港服务器CN」「便宜的服务器」在导航展示层更自然，
+ *   且在地区枚举中严格遵守「中国香港 / Hong Kong, China」规范。
+ * - 不改动 `categories` 原始列表中的字段，保证历史测试与数据库回读一致。
+ */
+const NAV_GROUP_LABEL_OVERRIDES: Record<
+  string,
+  { zh?: string; en?: string }
+> = {
+  "hk-vps": { zh: "中国香港", en: "Hong Kong, China" },
+  "usa-vps": { zh: "美国节点", en: "United States" },
+  "jp-vps": { zh: "日本节点", en: "Japan" },
+  "kr-vps": { zh: "韩国节点", en: "South Korea" },
+  fuwuqi: { zh: "中国内地", en: "China Mainland" },
+  "cheap-vps": { zh: "便宜 VPS", en: "Budget VPS" },
+  "isp-vps": { zh: "原生 / 住宅 IP", en: "Residential & ISP IP" },
+  "unlimited-traffic-vps": { zh: "不限流量", en: "Unlimited Bandwidth" },
+  "export-vps": { zh: "出海业务", en: "Global Business" },
+  "ddos-vps": { zh: "高防抗打", en: "DDoS Protection" },
+  "large-bandwidth-vps": { zh: "超大带宽", en: "High Bandwidth" },
+  "free-vps": { zh: "免费体验", en: "Free VPS" },
+};
+
 export function publicPathPrefix(language: PublicLanguage) {
   return language === "en" ? "/en" : "";
 }
@@ -83,74 +105,142 @@ export function buildPublicNav(input: {
 }): PublicNavModel {
   const { language, copy, categories } = input;
   const prefix = publicPathPrefix(language);
+  const english = language === "en";
 
   const activeCategories = categories.filter((category) =>
-    language === "en"
+    english
       ? (category.enPublishedPostCount ?? 0) > 0
       : (category.zhPublishedPostCount ?? 0) > 0,
   );
 
   const toNavLink = (
     category: (typeof activeCategories)[number],
+    useDisplayOverride = false,
   ): PublicNavLink => {
     const englishSlug = category.enSlug?.trim()
       ? category.enSlug.trim()
       : category.slug;
-    const slug = language === "en" ? englishSlug : category.slug;
+    const slug = english ? englishSlug : category.slug;
+    const baseLabel = english
+      ? publicArticleCategoryName(category, "en")
+      : category.name;
+    const override = useDisplayOverride
+      ? NAV_GROUP_LABEL_OVERRIDES[category.slug]?.[language]
+      : undefined;
 
     return {
-      label:
-        language === "en"
-          ? publicArticleCategoryName(category, "en")
-          : category.name,
+      label: override ?? baseLabel,
       href: `${prefix}/fwq/${encodeURIComponent(slug)}/page/1`,
-      description:
-        language === "en"
-          ? publicArticleCategoryDescription(
-              { ...category, description: category.description ?? null },
-              "en",
-            )
-          : (category.description ?? null),
+      description: english
+        ? publicArticleCategoryDescription(
+            { ...category, description: category.description ?? null },
+            "en",
+          )
+        : (category.description ?? null),
       matchPrefixes: [`${prefix}/fwq/${encodeURIComponent(slug)}/page/`],
     };
   };
 
-  const allCategoryLinks = activeCategories.map(toNavLink);
+  const allCategoryLinks = activeCategories.map((c) => toNavLink(c, false));
 
-  const pickedFeatured: PublicNavLink[] = [];
-  const pickedHrefs = new Set<string>();
-  for (const preferredSlug of FEATURED_CATEGORY_SLUG_ORDER) {
-    if (pickedFeatured.length >= 6) break;
-    const found = activeCategories.find((c) => c.slug === preferredSlug);
-    if (!found) continue;
-    const link = toNavLink(found);
-    if (pickedHrefs.has(link.href)) continue;
-    pickedFeatured.push(link);
-    pickedHrefs.add(link.href);
+  const bySlug = new Map(activeCategories.map((c) => [c.slug, c]));
+  const pickSlugs = (slugs: readonly string[]): PublicNavLink[] => {
+    const items: PublicNavLink[] = [];
+    for (const slug of slugs) {
+      const cat = bySlug.get(slug);
+      if (cat) items.push(toNavLink(cat, true));
+    }
+    return items;
+  };
+
+  const reviewCat = bySlug.get(REVIEW_SLUG);
+  const reviewsLink = reviewCat
+    ? {
+        ...toNavLink(reviewCat, false),
+        label: copy.reviewsLabel,
+      }
+    : null;
+
+  const dealLinks = pickSlugs(DEAL_SLUGS);
+  const regionLinks = pickSlugs(REGION_SLUGS);
+  const featureLinks = pickSlugs(FEATURE_SLUGS);
+
+  // 未归类的其他自定义分类自动收进「线路与特性」，避免后台新增分类丢失
+  const groupedSlugs = new Set<string>([
+    REVIEW_SLUG,
+    ...DEAL_SLUGS,
+    ...REGION_SLUGS,
+    ...FEATURE_SLUGS,
+  ]);
+  for (const cat of activeCategories) {
+    if (!groupedSlugs.has(cat.slug)) {
+      featureLinks.push(toNavLink(cat, true));
+    }
   }
-  for (const link of allCategoryLinks) {
-    if (pickedFeatured.length >= 6) break;
-    if (pickedHrefs.has(link.href)) continue;
-    pickedFeatured.push(link);
-    pickedHrefs.add(link.href);
+
+  const groups: PublicNavGroup[] = [];
+  if (dealLinks.length > 0) {
+    groups.push({
+      key: "deals",
+      title: copy.dealsGroupLabel,
+      description: copy.dealsGroupDescription,
+      links: dealLinks,
+      shortcuts: english
+        ? [
+            { label: "Black Friday", href: "/search?lang=en&q=Black+Friday" },
+            { label: "Alipay VPS", href: "/search?lang=en&q=Alipay" },
+          ]
+        : [
+            { label: "黑五专区", href: "/search?q=%E9%BB%91%E4%BA%94" },
+            { label: "支持支付宝", href: "/search?q=%E6%94%AF%E4%BB%98%E5%AE%9D" },
+          ],
+    });
+  }
+  if (regionLinks.length > 0) {
+    groups.push({
+      key: "regions",
+      title: copy.regionsGroupLabel,
+      description: copy.regionsGroupDescription,
+      links: regionLinks,
+    });
+  }
+  if (featureLinks.length > 0) {
+    groups.push({
+      key: "features",
+      title: copy.featuresGroupLabel,
+      description: copy.featuresGroupDescription,
+      links: featureLinks,
+      shortcuts: english
+        ? [
+            { label: "CN2 GIA", href: "/search?lang=en&q=CN2+GIA" },
+            { label: "CMIN2", href: "/search?lang=en&q=CMIN2" },
+            { label: "1Gbps Port", href: "/search?lang=en&q=1Gbps" },
+          ]
+        : [
+            { label: "CN2 GIA", href: "/search?q=CN2+GIA" },
+            { label: "CMIN2", href: "/search?q=CMIN2" },
+            { label: "三网优化", href: "/search?q=%E4%B8%89%E7%BD%91%E4%BC%98%E5%8C%96" },
+            { label: "解锁流媒体", href: "/search?q=%E6%B5%81%E5%AA%92%E4%BD%93" },
+          ],
+    });
   }
 
   return {
     home: {
       label: copy.homeNavLabel,
-      href: language === "en" ? "/en" : "/",
+      href: english ? "/en" : "/",
     },
     latest: {
       label: copy.latestArticles,
       href: `${prefix}/fwq/page/1`,
-      // 只匹配 `/fwq/page/N`；分类页是 `/fwq/<slug>/page/N`，不能命中这里。
       matchPrefixes: [`${prefix}/fwq/page/`],
     },
-    featuredCategories: pickedFeatured,
+    reviews: reviewsLink,
+    groups,
+    featuredCategories: allCategoryLinks.slice(0, 6),
     categories: allCategoryLinks,
     search: {
       label: copy.searchLabel,
-      // `searchHref` 带查询串（英文站是 `/search?lang=en`），匹配时要去掉它。
       href: copy.searchHref,
       matchPrefixes: [copy.searchHref.split("?")[0] ?? copy.searchHref],
     },

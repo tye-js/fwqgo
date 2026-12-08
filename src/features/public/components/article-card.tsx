@@ -74,7 +74,12 @@ function formatArticleDate(value: Date | string, locale: string) {
  * compact 始终使用缩略图：窄屏 88px 列减去 12px 边距，sm 起为 112px 列。
  * 列表页维持原有 md/lg 图片尺寸。调整栅格时同步更新 verify:public-images。
  */
-function cardImageSizes(variant: "list" | "feature" | "compact" | "home-list") {
+function cardImageSizes(
+  variant: "list" | "feature" | "compact" | "home-list" | "magazine",
+) {
+  if (variant === "magazine") {
+    return "(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) 46vw, 384px";
+  }
   if (variant === "home-list") {
     return "(max-width: 639px) 88px, 176px";
   }
@@ -98,7 +103,7 @@ function ArticleCard({
   post: PostWithTags;
   language?: "zh" | "en";
   excludedTagSlug?: string;
-  variant?: "list" | "feature" | "compact" | "home-list";
+  variant?: "list" | "feature" | "compact" | "home-list" | "magazine";
   /**
    * 标题层级。默认 `3` —— 首页的卡片在 `h2` 区块里，`h3` 是对的。
    *
@@ -134,25 +139,25 @@ function ArticleCard({
 
   const showCover = hasRealCoverImage(post.imgUrl);
 
-  if (variant === "home-list") {
+  if (variant === "magazine") {
     const date = formatArticleDate(post.createdAt, locale);
     return (
       <article
         aria-labelledby={titleId}
         data-testid="article-card"
-        data-variant="home-list"
+        data-variant="magazine"
         className={cn(
-          "group min-w-0 border-b border-border/75 py-4 last:border-0",
+          "group flex h-full min-w-0 flex-col overflow-hidden rounded-xl border transition-[border-color,box-shadow] duration-200 hover:border-primary/40 hover:shadow-sm",
           showCover
-            ? "grid grid-cols-[88px_minmax(0,1fr)] items-center gap-x-3.5 sm:grid-cols-[176px_minmax(0,1fr)] sm:gap-x-4"
-            : "block",
+            ? "border-border/80 bg-card"
+            : "border-border/80 bg-muted/35",
         )}
       >
         {showCover ? (
           <Link
             href={href}
             aria-label={copy.imageLabel}
-            className="relative block aspect-[4/3] overflow-hidden rounded-md border border-border/60 bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:aspect-[8/5]"
+            className="public-card-image relative block aspect-[16/10] w-full overflow-hidden border-b border-border/60 bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
             <SafePostImage
               src={post.imgUrl}
@@ -162,6 +167,63 @@ function ArticleCard({
             />
           </Link>
         ) : null}
+        <div className="flex flex-1 flex-col p-4 sm:p-5">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground">
+            {primaryTag ? (
+              <ArticleTagLabel tag={primaryTag} tagPrefix={tagPrefix} primary />
+            ) : null}
+            {date ? (
+              <time
+                dateTime={new Date(post.createdAt).toISOString()}
+                className="inline-flex min-h-11 items-center gap-1 tabular-nums"
+              >
+                <CalendarDays className="size-3.5" aria-hidden="true" />
+                {date}
+              </time>
+            ) : null}
+          </div>
+
+          <Link
+            href={href}
+            className="mt-1 flex min-h-11 items-start rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Heading
+              id={titleId}
+              className="font-editorial break-words text-base font-bold leading-snug text-foreground [overflow-wrap:anywhere] transition-colors group-hover:text-primary sm:text-[17px]"
+            >
+              {post.title}
+            </Heading>
+          </Link>
+
+          {post.description?.trim() ? (
+            <p
+              className={cn(
+                "mt-2 break-words text-xs leading-5 text-muted-foreground sm:text-sm sm:leading-6",
+                showCover ? "line-clamp-2" : "line-clamp-3",
+              )}
+            >
+              {post.description}
+            </p>
+          ) : null}
+        </div>
+      </article>
+    );
+  }
+
+  if (variant === "home-list") {
+    const date = formatArticleDate(post.createdAt, locale);
+    return (
+      <article
+        aria-labelledby={titleId}
+        data-testid="article-card"
+        data-variant="home-list"
+        className={cn(
+          "group min-w-0 border-b border-border/70 py-5 last:border-0",
+          showCover
+            ? "grid grid-cols-[minmax(0,1fr)_88px] items-center gap-x-4 sm:grid-cols-[minmax(0,1fr)_176px] sm:gap-x-6"
+            : "block",
+        )}
+      >
         <div className="min-w-0">
           <Link
             href={href}
@@ -169,17 +231,17 @@ function ArticleCard({
           >
             <Heading
               id={titleId}
-              className="font-editorial break-words text-[15px] font-bold leading-6 text-foreground [overflow-wrap:anywhere] transition-colors group-hover:text-primary sm:text-[17px] sm:leading-6"
+              className="font-editorial break-words text-[15px] font-bold leading-6 text-foreground [overflow-wrap:anywhere] transition-colors group-hover:text-primary sm:text-lg sm:leading-7"
             >
               {post.title}
             </Heading>
           </Link>
           {post.description?.trim() ? (
-            <p className="mt-0.5 line-clamp-2 break-words text-[13px] leading-5 text-muted-foreground sm:text-sm">
+            <p className="mt-1 line-clamp-2 break-words text-[13px] leading-5 text-muted-foreground sm:text-sm sm:leading-6">
               {post.description}
             </p>
           ) : null}
-          <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground [&_a]:min-w-11 [&_a]:max-w-full">
+          <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground [&_a]:min-w-11 [&_a]:max-w-full">
             {date ? (
               <time
                 dateTime={new Date(post.createdAt).toISOString()}
@@ -202,6 +264,20 @@ function ArticleCard({
             ) : null}
           </div>
         </div>
+        {showCover ? (
+          <Link
+            href={href}
+            aria-label={copy.imageLabel}
+            className="public-card-image relative block aspect-[4/3] overflow-hidden rounded-lg border border-border/60 bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:aspect-[8/5]"
+          >
+            <SafePostImage
+              src={post.imgUrl}
+              alt={post.title}
+              sizes={cardImageSizes(variant)}
+              priority={priority ?? false}
+            />
+          </Link>
+        ) : null}
       </article>
     );
   }
