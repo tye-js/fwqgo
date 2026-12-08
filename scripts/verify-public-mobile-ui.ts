@@ -101,10 +101,9 @@ const publicSources = listFiles(join(root, "src/features/public"))
 
 assert.equal(
   webRoutePages.length,
-  23,
-  // Removed /servers/* (5), /tools/* (4), and /knowledge/* (6) routes during
-  // the news/reviews refactor, leaving 23 public page entries.
-  "Expected 23 public page entries for the news/reviews site",
+  24,
+  // 23 news/reviews public pages + /raksmart co-branded campaign landing page.
+  "Expected 24 public page entries for the news/reviews site",
 );
 
 for (const file of publicSources) {
