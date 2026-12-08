@@ -193,6 +193,8 @@ jobs:
           cp -R .next-cms/static .next-cms/standalone/.next-cms/static
           cp -R public .next-web/standalone/public
           cp -R public .next-cms/standalone/public
+          ln -sfn ../../public .next-web/standalone/apps/web/public
+          ln -sfn ../../public .next-cms/standalone/apps/cms/public
 
       - name: Smoke test built applications
         run: SMOKE_RUNTIME_BIN="$(command -v bun)" bun run smoke:built
@@ -207,6 +209,8 @@ jobs:
           rm -rf ".deploy/payload-$RELEASE_ID/apps/web/.next" ".deploy/payload-$RELEASE_ID/apps/cms/.next"
           ln -sfn "../../.next-web" ".deploy/payload-$RELEASE_ID/apps/web/.next"
           ln -sfn "../../.next-cms" ".deploy/payload-$RELEASE_ID/apps/cms/.next"
+          ln -sfn "../../public" ".deploy/payload-$RELEASE_ID/apps/web/public"
+          ln -sfn "../../public" ".deploy/payload-$RELEASE_ID/apps/cms/public"
           cp -R drizzle ".deploy/payload-$RELEASE_ID/drizzle"
           cp -R deploy ".deploy/payload-$RELEASE_ID/deploy"
           cp scripts/migrate-prod.mjs ".deploy/payload-$RELEASE_ID/scripts/migrate-prod.mjs"

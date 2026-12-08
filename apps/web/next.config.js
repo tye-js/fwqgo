@@ -52,6 +52,10 @@ const config = {
         pathname: "/_next/static/media/**",
         search: "",
       },
+      {
+        pathname: "/img/**",
+        search: "",
+      },
     ],
     remotePatterns: [
       {
