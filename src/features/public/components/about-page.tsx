@@ -14,7 +14,9 @@ import { PublicSectionHeading } from "@/features/public/components/public-sectio
 import {
   mailtoHref,
   SITE_CONTACT,
+  trustPagePath,
   type PublicLanguage,
+  type TrustPageSlug,
 } from "@/features/public/lib/site-contact";
 
 /**
@@ -141,8 +143,8 @@ const aboutCopy: Record<PublicLanguage, AboutCopy> = {
         body: "所有套餐信息以商家公开页面为准，我们不改写、不推测、不补全缺失字段。价格会标注采集时间。",
       },
       {
-        title: "收录不收费，排序不售卖。",
-        body: "商家是否被收录、出现在哪个位置，都不接受付费影响。排序依据是地区、价格、线路、库存等可核验字段。",
+        title: "评测独立，商业合作清晰标注。",
+        body: "文章中的实测数据、线路体验与客观结论不接受付费篡改；商业赞助与广告位均会明确标注「推广 / Sponsored」，与编辑内容清晰区分。",
       },
       {
         title: "有推广关系就说清楚。",
@@ -288,8 +290,8 @@ const aboutCopy: Record<PublicLanguage, AboutCopy> = {
         body: "Plan data follows the provider's public pages. We do not rewrite, infer or fill in missing fields, and prices carry a collection timestamp.",
       },
       {
-        title: "Listing is free, ranking is not for sale.",
-        body: "Whether a provider is listed, and where it appears, is never influenced by payment. Ordering uses verifiable fields such as region, price, route and stock.",
+        title: "Independent benchmarks, clearly labeled sponsors.",
+        body: "Test metrics, route logs, and editorial conclusions are never altered for payment. Sponsored placements are always clearly labeled and separated from editorial posts.",
       },
       {
         title: "Disclose every promotion relationship.",
@@ -388,20 +390,43 @@ export function AboutPage({
 
   const metrics = (
     [
-      ["offerCount", stats.offerCount],
-      ["providerCount", stats.providerCount],
-      ["knowledgeCount", stats.knowledgeCount],
       ["postCount", stats.postCount],
+      ["providerCount", stats.providerCount],
     ] as const
-  ).filter((entry): entry is readonly [keyof AboutStats, number] =>
-    typeof entry[1] === "number" && Number.isFinite(entry[1]),
+  ).filter(
+    (entry): entry is readonly ["postCount" | "providerCount", number] =>
+      typeof entry[1] === "number" && Number.isFinite(entry[1]),
   );
 
+  const trustNav: Array<{ slug: TrustPageSlug; zh: string; en: string }> = [
+    { slug: "about", zh: "关于我们", en: "About" },
+    { slug: "contact", zh: "联系与合作", en: "Contact & Advertise" },
+    { slug: "affiliate-disclosure", zh: "推广披露", en: "Affiliate Disclosure" },
+    { slug: "privacy", zh: "隐私政策", en: "Privacy" },
+    { slug: "terms", zh: "服务条款", en: "Terms" },
+  ];
+
   return (
-    <main id="main-content" className="min-w-0 flex-1">
+    <main id="main-content" className="min-w-0 flex-1 bg-background">
       {/* 1. Hero + snapshot */}
-      <section className="public-hero">
-        <div className="public-container grid gap-7 py-9 md:py-12 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-center">
+      <section className="border-b border-border/80 bg-muted/35">
+        <div className="public-container py-7 md:py-10">
+          <nav
+            aria-label={language === "en" ? "Trust & policy pages" : "站点说明与政策"}
+            className="public-channel-scroll -mx-1 mb-6 flex items-center gap-1.5 overflow-x-auto px-1"
+          >
+            {trustNav.map((item) => (
+              <Link
+                key={item.slug}
+                href={trustPagePath(item.slug, language)}
+                prefetch={false}
+                className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-border/80 bg-card px-3.5 text-xs font-medium text-foreground/85 transition-colors hover:border-primary/45 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {language === "en" ? item.en : item.zh}
+              </Link>
+            ))}
+          </nav>
+          <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-center">
           <div className="min-w-0">
             <p className="public-kicker">{copy.kicker}</p>
             <h1 className="font-editorial mt-4 max-w-3xl break-words text-3xl font-semibold leading-tight tracking-tight sm:text-4xl xl:text-5xl">
@@ -448,6 +473,7 @@ export function AboutPage({
             <p className="mt-3 border-t border-border/70 pt-3 text-xs leading-6 text-foreground">
               {copy.snapshotNote}
             </p>
+          </div>
           </div>
         </div>
       </section>

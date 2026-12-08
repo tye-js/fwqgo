@@ -11,7 +11,9 @@ import { PublicSectionHeading } from "@/features/public/components/public-sectio
 import {
   mailtoHref,
   SITE_CONTACT,
+  trustPagePath,
   type PublicLanguage,
+  type TrustPageSlug,
 } from "@/features/public/lib/site-contact";
 import type { TrustDocument } from "@/features/public/lib/trust-pages";
 
@@ -33,18 +35,41 @@ export function TrustDocumentPage({
   const secondaryHref = english ? "/search?lang=en" : "/search";
   const secondaryLabel = english ? "Search articles" : "站内搜索";
 
+  const trustNav: Array<{ slug: TrustPageSlug; zh: string; en: string }> = [
+    { slug: "about", zh: "关于我们", en: "About" },
+    { slug: "contact", zh: "联系与合作", en: "Contact & Advertise" },
+    { slug: "affiliate-disclosure", zh: "推广披露", en: "Affiliate Disclosure" },
+    { slug: "privacy", zh: "隐私政策", en: "Privacy" },
+    { slug: "terms", zh: "服务条款", en: "Terms" },
+  ];
+
   return (
-    <main id="main-content" className="min-w-0 flex-1">
-      <section className="public-hero">
-        <div className="public-container py-9 md:py-12">
+    <main id="main-content" className="min-w-0 flex-1 bg-background">
+      <section className="border-b border-border/80 bg-muted/35">
+        <div className="public-container py-7 md:py-10">
+          <nav
+            aria-label={english ? "Trust & policy pages" : "站点说明与政策"}
+            className="public-channel-scroll -mx-1 mb-5 flex items-center gap-1.5 overflow-x-auto px-1"
+          >
+            {trustNav.map((item) => (
+              <Link
+                key={item.slug}
+                href={trustPagePath(item.slug, language)}
+                prefetch={false}
+                className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-border/80 bg-card px-3.5 text-xs font-medium text-foreground/85 transition-colors hover:border-primary/45 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {english ? item.en : item.zh}
+              </Link>
+            ))}
+          </nav>
           <p className="public-kicker">{doc.kicker}</p>
-          <h1 className="font-editorial mt-4 max-w-3xl break-words text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+          <h1 className="font-editorial mt-3 max-w-3xl break-words text-2xl font-bold leading-tight tracking-tight sm:text-4xl">
             {doc.heading}
           </h1>
-          <p className="mt-5 max-w-2xl text-sm leading-7 text-muted-foreground md:text-base">
+          <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground md:text-base">
             {doc.intro}
           </p>
-          <p className="mt-4 text-xs font-medium text-muted-foreground">
+          <p className="mt-3 text-xs font-medium tabular-nums text-muted-foreground">
             {english ? "Last updated" : "最后更新"}：{doc.updatedAt}
           </p>
         </div>

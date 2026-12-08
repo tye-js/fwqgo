@@ -3,12 +3,11 @@ import {
   taxonomyPageMetadata,
 } from "@/features/public/lib/taxonomy-page";
 import { getPublicPageCount } from "@fwqgo/core/public-content-policy";
-import { STICKY_RAIL_XL } from "@/features/public/lib/sticky-rail";
 import { getPostsWithTagsByTagSlug } from "@/features/public/data/tag";
 import { getLatestPostsForSidebar } from "@/features/public/data/post";
+import { getActiveHomepageSlots } from "@/server/homepage/homepage-slots";
 import ArticleCard from "@/features/public/components/article-card";
-import { LatestPostsSidebar } from "@/features/public/components/latest-posts-sidebar";
-import { TagContextSidebar } from "@/features/public/components/tag-context-sidebar";
+import { EditorialArchiveSidebar } from "@/features/public/components/editorial-archive-sidebar";
 import PageCard from "@/features/public/components/page-card";
 import { PaginationComponent } from "@/features/shared/components/pagination";
 import { decodeSlug, jsonLdScriptContent } from "@fwqgo/core/utils";
@@ -50,11 +49,11 @@ async function TagPageContent({
   }
 
   const cardInfo = {
-    kind: "标签页",
+    kind: "标签专题",
     name: postsWithTag.name,
     description:
       postsWithTag.description ??
-      `${postsWithTag.name}的服务器,${postsWithTag.name}的VPS`,
+      `围绕「${postsWithTag.name}」整理的服务器实测测评、线路报告与高性价比优惠动态。`,
     totalCount: postsWithTag.totalCount ?? 0,
     pageNo: postsWithTag.pageNo,
   };
@@ -64,7 +63,10 @@ async function TagPageContent({
   if (postsWithTag.pageNo > totalPage) {
     notFound();
   }
-  const { data: latestPosts } = await getLatestPostsForSidebar();
+  const [{ data: latestPosts }, adSlots] = await Promise.all([
+    getLatestPostsForSidebar(),
+    getActiveHomepageSlots("zh"),
+  ]);
   const pageSlug = postsWithTag.slug ?? decodedTagSlug;
   const pageUrl = `${getSiteUrl()}/fwq/tags/${encodeURIComponent(pageSlug)}/page/${postsWithTag.pageNo}`;
   const collectionJsonLd = {
@@ -88,27 +90,28 @@ async function TagPageContent({
   };
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1fr)_300px]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1fr)_300px] xl:gap-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: jsonLdScriptContent(collectionJsonLd),
         }}
       />
-      <div className="space-y-5">
+      <div className="min-w-0 space-y-6">
         <PageCard {...cardInfo} variant="compact" />
-        <div className="space-y-4">
+        <div>
           {posts.length > 0 ? (
-            posts.map((post) => (
+            posts.map((post, index) => (
               <ArticleCard
                 key={post.post.id}
                 post={post.post}
                 excludedTagSlug={pageSlug}
                 headingLevel={2}
+                priority={index === 0}
               />
             ))
           ) : (
-            <div className="rounded-lg border border-dashed border-border/70 bg-muted/20 p-8 text-center text-sm text-muted-foreground">
+            <div className="rounded-xl border border-dashed border-border/70 bg-muted/20 p-8 text-center text-sm text-muted-foreground">
               当前标签下还没有已发布文章。
             </div>
           )}
@@ -121,15 +124,11 @@ async function TagPageContent({
         />
       </div>
 
-      <aside className="hidden xl:block">
-        <div className={`space-y-4 ${STICKY_RAIL_XL}`}>
-          <TagContextSidebar
-            pageNo={postsWithTag.pageNo}
-            totalPage={totalPage}
-          />
-          <LatestPostsSidebar posts={latestPosts ?? []} variant="compact" />
-        </div>
-      </aside>
+      <EditorialArchiveSidebar
+        language="zh"
+        latestPosts={latestPosts ?? []}
+        adSlots={adSlots}
+      />
     </div>
   );
 }

@@ -274,11 +274,7 @@ assert.match(
 /** 所有「跟随滚动」的侧栏调用点。新增侧栏必须登记到这里，否则不会被这条守卫覆盖。 */
 const stickyRailCallSites = [
   "src/features/public/components/article-detail.tsx",
-  "src/features/public/components/all-articles-page.tsx",
-  "src/features/public/routes/fwq/[category]/page/[pageNo]/page.tsx",
-  "src/features/public/routes/fwq/tags/[tagSlug]/page/[pageNo]/page.tsx",
-  "src/features/public/routes/en/fwq/[category]/page/[pageNo]/page.tsx",
-  "src/features/public/routes/en/fwq/tags/[tagSlug]/page/[pageNo]/page.tsx",
+  "src/features/public/components/editorial-archive-sidebar.tsx",
 ];
 for (const callSite of stickyRailCallSites) {
   const code = stripComments(read(callSite));

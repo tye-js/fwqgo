@@ -1,5 +1,24 @@
 import Link from "@/features/public/components/public-link";
-import { ArrowUpRight, Files } from "lucide-react";
+import { Files } from "lucide-react";
+
+const CHANNEL_SHORTCUTS = {
+  zh: [
+    { label: "最新", href: "/fwq/page/1" },
+    { label: "促销优惠", href: "/fwq/promotions/page/1" },
+    { label: "深度实测", href: "/fwq/server-reviews/page/1" },
+    { label: "美国节点", href: "/fwq/usa-vps/page/1" },
+    { label: "中国香港", href: "/fwq/hk-vps/page/1" },
+    { label: "原生 / 住宅 IP", href: "/fwq/isp-vps/page/1" },
+  ],
+  en: [
+    { label: "Latest", href: "/en/fwq/page/1" },
+    { label: "Promotions", href: "/en/fwq/promotions/page/1" },
+    { label: "Reviews", href: "/en/fwq/server-reviews/page/1" },
+    { label: "United States", href: "/en/fwq/usa-vps/page/1" },
+    { label: "Hong Kong, China", href: "/en/fwq/hk-vps/page/1" },
+    { label: "Residential IP", href: "/en/fwq/isp-vps/page/1" },
+  ],
+} as const;
 
 export default function PageCard({
   kind = "专题",
@@ -19,53 +38,52 @@ export default function PageCard({
   variant?: "card" | "compact";
 }) {
   const english = language === "en";
-  const prefix = english ? "/en" : "";
+  const shortcuts = CHANNEL_SHORTCUTS[language];
+
   return (
     <header
-      className={`public-page-intro ${variant === "compact" ? "mb-6" : ""}`}
+      className={`public-page-intro ${variant === "compact" ? "mb-4" : "mb-5"}`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="public-kicker">{kind}</p>
-        {pageNo ? (
-          <span className="rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground">
-            {english ? `Page ${pageNo}` : `第 ${pageNo} 页`}
-          </span>
-        ) : null}
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          {typeof totalCount === "number" ? (
+            <span className="inline-flex items-center gap-1.5 tabular-nums">
+              <Files className="size-3.5 text-primary" aria-hidden="true" />
+              <strong className="font-semibold text-foreground">
+                {totalCount.toLocaleString(english ? "en-US" : "zh-CN")}
+              </strong>
+              {english ? "articles" : "篇"}
+            </span>
+          ) : null}
+          {pageNo ? (
+            <span className="rounded-full border border-border/80 bg-muted/50 px-2.5 py-0.5 text-[11px] font-medium tabular-nums">
+              {english ? `Page ${pageNo}` : `第 ${pageNo} 页`}
+            </span>
+          ) : null}
+        </div>
       </div>
-      <h1 className="mt-4 max-w-4xl">{name}</h1>
-      <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground md:text-base">
+
+      <h1 className="mt-2.5 max-w-4xl text-foreground">{name}</h1>
+      <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground sm:text-[15px]">
         {description}
       </p>
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border/75 pt-3">
-        {typeof totalCount === "number" ? (
-          <span className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground">
-            <Files className="size-4 text-primary" aria-hidden="true" />
-            <strong className="public-stat text-lg font-semibold text-foreground">
-              {totalCount.toLocaleString(english ? "en-US" : "zh-CN")}
-            </strong>
-            {english ? "published articles" : "篇已发布文章"}
-          </span>
-        ) : null}
-        <nav
-          aria-label={english ? "Explore related sections" : "继续探索"}
-          className="flex flex-wrap gap-x-4 gap-y-1"
-        >
+
+      <nav
+        aria-label={english ? "Quick channels" : "快速切换频道"}
+        className="public-channel-scroll -mx-1 mt-4 flex items-center gap-1.5 overflow-x-auto px-1"
+      >
+        {shortcuts.map((item) => (
           <Link
-            href={`${prefix}/fwq/page/1`}
-            className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-primary"
+            key={item.href}
+            href={item.href}
+            prefetch={false}
+            className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-border/80 bg-muted/35 px-3 text-xs font-medium text-foreground/85 transition-colors hover:border-primary/45 hover:bg-card hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            {english ? "All articles" : "全部文章"}
-            <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            {item.label}
           </Link>
-          <Link
-            href={english ? "/search?lang=en" : "/search"}
-            className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary"
-          >
-            {english ? "Search" : "站内搜索"}
-            <ArrowUpRight className="size-3.5" aria-hidden="true" />
-          </Link>
-        </nav>
-      </div>
+        ))}
+      </nav>
     </header>
   );
 }

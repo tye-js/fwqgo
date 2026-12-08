@@ -70,17 +70,15 @@ export function ArticleDetailHeader({
   eyebrow?: ReactNode;
 }) {
   return (
-    <header className="border-b border-border/80 pb-5 md:pb-6">
-      {eyebrow ? (
-        <div className="mb-3 rounded-lg bg-muted/45 px-3 py-0.5">{eyebrow}</div>
-      ) : null}
-      <h1 className="font-editorial max-w-4xl break-words text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-3xl md:text-[2rem]">
+    <header className="border-b border-border/80 pb-6 md:pb-7">
+      {eyebrow ? <div className="mb-3">{eyebrow}</div> : null}
+      <h1 className="font-editorial max-w-4xl break-words text-2xl font-bold leading-[1.2] tracking-tight text-foreground sm:text-3xl md:text-[2.125rem]">
         {title}
       </h1>
-      <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground sm:text-base">
+      <p className="mt-3.5 max-w-3xl text-sm leading-7 text-muted-foreground sm:text-base">
         {description}
       </p>
-      <div className="mt-4 flex min-w-0 flex-col gap-2 border-t border-border/70 pt-2 text-sm text-muted-foreground sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+      <div className="mt-5 flex min-w-0 flex-col gap-2 border-t border-border/70 pt-3 text-sm text-muted-foreground sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 [&>*]:min-h-11">
           {meta}
         </div>
@@ -134,7 +132,7 @@ export function ArticleDetailLayout({
   );
 }
 
-/** 宽屏独立目录列。正文没有标题时不渲染。 */
+/** 宽屏独立极简目录列。正文没有标题时不渲染。 */
 export function ArticleTocSidebar({
   items,
   label,
@@ -145,16 +143,12 @@ export function ArticleTocSidebar({
   if (items.length === 0) return null;
 
   return (
-    <section className="public-panel overflow-hidden">
-      <div className="portal-section-header">
-        <div className="flex items-center gap-2 text-sm font-bold text-foreground">
-          <BookOpenText className="size-4 text-primary" aria-hidden="true" />
-          {label}
-        </div>
+    <section className="border-r border-border/70 pr-4">
+      <div className="mb-3 flex items-center gap-2 border-b border-border/70 pb-2 text-xs font-bold uppercase tracking-wider text-foreground">
+        <BookOpenText className="size-3.5 text-primary" aria-hidden="true" />
+        {label}
       </div>
-      <div className="p-3.5">
-        <TableOfContents items={items} label={label} navClassName="toc" />
-      </div>
+      <TableOfContents items={items} label={label} navClassName="toc" />
     </section>
   );
 }

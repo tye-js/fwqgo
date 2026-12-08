@@ -282,7 +282,82 @@ function ArticleCard({
     );
   }
 
-  const showListCover = variant !== "list" || showCover;
+  if (variant === "list") {
+    const date = formatArticleDate(post.createdAt, locale);
+    return (
+      <article
+        aria-labelledby={titleId}
+        data-testid="article-card"
+        data-variant="list"
+        className={cn(
+          "group min-w-0 border-b border-border/75 py-5 last:border-0",
+          showCover
+            ? "grid grid-cols-1 items-center gap-4 md:grid-cols-[minmax(0,1fr)_224px] lg:grid-cols-[minmax(0,1fr)_232px] md:gap-6"
+            : "block",
+        )}
+      >
+        <div className="flex min-w-0 flex-col">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+            {primaryTag ? (
+              <ArticleTagLabel tag={primaryTag} tagPrefix={tagPrefix} primary />
+            ) : null}
+            {date ? (
+              <time
+                dateTime={new Date(post.createdAt).toISOString()}
+                className="inline-flex min-h-11 items-center gap-1.5 tabular-nums"
+              >
+                <CalendarDays className="size-3.5" aria-hidden="true" />
+                {date}
+              </time>
+            ) : null}
+          </div>
+
+          <Link
+            href={href}
+            className="mt-0.5 flex min-h-11 items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
+            <Heading
+              id={titleId}
+              className="font-editorial break-words text-lg font-bold leading-snug text-foreground [overflow-wrap:anywhere] transition-colors group-hover:text-primary sm:text-[19px]"
+            >
+              {post.title}
+            </Heading>
+          </Link>
+
+          <p className="mt-1.5 line-clamp-2 text-sm leading-6 text-muted-foreground">
+            {post.description ?? copy.fallbackDescription}
+          </p>
+
+          {secondaryTags.length > 0 ? (
+            <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+              {secondaryTags.map((tag) => (
+                <ArticleTagLabel
+                  key={tag.tag.id}
+                  tag={tag.tag}
+                  tagPrefix={tagPrefix}
+                />
+              ))}
+            </div>
+          ) : null}
+        </div>
+
+        {showCover ? (
+          <Link
+            href={href}
+            aria-label={copy.imageLabel}
+            className="public-card-image relative block aspect-[16/10] w-full overflow-hidden rounded-lg border border-border/60 bg-muted focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <SafePostImage
+              src={post.imgUrl}
+              alt={post.title}
+              sizes={cardImageSizes(variant)}
+              priority={priority ?? false}
+            />
+          </Link>
+        ) : null}
+      </article>
+    );
+  }
 
   return (
     <article
@@ -293,37 +368,30 @@ function ArticleCard({
       <div
         className={cn(
           "grid min-w-0",
-          variant === "list" &&
-            showListCover &&
-            "md:grid-cols-[224px_minmax(0,1fr)] lg:grid-cols-[232px_minmax(0,1fr)]",
           variant === "feature" &&
             "sm:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]",
           variant === "compact" &&
             "grid-cols-[88px_minmax(0,1fr)] sm:grid-cols-[112px_minmax(0,1fr)]",
         )}
       >
-        {showListCover ? (
-          <Link
-            href={href}
-            aria-label={copy.imageLabel}
-            className={cn(
-              "public-card-image relative aspect-[16/9] overflow-hidden bg-muted focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-              variant === "list" &&
-                "m-3 mb-0 rounded-xl md:m-4 md:mr-0 md:self-center",
-              variant === "feature" &&
-                "border-b border-border/60 sm:aspect-auto sm:min-h-56 sm:border-b-0 sm:border-r",
-              variant === "compact" &&
-                "m-3 mr-0 aspect-square self-center rounded-lg",
-            )}
-          >
-            <SafePostImage
-              src={post.imgUrl}
-              alt={post.title}
-              sizes={cardImageSizes(variant)}
-              priority={priority ?? variant === "feature"}
-            />
-          </Link>
-        ) : null}
+        <Link
+          href={href}
+          aria-label={copy.imageLabel}
+          className={cn(
+            "public-card-image relative aspect-[16/9] overflow-hidden bg-muted focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+            variant === "feature" &&
+              "border-b border-border/60 sm:aspect-auto sm:min-h-56 sm:border-b-0 sm:border-r",
+            variant === "compact" &&
+              "m-3 mr-0 aspect-square self-center rounded-lg",
+          )}
+        >
+          <SafePostImage
+            src={post.imgUrl}
+            alt={post.title}
+            sizes={cardImageSizes(variant)}
+            priority={priority ?? variant === "feature"}
+          />
+        </Link>
 
         <div
           className={cn(

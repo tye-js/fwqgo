@@ -3,21 +3,19 @@ import {
   taxonomyPageMetadata,
 } from "@/features/public/lib/taxonomy-page";
 import { getPublicPageCount } from "@fwqgo/core/public-content-policy";
-import { STICKY_RAIL_XL } from "@/features/public/lib/sticky-rail";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { getPostsWithTagsByTagSlug } from "@/features/public/data/tag";
 import { getLatestPostsForSidebar } from "@/features/public/data/post";
+import { getActiveHomepageSlots } from "@/server/homepage/homepage-slots";
 import ArticleCard from "@/features/public/components/article-card";
+import { EditorialArchiveSidebar } from "@/features/public/components/editorial-archive-sidebar";
 import Footer from "@/features/public/components/footer";
 import Header from "@/features/public/components/header";
-import { LatestPostsSidebar } from "@/features/public/components/latest-posts-sidebar";
-import { TagContextSidebar } from "@/features/public/components/tag-context-sidebar";
 import PageCard from "@/features/public/components/page-card";
 import { PaginationComponent } from "@/features/shared/components/pagination";
-import { Separator } from "@/components/ui/separator";
 import { decodeSlug, jsonLdScriptContent } from "@fwqgo/core/utils";
 
 function getSiteUrl() {
@@ -61,7 +59,10 @@ async function TagPageContent({
   if (postsWithTag.pageNo > totalPage) {
     notFound();
   }
-  const { data: latestPosts } = await getLatestPostsForSidebar("en");
+  const [{ data: latestPosts }, adSlots] = await Promise.all([
+    getLatestPostsForSidebar("en"),
+    getActiveHomepageSlots("en"),
+  ]);
   const pageDescription =
     postsWithTag.description ??
     `${postsWithTag.name} server deals, VPS reviews, and buying guides.`;
@@ -86,16 +87,16 @@ async function TagPageContent({
   };
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1fr)_300px]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1fr)_300px] xl:gap-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: jsonLdScriptContent(collectionJsonLd),
         }}
       />
-      <div className="space-y-5">
+      <div className="min-w-0 space-y-6">
         <PageCard
-          kind="Tag"
+          kind="Topic"
           name={postsWithTag.name}
           description={pageDescription}
           totalCount={postsWithTag.totalCount ?? 0}
@@ -103,19 +104,20 @@ async function TagPageContent({
           language="en"
           variant="compact"
         />
-        <div className="space-y-4">
+        <div>
           {posts.length > 0 ? (
-            posts.map((post) => (
+            posts.map((post, index) => (
               <ArticleCard
                 key={post.post.id}
                 post={post.post}
                 language="en"
                 excludedTagSlug={postsWithTag.slug}
                 headingLevel={2}
+                priority={index === 0}
               />
             ))
           ) : (
-            <div className="rounded-lg border border-dashed border-border/70 bg-muted/20 p-8 text-center text-sm text-muted-foreground">
+            <div className="rounded-xl border border-dashed border-border/70 bg-muted/20 p-8 text-center text-sm text-muted-foreground">
               No published English articles for this tag yet.
             </div>
           )}
@@ -129,20 +131,11 @@ async function TagPageContent({
         />
       </div>
 
-      <aside className="hidden xl:block">
-        <div className={`space-y-4 ${STICKY_RAIL_XL}`}>
-          <TagContextSidebar
-            pageNo={postsWithTag.pageNo}
-            totalPage={totalPage}
-            language="en"
-          />
-          <LatestPostsSidebar
-            posts={latestPosts ?? []}
-            language="en"
-            variant="compact"
-          />
-        </div>
-      </aside>
+      <EditorialArchiveSidebar
+        language="en"
+        latestPosts={latestPosts ?? []}
+        adSlots={adSlots}
+      />
     </div>
   );
 }
@@ -153,10 +146,9 @@ export default function EnglishTagPage(props: {
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       <Header language="en" />
-      <Separator />
       <main
         id="main-content"
-        className="container mx-auto flex-1 px-4 py-6 md:py-8"
+        className="container mx-auto flex-1 py-6 md:py-9"
       >
         <Suspense
           fallback={
@@ -168,7 +160,6 @@ export default function EnglishTagPage(props: {
           <TagPageContent paramsPromise={props.params} />
         </Suspense>
       </main>
-      <Separator className="mt-4" />
       <Footer language="en" />
     </div>
   );

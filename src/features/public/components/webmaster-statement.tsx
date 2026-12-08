@@ -3,55 +3,61 @@ import { MessageCircle, Send, ShieldCheck } from "lucide-react";
 
 import { SITE_CONTACT } from "@/features/public/lib/site-contact";
 
-export function WebmasterStatement() {
+export function WebmasterStatement({
+  language = "zh",
+}: {
+  language?: "zh" | "en";
+}) {
+  const english = language === "en";
   return (
     <aside
-      className="border-y border-border/70 bg-muted/20 px-4 py-4"
-      aria-label="站长声明"
+      className="rounded-xl border border-border/80 bg-muted/35 p-5"
+      aria-label={english ? "Editorial & disclosure note" : "编辑透明与投稿说明"}
     >
-      <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-foreground">
         <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
-        站长声明
+        {english ? "Editorial & Transparency Note" : "编辑透明与投稿说明"}
       </div>
-      <div className="mt-2 text-sm leading-7 text-muted-foreground">
-        本网站的宗旨是为站长、科研工作者和外贸达人提供便利，但请不要用作任何非法活动！本站的所有资料和资源全部来自互联网，本网站并不负责存储或提供下载服务。如果不小心侵犯了您的权益，请迅速与我们联系，我们会立即处理。
-      </div>
-      <div className="mt-2 text-sm leading-7 text-muted-foreground">
-        支持免费投稿，需要联系👇
-      </div>
-      <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        联系方式：
-        <PublicAnchor
-          href={SITE_CONTACT.qqGroup.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center gap-1 rounded-sm font-medium text-primary underline underline-offset-4 transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-        >
-          <MessageCircle className="size-4" aria-hidden="true" />
-          {SITE_CONTACT.qqGroup.label}
-        </PublicAnchor>
+      <p className="mt-2.5 text-sm leading-6 text-muted-foreground">
+        {english
+          ? "Benchmark numbers reflect real test conditions at publication time. Pricing, stock, and promotional terms are subject to the provider's checkout page. Some outbound links may contain affiliate parameters without affecting editorial conclusions."
+          : "文中网络延迟、回程路由与硬件跑分均基于发文时实测环境记录；套餐价格、库存与优惠码规则以商家官网结算页为准。部分直达链接可能含返佣参数，不影响客观评测与结论。"}
+      </p>
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <PublicAnchor
           href={SITE_CONTACT.telegram.href}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="加入 Telegram 群组"
-          className="inline-flex min-h-11 items-center gap-1 rounded-sm font-medium text-primary underline underline-offset-4 transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          aria-label={english ? "Join Telegram group" : "加入 Telegram 群组"}
+          className="inline-flex min-h-11 items-center gap-1.5 font-medium text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <Send className="size-4" aria-hidden="true" />
+          <Send className="size-3.5 text-primary" aria-hidden="true" />
           {SITE_CONTACT.telegram.label}
         </PublicAnchor>
-      </div>
-      <p className="mt-2 text-sm leading-7 text-muted-foreground">
-        我们的编辑原则、收录与排序规则、推广关系披露，
-        <Link
-          href="/about"
-          prefetch={false}
-          className="font-medium text-primary underline underline-offset-4 transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        <PublicAnchor
+          href={SITE_CONTACT.qqGroup.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center gap-1.5 font-medium text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          更多说明见关于我们
+          <MessageCircle className="size-3.5 text-primary" aria-hidden="true" />
+          {SITE_CONTACT.qqGroup.label}
+        </PublicAnchor>
+        <Link
+          href={english ? "/en/contact" : "/contact"}
+          prefetch={false}
+          className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {english ? "Submit a tip or advertise" : "投稿与广告合作"}
         </Link>
-        。
-      </p>
+        <Link
+          href={english ? "/en/affiliate-disclosure" : "/affiliate-disclosure"}
+          prefetch={false}
+          className="inline-flex min-h-11 items-center font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {english ? "Affiliate disclosure" : "推广披露"}
+        </Link>
+      </div>
     </aside>
   );
 }

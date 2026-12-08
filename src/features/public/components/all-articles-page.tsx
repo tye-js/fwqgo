@@ -1,16 +1,15 @@
 import { notFound, permanentRedirect } from "next/navigation";
 
 import ArticleCard from "@/features/public/components/article-card";
-import { LatestPostsSidebar } from "@/features/public/components/latest-posts-sidebar";
+import { EditorialArchiveSidebar } from "@/features/public/components/editorial-archive-sidebar";
 import PageCard from "@/features/public/components/page-card";
-import { PublicDiscovery } from "./public-discovery";
 import {
   getLatestPostsForSidebar,
   getPublishedPostCount,
   getPublishedPostsPage,
 } from "@/features/public/data/post";
+import { getActiveHomepageSlots } from "@/server/homepage/homepage-slots";
 import { PaginationComponent } from "@/features/shared/components/pagination";
-import { STICKY_RAIL_XL } from "@/features/public/lib/sticky-rail";
 import { jsonLdScriptContent } from "@fwqgo/core/utils";
 import {
   getPublicPageCount,
@@ -107,12 +106,12 @@ export async function AllArticlesPageContent({
   }
 
   const { pageNo, totalCount, totalPage } = pageState;
-  const { data: latestPosts } = await getLatestPostsForSidebar(language);
-
-  const { data: articles, error } = await getPublishedPostsPage(
-    pageNo,
-    language,
-  );
+  const [{ data: latestPosts }, { data: articles, error }, adSlots] =
+    await Promise.all([
+      getLatestPostsForSidebar(language),
+      getPublishedPostsPage(pageNo, language),
+      getActiveHomepageSlots(language),
+    ]);
 
   const copy = pageCopy[language];
   if (error) throw new Error(copy.error);
@@ -146,14 +145,14 @@ export async function AllArticlesPageContent({
   // min-content，而分页的 `ul` 带 `min-w-max`（强制 max-content 宽度），
   // 会把整条轨道撑到 428px、整页横向溢出。实测 /en/fwq/page/1 @390 → 溢出 54px。
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-7 xl:grid-cols-[minmax(0,1fr)_300px]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1fr)_300px] xl:gap-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: jsonLdScriptContent(collectionJsonLd),
         }}
       />
-      <div className="space-y-5">
+      <div className="min-w-0 space-y-6">
         <PageCard
           kind={copy.kind}
           name={copy.title}
@@ -163,18 +162,19 @@ export async function AllArticlesPageContent({
           language={language}
           variant="compact"
         />
-        <div className="space-y-4">
+        <div>
           {articles.length > 0 ? (
-            articles.map((article) => (
+            articles.map((article, index) => (
               <ArticleCard
                 key={article.id}
                 post={article}
                 language={language}
                 headingLevel={2}
+                priority={index === 0}
               />
             ))
           ) : (
-            <div className="rounded-lg border border-dashed border-border/70 bg-muted/20 p-8 text-center text-sm text-muted-foreground">
+            <div className="rounded-xl border border-dashed border-border/70 bg-muted/20 p-8 text-center text-sm text-muted-foreground">
               {copy.empty}
             </div>
           )}
@@ -188,17 +188,11 @@ export async function AllArticlesPageContent({
         />
       </div>
 
-      <aside className="min-w-0">
-        <div className={`space-y-5 ${STICKY_RAIL_XL}`}>
-          <LatestPostsSidebar posts={latestPosts ?? []} language={language} />
-          <section className="public-panel p-4">
-            <h2 className="px-3 pt-2 text-sm font-semibold">
-              {language === "en" ? "Find your next step" : "找到你的下一步"}
-            </h2>
-            <PublicDiscovery compact language={language} />
-          </section>
-        </div>
-      </aside>
+      <EditorialArchiveSidebar
+        language={language}
+        latestPosts={latestPosts ?? []}
+        adSlots={adSlots}
+      />
     </div>
   );
 }

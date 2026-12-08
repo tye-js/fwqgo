@@ -5,70 +5,68 @@ import { Button } from "@/components/ui/button";
 import Header from "./header";
 import Footer from "./footer";
 import { PublicDiscovery } from "./public-discovery";
-import { ServerCoverArt } from "./server-cover-art";
 
 export function PublicNotFound({ language }: { language: "zh" | "en" }) {
   const english = language === "en";
   return (
     <div className="flex min-h-dvh flex-col bg-background">
-      <Suspense fallback={<div className="h-20 border-b border-border" />}>
+      <Suspense fallback={<div className="h-16 border-b border-border" />}>
         <Header language={language} />
       </Suspense>
       <main
         id="main-content"
-        className="public-container flex-1 space-y-8 py-10 md:py-16"
+        className="public-container flex-1 space-y-10 py-12 md:py-20"
       >
-        <section className="public-panel grid overflow-hidden md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-          <div className="min-w-0 p-6 sm:p-9 lg:p-12">
-            <p className="public-kicker">404 / PAGE NOT FOUND</p>
-            <h1 className="font-editorial mt-5 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-              {english
-                ? "A missing page. A new place to start."
-                : "这个页面找不到了，换个方向继续探索。"}
-            </h1>
-            <p className="mt-4 max-w-xl text-base leading-7 text-muted-foreground">
-              {english
-                ? "The link may have changed or the content is no longer available. Search the journal, or explore a useful section below."
-                : "链接可能已经变化，或内容暂时不可用。你可以重新搜索，也可以从下面的入口继续阅读。"}
-            </p>
-            <form
-              action="/search"
-              method="get"
-              className="mt-6 flex flex-col gap-2 sm:flex-row"
-            >
-              {english ? <input type="hidden" name="lang" value="en" /> : null}
-              <label className="min-w-0 flex-1">
-                <span className="sr-only">
-                  {english ? "Search keywords" : "搜索关键词"}
-                </span>
-                <input
-                  type="search"
-                  name="q"
-                  placeholder={
-                    english
-                      ? "Find articles, providers, regions…"
-                      : "查找文章、商家或地区…"
-                  }
-                  className="h-12 w-full rounded-lg border border-input bg-background px-4 text-base"
-                />
-              </label>
-              <Button type="submit" className="h-12 rounded-lg">
-                <Search className="size-4" />
-                {english ? "Search" : "搜索"}
-              </Button>
-            </form>
-            <Link
-              href={english ? "/en" : "/"}
-              className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary"
-            >
-              {english ? "Back to home" : "返回首页"}
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
-          </div>
-          <div className="hidden md:block">
-            <ServerCoverArt />
-          </div>
+        <section className="max-w-2xl space-y-5 border-b border-border/80 pb-10">
+          <p className="public-kicker">404 / NOT FOUND</p>
+          <h1 className="font-editorial text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl">
+            {english
+              ? "This page could not be found."
+              : "页面找不到了，换个方向继续探索。"}
+          </h1>
+          <p className="text-sm leading-7 text-muted-foreground sm:text-base">
+            {english
+              ? "The link may have moved or the post is no longer available. Search our archive or jump into a channel below."
+              : "链接可能已失效或内容已下线。你可以直接站内检索，或从下方进入最新资讯频道。"}
+          </p>
+          <form
+            action="/search"
+            method="get"
+            className="flex flex-col gap-2 pt-1 sm:flex-row"
+          >
+            {english ? <input type="hidden" name="lang" value="en" /> : null}
+            <label className="relative min-w-0 flex-1">
+              <span className="sr-only">
+                {english ? "Search keywords" : "搜索关键词"}
+              </span>
+              <Search
+                className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                name="q"
+                placeholder={
+                  english
+                    ? "Find articles, providers, routes…"
+                    : "搜索文章、商家、线路或优惠码…"
+                }
+                className="h-12 w-full rounded-xl border border-border bg-card pl-10 pr-4 text-base shadow-xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring"
+              />
+            </label>
+            <Button type="submit" className="h-12 rounded-xl px-6 font-semibold">
+              {english ? "Search" : "搜索"}
+            </Button>
+          </form>
+          <Link
+            href={english ? "/en" : "/"}
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+          >
+            {english ? "Back to home" : "返回首页"}
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
         </section>
+
         <PublicDiscovery language={language} />
       </main>
       <Suspense fallback={null}>

@@ -18,6 +18,7 @@ import { ArticleRelatedSidebar } from "@/features/public/components/article-rela
 import { ArticleCategoryPosts } from "@/features/public/components/article-category-posts";
 import { ArticlePrevNext } from "@/features/public/components/article-prev-next";
 import { LatestPostsSidebar } from "@/features/public/components/latest-posts-sidebar";
+import { WebmasterStatement } from "@/features/public/components/webmaster-statement";
 import { AdSlotZone } from "@/features/public/components/ad-slot-zone";
 import { getActiveHomepageSlots } from "@/server/homepage/homepage-slots";
 import {
@@ -151,20 +152,27 @@ async function EnglishPostContent({ params }: PageProps) {
             ) : null
           }
           latest={
-            <div className="space-y-5">
-              <section className="public-panel overflow-hidden">
-                <div className="portal-section-header">
-                  <h2 className="portal-section-heading">Sponsored</h2>
+            <div className="space-y-8 xl:border-l xl:border-border/75 xl:pl-6">
+              <section>
+                <div className="mb-3 flex items-center justify-between gap-2 border-b border-border/75 pb-2">
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-foreground">
+                    Sponsored
+                  </h2>
+                  <Link
+                    href="/en/contact"
+                    prefetch={false}
+                    className="inline-flex min-h-11 items-center text-xs font-medium text-muted-foreground hover:text-primary"
+                  >
+                    Advertise
+                  </Link>
                 </div>
-                <div className="p-3.5">
-                  <AdSlotZone
-                    placement="article_sidebar"
-                    slots={adSlots}
-                    layout="sidebar-stack"
-                    language="en"
-                    testId="article-sidebar-ads"
-                  />
-                </div>
+                <AdSlotZone
+                  placement="article_sidebar"
+                  slots={adSlots}
+                  layout="sidebar-stack"
+                  language="en"
+                  testId="article-sidebar-ads"
+                />
               </section>
               {latestPosts.length > 0 ? (
                 <LatestPostsSidebar
@@ -251,6 +259,37 @@ async function EnglishPostContent({ params }: PageProps) {
             </ArticleProseBody>
 
             <div className="mt-8 space-y-8">
+              {post.tags.length > 0 ? (
+                <section
+                  aria-label="Tags"
+                  className="flex flex-wrap items-center gap-2 border-t border-border/70 pt-5"
+                >
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+                    <Tags className="size-3.5 text-primary" aria-hidden="true" />
+                    Tags:
+                  </span>
+                  {post.tags.map((tag) =>
+                    tag.tag.publiclyIndexable ? (
+                      <Link
+                        key={tag.tag.id}
+                        href={`/en/fwq/tags/${encodeURIComponent(tag.tag.slug)}/page/1`}
+                        prefetch={false}
+                        className="inline-flex min-h-11 items-center rounded-full border border-border/80 bg-muted/40 px-3 text-xs font-medium text-foreground/85 transition-colors hover:border-primary/45 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        #{tag.tag.name}
+                      </Link>
+                    ) : (
+                      <span
+                        key={tag.tag.id}
+                        className="inline-flex min-h-11 items-center rounded-full border border-border/60 bg-muted/25 px-3 text-xs font-medium text-muted-foreground"
+                      >
+                        #{tag.tag.name}
+                      </span>
+                    ),
+                  )}
+                </section>
+              ) : null}
+
               <AdSlotZone
                 placement="article_in_content"
                 slots={adSlots}
@@ -269,36 +308,6 @@ async function EnglishPostContent({ params }: PageProps) {
                 categoryHref={categoryUrl}
               />
 
-              {post.tags.length > 0 ? (
-                <section className="border-t border-border/70 pt-5">
-                  <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                    <Tags className="size-4 text-primary" aria-hidden="true" />
-                    Tags
-                  </div>
-                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-                    {post.tags.map((tag) =>
-                      tag.tag.publiclyIndexable ? (
-                        <Link
-                          key={tag.tag.id}
-                          href={`/en/fwq/tags/${encodeURIComponent(tag.tag.slug)}/page/1`}
-                          prefetch={false}
-                          className="inline-flex min-h-11 items-center rounded-sm text-sm font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                        >
-                          #{tag.tag.name}
-                        </Link>
-                      ) : (
-                        <span
-                          key={tag.tag.id}
-                          className="inline-flex min-h-11 items-center rounded-sm text-sm font-medium text-muted-foreground"
-                        >
-                          #{tag.tag.name}
-                        </span>
-                      ),
-                    )}
-                  </div>
-                </section>
-              ) : null}
-
               <ArticlePrevNext
                 previous={previousPost}
                 next={nextPost}
@@ -313,6 +322,8 @@ async function EnglishPostContent({ params }: PageProps) {
                 testId="article-bottom-ads"
                 heading="Sponsored Showcase"
               />
+
+              <WebmasterStatement language="en" />
             </div>
           </article>
         </ArticleDetailLayout>

@@ -186,20 +186,27 @@ async function PostPageContent({
           ) : null
         }
         latest={
-          <div className="space-y-5">
-            <section className="public-panel overflow-hidden">
-              <div className="portal-section-header">
-                <h2 className="portal-section-heading">赞助推荐</h2>
+          <div className="space-y-8 xl:border-l xl:border-border/75 xl:pl-6">
+            <section>
+              <div className="mb-3 flex items-center justify-between gap-2 border-b border-border/75 pb-2">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-foreground">
+                  赞助推荐
+                </h2>
+                <Link
+                  href="/contact"
+                  prefetch={false}
+                  className="inline-flex min-h-11 items-center text-xs font-medium text-muted-foreground hover:text-primary"
+                >
+                  投放
+                </Link>
               </div>
-              <div className="p-3.5">
-                <AdSlotZone
-                  placement="article_sidebar"
-                  slots={adSlots}
-                  layout="sidebar-stack"
-                  language="zh"
-                  testId="article-sidebar-ads"
-                />
-              </div>
+              <AdSlotZone
+                placement="article_sidebar"
+                slots={adSlots}
+                layout="sidebar-stack"
+                language="zh"
+                testId="article-sidebar-ads"
+              />
             </section>
             {latestPosts.length > 0 ? (
               <LatestPostsSidebar posts={latestPosts} variant="compact" />
@@ -278,6 +285,37 @@ async function PostPageContent({
           </ArticleProseBody>
 
           <div className="mt-8 space-y-8">
+            {post.tags.length > 0 ? (
+              <section
+                aria-label="本文标签"
+                className="flex flex-wrap items-center gap-2 border-t border-border/70 pt-5"
+              >
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+                  <Tags className="size-3.5 text-primary" aria-hidden="true" />
+                  标签：
+                </span>
+                {post.tags.map((tag) =>
+                  tag.tag.publiclyIndexable ? (
+                    <Link
+                      key={tag.tag.id}
+                      href={`/fwq/tags/${encodeURIComponent(tag.tag.slug)}/page/1`}
+                      prefetch={false}
+                      className="inline-flex min-h-11 items-center rounded-full border border-border/80 bg-muted/40 px-3 text-xs font-medium text-foreground/85 transition-colors hover:border-primary/45 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      #{tag.tag.name}
+                    </Link>
+                  ) : (
+                    <span
+                      key={tag.tag.id}
+                      className="inline-flex min-h-11 items-center rounded-full border border-border/60 bg-muted/25 px-3 text-xs font-medium text-muted-foreground"
+                    >
+                      #{tag.tag.name}
+                    </span>
+                  ),
+                )}
+              </section>
+            ) : null}
+
             {/* 文章正文下方高转化广告位：支持无限条扩展 */}
             <AdSlotZone
               placement="article_in_content"
@@ -304,36 +342,6 @@ async function PostPageContent({
               categoryName={post.categoryName}
               categoryHref={categoryUrl}
             />
-
-            {post.tags.length > 0 ? (
-              <section className="border-t border-border/70 pt-5">
-                <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                  <Tags className="size-4 text-primary" aria-hidden="true" />
-                  本文标签
-                </div>
-                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-                  {post.tags.map((tag) =>
-                    tag.tag.publiclyIndexable ? (
-                      <Link
-                        key={tag.tag.id}
-                        href={`/fwq/tags/${encodeURIComponent(tag.tag.slug)}/page/1`}
-                        prefetch={false}
-                        className="inline-flex min-h-11 items-center rounded-sm text-sm font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                      >
-                        #{tag.tag.name}
-                      </Link>
-                    ) : (
-                      <span
-                        key={tag.tag.id}
-                        className="inline-flex min-h-11 items-center rounded-sm text-sm font-medium text-muted-foreground"
-                      >
-                        #{tag.tag.name}
-                      </span>
-                    ),
-                  )}
-                </div>
-              </section>
-            ) : null}
 
             <ArticlePrevNext
               previous={previousPost}

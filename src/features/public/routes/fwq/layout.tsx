@@ -1,6 +1,5 @@
 import Header from "@/features/public/components/header";
 import Footer from "@/features/public/components/footer";
-import { Separator } from "@/components/ui/separator";
 import { ScrollToTop } from "@/features/public/components/scroll-to-top";
 export default function CreateLayout({
   children,
@@ -16,7 +15,6 @@ export default function CreateLayout({
       >
         {children}
       </main>
-      <Separator className="mt-4" />
       <Footer />
       <ScrollToTop />
     </div>
