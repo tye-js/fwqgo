@@ -48,7 +48,7 @@ function CampaignImageFrame({
   if (src) {
     return (
       <div
-        className={`relative w-full overflow-hidden rounded-2xl border border-white/12 bg-[#090D16] ${aspectClass}`}
+        className={`relative w-full overflow-hidden rounded-2xl border border-border/80 bg-[#090D16] shadow-md ${aspectClass}`}
       >
         <Image
           src={src}
@@ -65,13 +65,13 @@ function CampaignImageFrame({
   return (
     <div
       data-campaign-image-slot={slotCode}
-      className={`public-hero-grid-accent relative flex w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-white/15 bg-gradient-to-br from-blue-500/[0.08] via-[#0B101D] to-emerald-500/[0.08] p-6 text-center ${aspectClass}`}
+      className={`relative flex w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-border bg-muted/40 p-6 text-center ${aspectClass}`}
     >
-      <div className="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 font-mono text-[11px] font-semibold tracking-wider text-slate-300">
+      <div className="rounded-full border border-border bg-card px-3 py-1 font-mono text-[11px] font-semibold tracking-wider text-muted-foreground">
         {slotCode}
       </div>
-      <p className="mt-3 text-sm font-semibold text-slate-200">{slotLabel}</p>
-      <p className="mt-1 text-xs text-slate-400">
+      <p className="mt-3 text-sm font-semibold text-foreground">{slotLabel}</p>
+      <p className="mt-1 text-xs text-muted-foreground">
         视觉留白位 · 生成图片后即可无缝替换
       </p>
     </div>
@@ -81,31 +81,31 @@ function CampaignImageFrame({
 const ARCHITECTURE_PILLARS = [
   {
     icon: Zap,
-    accent: "text-blue-400 bg-blue-500/15 border-blue-500/30",
+    accent: "text-primary bg-primary/10 border-primary/20",
     title: "三网顶级回程不丢包",
     body: "线路机标配 1Gbps 带宽与 1TB 流量，回程走电信联通 CN2 GIA + 移动 CMIN2，根治 SSE 流式输出卡死、Cursor / Claude Code 工具调用中断与 API 并发超时。",
   },
   {
     icon: ShieldCheck,
-    accent: "text-emerald-400 bg-emerald-500/15 border-emerald-500/30",
+    accent: "text-emerald-700 bg-emerald-50 border-emerald-200",
     title: "独享双 ISP 静态落地",
     body: "落地机配备 NTT 双 ISP 独享静态 IP，纯净度远超共享机场与普通机房段，直击 Claude 绑卡秒封、ChatGPT 验证死循环与降智、Gemini 地区受限。",
   },
   {
     icon: Network,
-    accent: "text-cyan-400 bg-cyan-500/15 border-cyan-500/30",
+    accent: "text-sky-700 bg-sky-50 border-sky-200",
     title: "同机房内网直连不耗流量",
     body: "同账号下硅谷线路机与落地机走私有内网高速转发，内网传输不计公网流量，既把可用流量变相翻倍，又彻底免去跨厂商公网抖动。",
   },
   {
     icon: Cpu,
-    accent: "text-amber-400 bg-amber-500/15 border-amber-500/30",
+    accent: "text-amber-700 bg-amber-50 border-amber-200",
     title: "弹性 IP 池按需自由分流",
     body: "线路机随时可加购 $1/月弹性 IP，哪个 IP 脏了或被风控直接不续费即可，无需换机重装；配合落地机实现 Claude / GPT / Gemini 独立分流。",
   },
   {
     icon: Server,
-    accent: "text-indigo-400 bg-indigo-500/15 border-indigo-500/30",
+    accent: "text-indigo-700 bg-indigo-50 border-indigo-200",
     title: "一站式同面板极简闭环",
     body: "两台主机与弹性 IP 全部在同一个 RAKsmart 控制台管理，告别多服务商跨网拉专线与账单分散，长期运维成本压到最低。",
   },
@@ -138,41 +138,39 @@ export function RaksmartCampaignPage() {
   return (
     <main
       id="main-content"
-      className="min-w-0 flex-1 bg-[#07090E] text-slate-100"
+      className="min-w-0 flex-1 bg-background text-foreground"
     >
-      {/* 1. 黑曜石旗舰 Hero */}
-      <section className="relative overflow-hidden border-b border-white/10">
+      {/* 1. 浅色旗舰 Hero */}
+      <section className="relative overflow-hidden border-b border-border/80 bg-gradient-to-b from-muted/55 via-background to-background">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_70%_at_80%_0%,rgba(59,130,246,0.18),transparent_60%),radial-gradient(ellipse_50%_60%_at_15%_100%,rgba(16,185,129,0.12),transparent_60%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_65%_at_82%_0%,hsl(var(--primary)/0.08),transparent_60%),radial-gradient(ellipse_45%_55%_at_12%_100%,rgba(245,158,11,0.06),transparent_60%)]"
         />
         <div className="public-container relative py-12 sm:py-16 lg:py-20">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="min-w-0 space-y-6 lg:col-span-7">
-              <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-amber-400/35 bg-amber-400/10 px-3.5 py-1 text-xs font-semibold tracking-wide text-amber-300">
-                <Sparkles className="size-3.5 shrink-0" aria-hidden="true" />
+              <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-amber-500/35 bg-amber-50 px-3.5 py-1 text-xs font-semibold tracking-wide text-amber-800">
+                <Sparkles className="size-3.5 shrink-0 text-amber-600" aria-hidden="true" />
                 <span>FWQGO × RAKsmart 品牌联名专享 · 全系续费同价</span>
               </div>
 
-              <h1 className="font-editorial break-words text-3xl font-bold leading-[1.15] tracking-tight text-white sm:text-4xl lg:text-[2.75rem]">
+              <h1 className="font-editorial break-words text-3xl font-bold leading-[1.15] tracking-tight text-foreground sm:text-4xl lg:text-[2.75rem]">
                 折合{" "}
-                <span className="bg-gradient-to-r from-amber-300 via-amber-200 to-blue-300 bg-clip-text text-transparent">
-                  $7.49/月
-                </span>{" "}
+                <span className="text-primary">$7.49/月</span>{" "}
                 打造大陆开发者 AI 生产力专线
               </h1>
 
-              <p className="max-w-2xl text-sm leading-7 text-slate-300 sm:text-base sm:leading-8">
+              <p className="max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">
                 1G 带宽 1T 流量{" "}
-                <strong className="font-semibold text-white">
+                <strong className="font-semibold text-foreground">
                   CN2 GIA + CMIN2 线路中转机
                 </strong>{" "}
                 +{" "}
-                <strong className="font-semibold text-white">
+                <strong className="font-semibold text-foreground">
                   NTT 双 ISP 纯净落地机
                 </strong>{" "}
                 +{" "}
-                <strong className="font-semibold text-white">
+                <strong className="font-semibold text-foreground">
                   同机房 0 耗流私有内网
                 </strong>
                 ，并可随时加购 $1/月弹性 IP。彻底终结 Claude 封号、ChatGPT 隐性降智、Gemini 地区受限与晚高峰断流。
@@ -188,12 +186,12 @@ export function RaksmartCampaignPage() {
                 ].map((stat) => (
                   <div
                     key={stat.label}
-                    className="rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3"
+                    className="rounded-xl border border-border/80 bg-card px-3.5 py-3 shadow-2xs"
                   >
-                    <div className="font-mono text-base font-bold tabular-nums text-white sm:text-lg">
+                    <div className="font-mono text-base font-bold tabular-nums text-foreground sm:text-lg">
                       {stat.value}
                     </div>
-                    <div className="mt-0.5 text-[11px] text-slate-400">
+                    <div className="mt-0.5 text-[11px] text-muted-foreground">
                       {stat.label}
                     </div>
                   </div>
@@ -203,20 +201,20 @@ export function RaksmartCampaignPage() {
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <PublicAnchor
                   href="#bundle-configurator"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition-colors hover:bg-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   立即配置成套方案
                   <ArrowDown className="size-4" aria-hidden="true" />
                 </PublicAnchor>
                 <PublicAnchor
                   href="#product-matrix"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-5 text-sm font-semibold text-slate-100 transition-colors hover:border-white/30 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-border bg-card px-5 text-sm font-semibold text-foreground transition-colors hover:border-foreground/30 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   查看 5 款联名套餐
                 </PublicAnchor>
                 <PublicAnchor
                   href="#ai-deploy"
-                  className="inline-flex min-h-12 items-center gap-1.5 px-3 text-sm font-medium text-slate-300 transition-colors hover:text-white"
+                  className="inline-flex min-h-12 items-center gap-1.5 px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
                 >
                   AI 一键部署指令
                   <ArrowRight className="size-4" aria-hidden="true" />
@@ -229,7 +227,7 @@ export function RaksmartCampaignPage() {
                 src={RAKSMART_CAMPAIGN_IMAGES.hero}
                 alt="FWQGO × RAKsmart 硅谷双机内网专线主视觉"
                 slotCode="IMAGE SLOT 01 · 16:9"
-                slotLabel="Hero 黑曜石光纤主视觉渲染图（raksmart-hero.webp）"
+                slotLabel="Hero 主视觉图（raksmart-hero.webp）"
                 aspectClass="aspect-video"
                 sizes="(max-width: 1023px) calc(100vw - 2rem), 480px"
                 priority
@@ -242,17 +240,17 @@ export function RaksmartCampaignPage() {
       {/* 2. 顶置黄金转化区：交互式成套方案选配台 + 全系 5 款产品矩阵 */}
       <section
         id="bundle-configurator"
-        className="border-b border-white/10 py-14 sm:py-16"
+        className="border-b border-border/80 bg-background py-14 sm:py-16"
       >
         <div className="public-container space-y-12">
           <div className="space-y-2.5">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-amber-400">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-primary">
               EXCLUSIVE PRICING &amp; BUNDLE CONFIGURATOR
             </p>
-            <h2 className="font-editorial text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            <h2 className="font-editorial text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               联名专属底价选配台与全系 5 款产品矩阵
             </h2>
-            <p className="max-w-3xl text-sm leading-6 text-slate-400 sm:text-base">
+            <p className="max-w-3xl text-sm leading-6 text-muted-foreground sm:text-base">
               主推「线路机 + 双 ISP 落地机」双机成套方案，也支持单独选购线路机或落地机；全系续费同价，无次年涨价套路。
             </p>
           </div>
@@ -262,16 +260,16 @@ export function RaksmartCampaignPage() {
 
           {/* 全系 5 款产品矩阵（4 主品 + 1 弹性 IP 小工具） */}
           <div id="product-matrix" className="space-y-6 pt-2">
-            <div className="flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-3">
+            <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border/80 pb-3">
               <div>
-                <h3 className="font-editorial text-xl font-bold text-white">
+                <h3 className="font-editorial text-xl font-bold text-foreground">
                   全系 4 款主力主机套餐
                 </h3>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-muted-foreground">
                   全部位于美国硅谷（SV）同一机房区域，同账号下单即可免费组建高速私有内网
                 </p>
               </div>
-              <span className="font-mono text-xs text-amber-300">
+              <span className="font-mono text-xs font-semibold text-amber-700">
                 全网专属渠道低价 · 续费同价
               </span>
             </div>
@@ -285,9 +283,9 @@ export function RaksmartCampaignPage() {
                     className={`flex flex-col justify-between rounded-2xl border p-5 transition-all sm:p-6 ${
                       product.recommended
                         ? isTransit
-                          ? "border-blue-500/45 bg-gradient-to-b from-blue-500/[0.09] to-[#0C111E]"
-                          : "border-emerald-500/45 bg-gradient-to-b from-emerald-500/[0.09] to-[#0C111E]"
-                        : "border-white/10 bg-[#0C111E]"
+                          ? "border-primary/40 bg-primary/[0.02] shadow-xs"
+                          : "border-emerald-600/35 bg-emerald-50/35 shadow-xs"
+                        : "border-border/85 bg-card"
                     }`}
                   >
                     <div>
@@ -295,51 +293,51 @@ export function RaksmartCampaignPage() {
                         <span
                           className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-[11px] font-semibold ${
                             isTransit
-                              ? "border-blue-400/35 bg-blue-500/15 text-blue-300"
-                              : "border-emerald-400/35 bg-emerald-500/15 text-emerald-300"
+                              ? "border-primary/25 bg-primary/10 text-primary"
+                              : "border-emerald-600/25 bg-emerald-50 text-emerald-700"
                           }`}
                         >
                           {product.badge}
                         </span>
-                        <span className="font-mono text-[11px] text-slate-400">
+                        <span className="font-mono text-[11px] text-muted-foreground">
                           {product.datacenter}
                         </span>
                       </div>
 
-                      <h4 className="font-editorial mt-3.5 text-lg font-bold text-white">
+                      <h4 className="font-editorial mt-3.5 text-lg font-bold text-foreground">
                         {product.name}
                       </h4>
 
                       <div className="mt-3 flex flex-wrap items-baseline gap-2.5 tabular-nums">
-                        <span className="font-editorial text-3xl font-bold text-white">
+                        <span className="font-editorial text-3xl font-bold text-foreground">
                           ${product.exclusivePrice}
                         </span>
-                        <span className="text-sm text-slate-400">
+                        <span className="text-sm text-muted-foreground">
                           {product.priceUnit}
                         </span>
-                        <span className="text-sm text-slate-500 line-through">
+                        <span className="text-sm text-muted-foreground/70 line-through">
                           原价 ${product.originalPrice}
                           {product.priceUnit}
                         </span>
                       </div>
 
                       <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-                        <span className="rounded bg-amber-400/15 px-2 py-0.5 font-semibold text-amber-300">
+                        <span className="rounded border border-amber-500/30 bg-amber-50 px-2 py-0.5 font-semibold text-amber-800">
                           {product.savingsText}
                         </span>
                         {product.cycle === "yearly" ? (
-                          <span className="text-slate-400 tabular-nums">
+                          <span className="text-muted-foreground tabular-nums">
                             折合 ${product.monthlyEquivalent.toFixed(2)}/月
                           </span>
                         ) : null}
                       </div>
 
-                      <ul className="mt-4 grid grid-cols-1 gap-2 border-t border-white/10 pt-4 text-xs text-slate-300 sm:grid-cols-2">
+                      <ul className="mt-4 grid grid-cols-1 gap-2 border-t border-border/75 pt-4 text-xs text-foreground/85 sm:grid-cols-2">
                         {product.specs.map((spec) => (
                           <li key={spec} className="flex items-start gap-2">
                             <CheckCircle2
                               className={`mt-0.5 size-3.5 shrink-0 ${
-                                isTransit ? "text-blue-400" : "text-emerald-400"
+                                isTransit ? "text-primary" : "text-emerald-600"
                               }`}
                               aria-hidden="true"
                             />
@@ -356,8 +354,8 @@ export function RaksmartCampaignPage() {
                         rel="nofollow sponsored noopener"
                         className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 ${
                           isTransit
-                            ? "bg-blue-600 text-white hover:bg-blue-500 focus-visible:ring-blue-400"
-                            : "bg-emerald-600 text-white hover:bg-emerald-500 focus-visible:ring-emerald-400"
+                            ? "bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring"
+                            : "bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:ring-emerald-500"
                         }`}
                       >
                         立即锁定专享价购买
@@ -370,37 +368,37 @@ export function RaksmartCampaignPage() {
             </div>
 
             {/* 第 5 款产品：弹性 IP 增值小工具通栏扩展卡 */}
-            <article className="overflow-hidden rounded-2xl border border-amber-400/30 bg-gradient-to-r from-amber-500/[0.08] via-[#0C111E] to-[#0C111E] p-5 sm:p-7">
+            <article className="overflow-hidden rounded-2xl border border-amber-500/35 bg-gradient-to-r from-amber-50/70 via-card to-card p-5 shadow-2xs sm:p-7">
               <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
                 <div className="space-y-4 lg:col-span-8">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-400/40 bg-amber-400/15 px-2.5 py-0.5 text-xs font-semibold text-amber-300">
+                    <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/35 bg-amber-100/70 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
                       <Cpu className="size-3.5" aria-hidden="true" />
                       {RAKSMART_ELASTIC_IP_TOOL.badge}
                     </span>
-                    <span className="font-mono text-xs font-bold text-white">
+                    <span className="font-mono text-xs font-bold text-foreground">
                       $1 / 月 · 按需加购
                     </span>
                   </div>
 
                   <div>
-                    <h3 className="font-editorial text-xl font-bold text-white sm:text-2xl">
+                    <h3 className="font-editorial text-xl font-bold text-foreground sm:text-2xl">
                       {RAKSMART_ELASTIC_IP_TOOL.name}：
                       {RAKSMART_ELASTIC_IP_TOOL.headline}
                     </h3>
-                    <p className="mt-2.5 text-sm leading-7 text-slate-300">
+                    <p className="mt-2.5 text-sm leading-7 text-muted-foreground">
                       {RAKSMART_ELASTIC_IP_TOOL.description}
                     </p>
                   </div>
 
-                  <ul className="grid grid-cols-1 gap-2 text-xs text-slate-200 sm:grid-cols-3">
+                  <ul className="grid grid-cols-1 gap-2 text-xs text-foreground/85 sm:grid-cols-3">
                     {RAKSMART_ELASTIC_IP_TOOL.highlights.map((item) => (
                       <li
                         key={item}
-                        className="flex items-start gap-2 rounded-lg border border-white/10 bg-white/[0.03] p-3"
+                        className="flex items-start gap-2 rounded-lg border border-border/80 bg-card p-3"
                       >
                         <CheckCircle2
-                          className="mt-0.5 size-4 shrink-0 text-amber-400"
+                          className="mt-0.5 size-4 shrink-0 text-amber-600"
                           aria-hidden="true"
                         />
                         <span className="leading-5">{item}</span>
@@ -426,50 +424,53 @@ export function RaksmartCampaignPage() {
       </section>
 
       {/* 3. 下单与部署前必看 2 项硬核防呆提醒 */}
-      <section className="border-b border-white/10 bg-amber-500/[0.03] py-12">
+      <section className="border-b border-border/80 bg-amber-50/45 py-12">
         <div className="public-container space-y-6">
           <div className="flex items-center gap-2.5">
             <AlertTriangle
-              className="size-5 text-amber-400"
+              className="size-5 text-amber-600"
               aria-hidden="true"
             />
-            <h2 className="font-editorial text-xl font-bold text-white sm:text-2xl">
+            <h2 className="font-editorial text-xl font-bold text-foreground sm:text-2xl">
               下单与部署前必看提醒（两件事千万别漏）
             </h2>
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="rounded-2xl border border-amber-400/25 bg-[#0C111E] p-6">
+            <div className="rounded-2xl border border-amber-500/30 bg-card p-6 shadow-2xs">
               <div className="flex items-center gap-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-400/15 font-mono text-sm font-bold text-amber-300">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 font-mono text-sm font-bold text-amber-900">
                   01
                 </span>
-                <h3 className="text-base font-bold text-white">
+                <h3 className="text-base font-bold text-foreground">
                   必须同一账号通过本页链接依次下单
                 </h3>
               </div>
-              <p className="mt-3 text-sm leading-7 text-slate-300">
-                请务必登录<strong className="text-white">同一个 RAKsmart 账号</strong>
+              <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                请务必登录
+                <strong className="font-semibold text-foreground">
+                  同一个 RAKsmart 账号
+                </strong>
                 ，并依次通过上方专属链接购买线路机与落地机。只有同一账号下的硅谷主机才能打通私有内网通信，同时锁死联名最低福利价与续费同价权益。
               </p>
             </div>
 
-            <div className="rounded-2xl border border-amber-400/25 bg-[#0C111E] p-6">
+            <div className="rounded-2xl border border-amber-500/30 bg-card p-6 shadow-2xs">
               <div className="flex items-center gap-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-400/15 font-mono text-sm font-bold text-amber-300">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 font-mono text-sm font-bold text-amber-900">
                   02
                 </span>
-                <h3 className="text-base font-bold text-white">
+                <h3 className="text-base font-bold text-foreground">
                   开通后先在控制台安全组放行端口
                 </h3>
               </div>
-              <p className="mt-3 text-sm leading-7 text-slate-300">
+              <p className="mt-3 text-sm leading-7 text-muted-foreground">
                 机器开通后，第一时间进入 RAKsmart 控制台安全组设置，放行入站端口（至少包含{" "}
-                <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-xs text-amber-200">
+                <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground">
                   TCP 443
                 </code>
                 、
-                <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-xs text-amber-200">
+                <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground">
                   UDP 443
                 </code>{" "}
                 与 SSH 管理端口），并确保同账号内网网段互通，避免部署好却被防火墙拦在门外。
@@ -480,70 +481,70 @@ export function RaksmartCampaignPage() {
       </section>
 
       {/* 4. 为什么这套架构是开发者的终极方案（拓扑可视化 + 5 大核心特性） */}
-      <section className="border-b border-white/10 py-14 sm:py-16">
+      <section className="border-b border-border/80 bg-background py-14 sm:py-16">
         <div className="public-container space-y-10">
           <div className="max-w-3xl space-y-2.5">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-blue-400">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-primary">
               DUAL-NODE LAN CHAIN ARCHITECTURE
             </p>
-            <h2 className="font-editorial text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            <h2 className="font-editorial text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               为什么「线路机 + 双 ISP 落地 + 内网直连」是终极解？
             </h2>
-            <p className="text-sm leading-7 text-slate-300 sm:text-base">
+            <p className="text-sm leading-7 text-muted-foreground sm:text-base">
               市面上的单机方案总有死结：线路好的机器 IP 往往是万人骑的机房段，一碰 Claude 就封号；IP 纯净的机器直连大陆又丢包严重，晚高峰连 API 都调不通。双机同机房内网合体，正好把两条短板彻底补齐。
             </p>
           </div>
 
-          {/* 拓扑图 + 图位 2 留白 */}
+          {/* 拓扑图 + 图位 2 */}
           <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
-            <div className="space-y-4 rounded-2xl border border-white/10 bg-[#0C111E] p-5 sm:p-6 lg:col-span-7">
-              <div className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <div className="space-y-4 rounded-2xl border border-border/85 bg-muted/30 p-5 sm:p-6 lg:col-span-7">
+              <div className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 TRAFFIC PIPELINE · SILICON VALLEY (SV)
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-                  <div className="font-mono text-[11px] font-semibold text-slate-400">
+                <div className="rounded-xl border border-border/80 bg-card p-4">
+                  <div className="font-mono text-[11px] font-semibold text-muted-foreground">
                     01 · 本地开发环境
                   </div>
-                  <div className="mt-1.5 text-sm font-bold text-white">
+                  <div className="mt-1.5 text-sm font-bold text-foreground">
                     Cursor / Claude Code
                   </div>
-                  <p className="mt-1 text-xs leading-5 text-slate-400">
+                  <p className="mt-1 text-xs leading-5 text-muted-foreground">
                     VLESS-Reality 或 Hysteria2 加密直连硅谷入口
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-blue-500/40 bg-blue-500/10 p-4">
-                  <div className="font-mono text-[11px] font-semibold text-blue-300">
+                <div className="rounded-xl border border-primary/30 bg-primary/[0.04] p-4">
+                  <div className="font-mono text-[11px] font-semibold text-primary">
                     02 · SV 精品线路机
                   </div>
-                  <div className="mt-1.5 text-sm font-bold text-white">
+                  <div className="mt-1.5 text-sm font-bold text-foreground">
                     CN2 GIA + CMIN2
                   </div>
-                  <p className="mt-1 text-xs leading-5 text-slate-300">
+                  <p className="mt-1 text-xs leading-5 text-muted-foreground">
                     1G 带宽 1T 流量扛跨境回国，0 流量私有内网转发
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4">
-                  <div className="font-mono text-[11px] font-semibold text-emerald-300">
+                <div className="rounded-xl border border-emerald-600/30 bg-emerald-50/70 p-4">
+                  <div className="font-mono text-[11px] font-semibold text-emerald-700">
                     03 · SV 双 ISP 落地机
                   </div>
-                  <div className="mt-1.5 text-sm font-bold text-white">
+                  <div className="mt-1.5 text-sm font-bold text-foreground">
                     NTT 独享静态 IP
                   </div>
-                  <p className="mt-1 text-xs leading-5 text-slate-300">
+                  <p className="mt-1 text-xs leading-5 text-muted-foreground">
                     纯净住宅级属性出口，稳连 Claude / ChatGPT / Gemini
                   </p>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/25 bg-amber-400/[0.06] px-4 py-3 text-xs text-amber-200">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-50/80 px-4 py-3 text-xs text-amber-900">
                 <span className="font-semibold">
                   + 可选扩展：线路机后台按需加购 $1/月弹性 IP 池
                 </span>
-                <span className="text-amber-300/80">
+                <span className="text-amber-800">
                   按域名自由分流 · 脏了即弃免换机
                 </span>
               </div>
@@ -568,17 +569,17 @@ export function RaksmartCampaignPage() {
               return (
                 <div
                   key={item.title}
-                  className="rounded-2xl border border-white/10 bg-[#0C111E] p-5 sm:p-6"
+                  className="rounded-2xl border border-border/80 bg-card p-5 shadow-2xs sm:p-6"
                 >
                   <span
                     className={`inline-flex size-10 items-center justify-center rounded-xl border ${item.accent}`}
                   >
                     <Icon className="size-5" aria-hidden="true" />
                   </span>
-                  <h3 className="font-editorial mt-4 text-base font-bold text-white">
+                  <h3 className="font-editorial mt-4 text-base font-bold text-foreground">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-400">
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
                     {item.body}
                   </p>
                 </div>
@@ -589,18 +590,21 @@ export function RaksmartCampaignPage() {
       </section>
 
       {/* 5. AI 全自动一键部署终端 */}
-      <section id="ai-deploy" className="border-b border-white/10 py-14 sm:py-16">
+      <section
+        id="ai-deploy"
+        className="border-b border-border/80 bg-muted/30 py-14 sm:py-16"
+      >
         <div className="public-container space-y-8">
           <div className="max-w-3xl space-y-2.5">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-emerald-400">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">
               ZERO-TOUCH AI DEPLOYMENT
             </p>
-            <h2 className="font-editorial text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            <h2 className="font-editorial text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               AI 全自动一键部署方案（无需手写任何 Linux 配置）
             </h2>
-            <p className="text-sm leading-7 text-slate-300 sm:text-base">
+            <p className="text-sm leading-7 text-muted-foreground sm:text-base">
               下单开通后，邮箱会收到两封《新的RAK云服务器信息》邮件。直接复制下方提示词，把两封邮件内容粘贴进去发给{" "}
-              <strong className="text-white">
+              <strong className="font-semibold text-foreground">
                 Claude Code / Cursor / Codex
               </strong>
               ，AI 将自动 SSH 登录两台机器打通内网、安装 sing-box、开启 BBR 并输出可直接导入客户端的节点链接。
@@ -627,15 +631,15 @@ export function RaksmartCampaignPage() {
             ].map((item) => (
               <div
                 key={item.step}
-                className="rounded-xl border border-white/10 bg-[#0C111E] p-4"
+                className="rounded-xl border border-border/80 bg-card p-4 shadow-2xs"
               >
-                <div className="font-mono text-[11px] font-bold text-blue-400">
+                <div className="font-mono text-[11px] font-bold text-primary">
                   {item.step}
                 </div>
-                <div className="mt-1 text-sm font-bold text-white">
+                <div className="mt-1 text-sm font-bold text-foreground">
                   {item.title}
                 </div>
-                <p className="mt-1 text-xs leading-5 text-slate-400">
+                <p className="mt-1 text-xs leading-5 text-muted-foreground">
                   {item.desc}
                 </p>
               </div>
@@ -647,13 +651,13 @@ export function RaksmartCampaignPage() {
       </section>
 
       {/* 6. 验收要点、安全加固与官方售后说明 */}
-      <section className="py-14 sm:py-16">
+      <section className="bg-background py-14 sm:py-16">
         <div className="public-container space-y-10">
           <div className="space-y-2.5">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
               VERIFICATION &amp; SECURITY HARDENING
             </p>
-            <h2 className="font-editorial text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            <h2 className="font-editorial text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               部署验收要点与安全加固清单
             </h2>
           </div>
@@ -664,16 +668,16 @@ export function RaksmartCampaignPage() {
               return (
                 <div
                   key={item.title}
-                  className="flex items-start gap-4 rounded-2xl border border-white/10 bg-[#0C111E] p-5"
+                  className="flex items-start gap-4 rounded-2xl border border-border/80 bg-card p-5 shadow-2xs"
                 >
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-blue-300">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/5 text-primary">
                     <Icon className="size-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <h3 className="text-sm font-bold text-white sm:text-base">
+                    <h3 className="text-sm font-bold text-foreground sm:text-base">
                       {item.title}
                     </h3>
-                    <p className="mt-1.5 text-xs leading-6 text-slate-400 sm:text-sm">
+                    <p className="mt-1.5 text-xs leading-6 text-muted-foreground sm:text-sm">
                       {item.body}
                     </p>
                   </div>
@@ -683,33 +687,41 @@ export function RaksmartCampaignPage() {
           </div>
 
           {/* 服务与售后透明说明 */}
-          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-300">
-              <KeyRound className="size-4 text-amber-400" aria-hidden="true" />
+          <div className="rounded-2xl border border-border/85 bg-muted/35 p-6">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-foreground">
+              <KeyRound className="size-4 text-amber-600" aria-hidden="true" />
               服务主体与官方售后说明
             </div>
-            <div className="mt-4 grid grid-cols-1 gap-4 text-xs leading-6 text-slate-400 sm:grid-cols-2 sm:text-sm">
+            <div className="mt-4 grid grid-cols-1 gap-4 text-xs leading-6 text-muted-foreground sm:grid-cols-2 sm:text-sm">
               <div className="flex items-start gap-2.5">
                 <ShieldCheck
-                  className="mt-1 size-4 shrink-0 text-slate-300"
+                  className="mt-1 size-4 shrink-0 text-primary"
                   aria-hidden="true"
                 />
                 <p>
-                  <strong className="text-slate-200">服务主体说明：</strong>
+                  <strong className="font-semibold text-foreground">
+                    服务主体说明：
+                  </strong>
                   本站（服务器go）负责向官方争取渠道最低福利价与技术方案分享，服务器产品交付、网络稳定性及售后工单服务均由{" "}
-                  <strong className="text-slate-200">RAKsmart 官方商家</strong>
+                  <strong className="font-semibold text-foreground">
+                    RAKsmart 官方商家
+                  </strong>
                   直接提供。
                 </p>
               </div>
               <div className="flex items-start gap-2.5">
                 <RefreshCw
-                  className="mt-1 size-4 shrink-0 text-emerald-400"
+                  className="mt-1 size-4 shrink-0 text-emerald-600"
                   aria-hidden="true"
                 />
                 <p>
-                  <strong className="text-slate-200">双 ISP 质量保障：</strong>
+                  <strong className="font-semibold text-foreground">
+                    双 ISP 质量保障：
+                  </strong>
                   购买双 ISP 落地机后，如在{" "}
-                  <strong className="text-slate-200">24 小时内</strong>
+                  <strong className="font-semibold text-foreground">
+                    24 小时内
+                  </strong>
                   发现 IP 质量存在问题，可直接向 RAKsmart 提交工单申请更换，具体执行标准以商家工单回复为准。
                 </p>
               </div>

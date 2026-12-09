@@ -37,7 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function RaksmartPage() {
   return (
-    <div className="flex min-h-dvh flex-col bg-[#07090E]">
+    <div className="flex min-h-dvh flex-col bg-background">
       <Header language="zh" />
       <RaksmartCampaignPage />
       <Footer language="zh" />
