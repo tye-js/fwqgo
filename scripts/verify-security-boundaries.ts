@@ -277,11 +277,13 @@ function verifyPublicDatabaseImports(errors: string[]) {
                 (element) => element.name.text,
               )
             : [];
-        const isViewMutation = filePath.endsWith(
-          path.join("public", "actions", "post-views.ts"),
-        );
+        const isAnalyticsMutation =
+          filePath.endsWith(path.join("public", "actions", "post-views.ts")) ||
+          filePath.endsWith(
+            path.join("public", "actions", "campaign-events.ts"),
+          );
         const allowedNames = new Set(
-          isViewMutation ? ["analyticsDb"] : ["readDb"],
+          isAnalyticsMutation ? ["analyticsDb"] : ["readDb"],
         );
         const invalidNames = names.filter((name) => !allowedNames.has(name));
 

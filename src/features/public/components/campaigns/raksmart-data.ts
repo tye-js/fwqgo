@@ -61,7 +61,7 @@ export const RAKSMART_PRODUCTS: RaksmartProduct[] = [
     datacenter: "美国硅谷 (SV)",
     specs: [
       "2核 CPU / 4G 内存",
-      "50G NVMe 固态硬盘",
+      "50G HDD 硬盘",
       "1Gbps 带宽 / 1TB 流量",
       "回程 CN2 GIA + CMIN2",
       "支持免费私有内网",
@@ -83,7 +83,7 @@ export const RAKSMART_PRODUCTS: RaksmartProduct[] = [
     datacenter: "美国硅谷 (SV)",
     specs: [
       "1核 CPU / 2G 内存",
-      "50G HDD 硬盘",
+      "50G NVMe 固态硬盘",
       "NTT 5Gbps / 1TB 流量",
       "NTT 双 ISP 独享静态 IP",
       "同账号内网 0 流量互通",

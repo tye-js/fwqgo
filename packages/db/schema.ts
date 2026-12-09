@@ -2226,6 +2226,49 @@ export const homepageSlots = pgTable(
   }),
 );
 
+export const campaignDailyStats = pgTable(
+  "campaign_daily_stats",
+  {
+    id: serial("id").primaryKey(),
+    campaignSlug: varchar("campaignSlug", { length: 80 }).notNull(),
+    eventType: varchar("eventType", { length: 24 }).notNull(),
+    targetKey: varchar("targetKey", { length: 120 }).notNull(),
+    placement: varchar("placement", { length: 48 }).default("page").notNull(),
+    targetLabel: varchar("targetLabel", { length: 160 }),
+    targetUrl: text("targetUrl"),
+    statDate: varchar("statDate", { length: 10 }).notNull(),
+    count: integer("count").default(1).notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().notNull(),
+  },
+  (table) => ({
+    uniqueBucket: unique(
+      "campaign_daily_stats_slug_event_target_placement_date_unique",
+    ).on(
+      table.campaignSlug,
+      table.eventType,
+      table.targetKey,
+      table.placement,
+      table.statDate,
+    ),
+    campaignDateIdx: index("campaign_daily_stats_campaignSlug_statDate_idx").on(
+      table.campaignSlug,
+      table.statDate,
+    ),
+    campaignEventIdx: index(
+      "campaign_daily_stats_campaignSlug_eventType_idx",
+    ).on(table.campaignSlug, table.eventType),
+    eventTypeCheck: check(
+      "campaign_daily_stats_eventType_check",
+      sql`${table.eventType} in ('page_view', 'link_click')`,
+    ),
+    countCheck: check(
+      "campaign_daily_stats_count_check",
+      sql`${table.count} >= 0`,
+    ),
+  }),
+);
+
 export const knowledgeCategories = pgTable(
   "knowledge_categories",
   {

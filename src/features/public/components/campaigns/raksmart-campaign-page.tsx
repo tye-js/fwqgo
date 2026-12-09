@@ -20,6 +20,10 @@ import {
 } from "lucide-react";
 
 import { PublicAnchor } from "@/features/public/components/public-link";
+import {
+  CampaignPageViewTracker,
+  TrackedCampaignLink,
+} from "./campaign-tracker";
 import { RaksmartConfigurator } from "./raksmart-configurator";
 import {
   RAKSMART_CAMPAIGN_IMAGES,
@@ -94,8 +98,8 @@ const ARCHITECTURE_PILLARS = [
   {
     icon: Network,
     accent: "text-sky-700 bg-sky-50 border-sky-200",
-    title: "同机房内网直连不耗流量",
-    body: "同账号下硅谷线路机与落地机走私有内网高速转发，内网传输不计公网流量，既把可用流量变相翻倍，又彻底免去跨厂商公网抖动。",
+    title: "同机房内网直连（延迟 < 1ms）",
+    body: "同账号下硅谷线路机与落地机走私有内网高速转发，内网延迟 < 1ms 且不计公网流量，既把可用流量变相翻倍，又免去跨厂商公网抖动。",
   },
   {
     icon: Cpu,
@@ -140,6 +144,7 @@ export function RaksmartCampaignPage() {
       id="main-content"
       className="min-w-0 flex-1 bg-background text-foreground"
     >
+      <CampaignPageViewTracker campaignSlug="raksmart" />
       {/* 1. 浅色旗舰 Hero */}
       <section className="relative overflow-hidden border-b border-border/80 bg-gradient-to-b from-muted/55 via-background to-background">
         <div
@@ -171,9 +176,9 @@ export function RaksmartCampaignPage() {
                 </strong>{" "}
                 +{" "}
                 <strong className="font-semibold text-foreground">
-                  同机房 0 耗流私有内网
+                  同机房 0 耗流私有内网（延迟 &lt; 1ms）
                 </strong>
-                ，并可随时加购 $1/月弹性 IP。彻底终结 Claude 封号、ChatGPT 隐性降智、Gemini 地区受限与晚高峰断流。
+                ，并可随时加购 $1/月弹性 IP。降低 Claude 封号概率，缓解 ChatGPT 隐性降智、Gemini 地区受限与晚高峰断流。
               </p>
 
               {/* 关键参数条 */}
@@ -181,7 +186,7 @@ export function RaksmartCampaignPage() {
                 {[
                   { label: "年付成套折合", value: "$7.49/月" },
                   { label: "入口峰值带宽", value: "1Gbps / 1T" },
-                  { label: "同机房内网", value: "0 流量消耗" },
+                  { label: "私有内网延迟", value: "< 1ms" },
                   { label: "价格权益", value: "续费同价" },
                 ].map((stat) => (
                   <div
@@ -348,7 +353,11 @@ export function RaksmartCampaignPage() {
                     </div>
 
                     <div className="mt-6">
-                      <PublicAnchor
+                      <TrackedCampaignLink
+                        campaignSlug="raksmart"
+                        targetKey={product.id}
+                        placement="matrix"
+                        targetLabel={product.name}
                         href={product.href}
                         target="_blank"
                         rel="nofollow sponsored noopener"
@@ -360,7 +369,7 @@ export function RaksmartCampaignPage() {
                       >
                         立即锁定专享价购买
                         <ArrowUpRight className="size-4" aria-hidden="true" />
-                      </PublicAnchor>
+                      </TrackedCampaignLink>
                     </div>
                   </article>
                 );

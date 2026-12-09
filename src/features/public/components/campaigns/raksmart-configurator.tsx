@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { PublicAnchor } from "@/features/public/components/public-link";
+import { trackCampaignEvent } from "./campaign-tracker";
 import {
   RAKSMART_ELASTIC_IP_TOOL,
   RAKSMART_PRODUCTS,
@@ -154,7 +155,7 @@ export function RaksmartConfigurator() {
                       </span>
                     </div>
                     <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                      2核 4G · 50G NVMe · 1G 带宽 / 1T 流量 · 电信联通 CN2 GIA + 移动 CMIN2
+                      2核 4G · {cycle === "yearly" ? "50G NVMe" : "50G HDD"} · 1G 带宽 / 1T 流量 · 电信联通 CN2 GIA + 移动 CMIN2
                     </p>
                   </div>
                   <div className="text-right tabular-nums">
@@ -185,7 +186,7 @@ export function RaksmartConfigurator() {
                       </span>
                     </div>
                     <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                      1核 2G · 50G HDD · NTT 5G/T · 双 ISP 独享静态 IP · 同账号免费内网互通
+                      1核 2G · {cycle === "yearly" ? "50G NVMe" : "50G HDD"} · NTT 5G/T · 双 ISP 独享静态 IP · 同账号免费内网互通
                     </p>
                   </div>
                   <div className="text-right tabular-nums">
@@ -249,7 +250,7 @@ export function RaksmartConfigurator() {
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <Check className="size-3.5 text-emerald-600" aria-hidden="true" />
-              同机房私有内网不计公网流量
+              同机房私有内网延迟 &lt; 1ms，不计公网流量
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Check className="size-3.5 text-emerald-600" aria-hidden="true" />
@@ -301,6 +302,16 @@ export function RaksmartConfigurator() {
                   href={transit.href}
                   target="_blank"
                   rel="nofollow sponsored noopener"
+                  onClick={() =>
+                    trackCampaignEvent({
+                      campaignSlug: "raksmart",
+                      eventType: "link_click",
+                      targetKey: transit.id,
+                      placement: "configurator",
+                      targetLabel: transit.name,
+                      targetUrl: transit.href,
+                    })
+                  }
                   className="flex min-h-12 w-full items-center justify-between gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <span>
@@ -313,6 +324,16 @@ export function RaksmartConfigurator() {
                   href={landing.href}
                   target="_blank"
                   rel="nofollow sponsored noopener"
+                  onClick={() =>
+                    trackCampaignEvent({
+                      campaignSlug: "raksmart",
+                      eventType: "link_click",
+                      targetKey: landing.id,
+                      placement: "configurator",
+                      targetLabel: landing.name,
+                      targetUrl: landing.href,
+                    })
+                  }
                   className="flex min-h-12 w-full items-center justify-between gap-2 rounded-xl border border-emerald-600/40 bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                 >
                   <span>
@@ -330,6 +351,16 @@ export function RaksmartConfigurator() {
                 href={transit.href}
                 target="_blank"
                 rel="nofollow sponsored noopener"
+                onClick={() =>
+                  trackCampaignEvent({
+                    campaignSlug: "raksmart",
+                    eventType: "link_click",
+                    targetKey: transit.id,
+                    placement: "configurator",
+                    targetLabel: transit.name,
+                    targetUrl: transit.href,
+                  })
+                }
                 className="flex min-h-12 w-full items-center justify-between gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span>
@@ -343,6 +374,16 @@ export function RaksmartConfigurator() {
                 href={landing.href}
                 target="_blank"
                 rel="nofollow sponsored noopener"
+                onClick={() =>
+                  trackCampaignEvent({
+                    campaignSlug: "raksmart",
+                    eventType: "link_click",
+                    targetKey: landing.id,
+                    placement: "configurator",
+                    targetLabel: landing.name,
+                    targetUrl: landing.href,
+                  })
+                }
                 className="flex min-h-12 w-full items-center justify-between gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
               >
                 <span>
