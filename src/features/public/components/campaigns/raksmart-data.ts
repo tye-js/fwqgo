@@ -23,9 +23,9 @@ export type RaksmartProduct = {
  * 图片生成后放入 `public/img/campaigns/raksmart/` 并填入对应路径即可自动启用。
  */
 export const RAKSMART_CAMPAIGN_IMAGES = {
-  hero: "/img/campaigns/raksmart/raksmart-hero.webp" as string | null,
-  topology: "/img/campaigns/raksmart/raksmart-topology.webp" as string | null,
-  elasticIp: "/img/campaigns/raksmart/raksmart-elastic-ip.webp" as string | null,
+  hero: "/img/campaigns/raksmart/raksmart-hero-v2.webp" as string | null,
+  topology: "/img/campaigns/raksmart/raksmart-topology-v2.webp" as string | null,
+  elasticIp: "/img/campaigns/raksmart/raksmart-elastic-ip-v2.webp" as string | null,
 };
 
 export const RAKSMART_PRODUCTS: RaksmartProduct[] = [
