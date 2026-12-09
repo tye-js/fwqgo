@@ -48,7 +48,7 @@ function CampaignImageFrame({
   if (src) {
     return (
       <div
-        className={`relative w-full overflow-hidden rounded-2xl border border-border/80 bg-[#090D16] shadow-md ${aspectClass}`}
+        className={`relative w-full overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm ${aspectClass}`}
       >
         <Image
           src={src}
@@ -151,7 +151,7 @@ export function RaksmartCampaignPage() {
             <div className="min-w-0 space-y-6 lg:col-span-7">
               <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-amber-500/35 bg-amber-50 px-3.5 py-1 text-xs font-semibold tracking-wide text-amber-800">
                 <Sparkles className="size-3.5 shrink-0 text-amber-600" aria-hidden="true" />
-                <span>FWQGO × RAKsmart 品牌联名专享 · 全系续费同价</span>
+                <span>AI 开发出海专享 · 全系续费同价</span>
               </div>
 
               <h1 className="font-editorial break-words text-3xl font-bold leading-[1.15] tracking-tight text-foreground sm:text-4xl lg:text-[2.75rem]">
@@ -210,7 +210,7 @@ export function RaksmartCampaignPage() {
                   href="#product-matrix"
                   className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-border bg-card px-5 text-sm font-semibold text-foreground transition-colors hover:border-foreground/30 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  查看 5 款联名套餐
+                  查看 5 款专享套餐
                 </PublicAnchor>
                 <PublicAnchor
                   href="#ai-deploy"
@@ -225,7 +225,7 @@ export function RaksmartCampaignPage() {
             <div className="lg:col-span-5">
               <CampaignImageFrame
                 src={RAKSMART_CAMPAIGN_IMAGES.hero}
-                alt="FWQGO × RAKsmart 硅谷双机内网专线主视觉"
+                alt="AI 开发出海专享 · 硅谷双机内网专线主视觉"
                 slotCode="IMAGE SLOT 01 · 16:9"
                 slotLabel="Hero 主视觉图（raksmart-hero.webp）"
                 aspectClass="aspect-video"
@@ -248,7 +248,7 @@ export function RaksmartCampaignPage() {
               EXCLUSIVE PRICING &amp; BUNDLE CONFIGURATOR
             </p>
             <h2 className="font-editorial text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-              联名专属底价选配台与全系 5 款产品矩阵
+              AI 开发出海专享选配台与全系 5 款产品矩阵
             </h2>
             <p className="max-w-3xl text-sm leading-6 text-muted-foreground sm:text-base">
               主推「线路机 + 双 ISP 落地机」双机成套方案，也支持单独选购线路机或落地机；全系续费同价，无次年涨价套路。
@@ -411,9 +411,9 @@ export function RaksmartCampaignPage() {
                   <CampaignImageFrame
                     src={RAKSMART_CAMPAIGN_IMAGES.elasticIp}
                     alt="硅谷弹性 IP 模块化扩展小工具"
-                    slotCode="IMAGE SLOT 03 · 4:3"
+                    slotCode="IMAGE SLOT 03 · 16:9"
                     slotLabel="弹性 IP 芯片模块配图（raksmart-elastic-ip.webp）"
-                    aspectClass="aspect-[4/3]"
+                    aspectClass="aspect-video"
                     sizes="(max-width: 1023px) calc(100vw - 3rem), 360px"
                   />
                 </div>
@@ -451,7 +451,7 @@ export function RaksmartCampaignPage() {
                 <strong className="font-semibold text-foreground">
                   同一个 RAKsmart 账号
                 </strong>
-                ，并依次通过上方专属链接购买线路机与落地机。只有同一账号下的硅谷主机才能打通私有内网通信，同时锁死联名最低福利价与续费同价权益。
+                ，并依次通过上方专属链接购买线路机与落地机。只有同一账号下的硅谷主机才能打通私有内网通信，同时锁死全网专属最低福利价与续费同价权益。
               </p>
             </div>
 
