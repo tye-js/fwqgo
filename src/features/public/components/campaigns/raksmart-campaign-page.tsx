@@ -105,7 +105,7 @@ const ARCHITECTURE_PILLARS = [
     icon: Cpu,
     accent: "text-amber-700 bg-amber-50 border-amber-200",
     title: "弹性 IP 池按需自由分流",
-    body: "线路机随时可加购 $1/月弹性 IP，哪个 IP 脏了或被风控直接不续费即可，无需换机重装；配合落地机实现 Claude / GPT / Gemini 独立分流。",
+    body: "线路机（$1/月）与双 ISP 落地机（$2/月）均支持随时加购弹性 IP，哪个 IP 脏了或被风控直接不续费即可，无需换机重装，轻松实现 Claude / GPT / Gemini 独立分流。",
   },
   {
     icon: Server,
@@ -124,7 +124,7 @@ const VERIFICATION_ITEMS = [
   {
     icon: Layers,
     title: "验证多 AI 独立 IP 分流",
-    body: "若线路机加购了 $1/月弹性 IP，可直接让 AI 助手将 Gemini、ChatGPT、Claude 按域名规则分别绑定不同出口 IP，实现零串号隔离。",
+    body: "若为线路机（$1/月）或双 ISP 落地机（$2/月）加购了弹性 IP，可直接让 AI 助手将 Gemini、ChatGPT、Claude 按域名规则分别绑定不同出口 IP，实现零串号隔离。",
   },
   {
     icon: Lock,
@@ -178,7 +178,7 @@ export function RaksmartCampaignPage() {
                 <strong className="font-semibold text-foreground">
                   同机房 0 耗流私有内网（延迟 &lt; 1ms）
                 </strong>
-                ，并可随时加购 $1/月弹性 IP。降低 Claude 封号概率，缓解 ChatGPT 隐性降智、Gemini 地区受限与晚高峰断流。
+                ，并可随时加购弹性 IP（精品 CN2 $1/月、双 ISP $2/月）。降低 Claude 封号概率，缓解 ChatGPT 隐性降智、Gemini 地区受限与晚高峰断流。
               </p>
 
               {/* 关键参数条 */}
@@ -386,7 +386,7 @@ export function RaksmartCampaignPage() {
                       {RAKSMART_ELASTIC_IP_TOOL.badge}
                     </span>
                     <span className="font-mono text-xs font-bold text-foreground">
-                      $1 / 月 · 按需加购
+                      精品 CN2 $1/月 · 双 ISP $2/月
                     </span>
                   </div>
 
@@ -414,6 +414,22 @@ export function RaksmartCampaignPage() {
                       </li>
                     ))}
                   </ul>
+
+                  <div className="pt-1">
+                    <TrackedCampaignLink
+                      campaignSlug="raksmart"
+                      targetKey={RAKSMART_ELASTIC_IP_TOOL.id}
+                      placement="matrix"
+                      targetLabel={RAKSMART_ELASTIC_IP_TOOL.name}
+                      href={RAKSMART_ELASTIC_IP_TOOL.href}
+                      target="_blank"
+                      rel="nofollow sponsored noopener"
+                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-amber-600 px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                    >
+                      立即加购弹性 IP（CN2 $1/月 · 双 ISP $2/月）
+                      <ArrowUpRight className="size-4" aria-hidden="true" />
+                    </TrackedCampaignLink>
+                  </div>
                 </div>
 
                 <div className="lg:col-span-4">
@@ -551,7 +567,7 @@ export function RaksmartCampaignPage() {
 
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-50/80 px-4 py-3 text-xs text-amber-900">
                 <span className="font-semibold">
-                  + 可选扩展：线路机后台按需加购 $1/月弹性 IP 池
+                  + 可选扩展：线路机加购 $1/月弹性 IP · 双 ISP 落地机加购 $2/月弹性 IP
                 </span>
                 <span className="text-amber-800">
                   按域名自由分流 · 脏了即弃免换机

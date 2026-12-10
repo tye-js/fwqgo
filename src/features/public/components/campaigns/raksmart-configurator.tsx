@@ -35,7 +35,8 @@ const INTENT_OPTIONS: Array<{
 export function RaksmartConfigurator() {
   const [intent, setIntent] = useState<BundleIntent>("bundle");
   const [cycle, setCycle] = useState<BillingCycle>("yearly");
-  const [elasticIpCount, setElasticIpCount] = useState<number>(0);
+  const [cn2ElasticCount, setCn2ElasticCount] = useState<number>(0);
+  const [ispElasticCount, setIspElasticCount] = useState<number>(0);
 
   const transit = RAKSMART_PRODUCTS.find(
     (p) => p.role === "transit" && p.cycle === cycle,
@@ -46,7 +47,9 @@ export function RaksmartConfigurator() {
 
   const includeTransit = intent === "bundle" || intent === "transit";
   const includeLanding = intent === "bundle" || intent === "landing";
-  const effectiveElasticCount = includeTransit ? elasticIpCount : 0;
+  const effectiveCn2Elastic = includeTransit ? cn2ElasticCount : 0;
+  const effectiveIspElastic = includeLanding ? ispElasticCount : 0;
+  const effectiveElasticCount = effectiveCn2Elastic + effectiveIspElastic;
 
   const baseExclusive =
     (includeTransit ? transit.exclusivePrice : 0) +
@@ -54,10 +57,10 @@ export function RaksmartConfigurator() {
   const baseOriginal =
     (includeTransit ? transit.originalPrice : 0) +
     (includeLanding ? landing.originalPrice : 0);
-  const elasticCycleCost =
-    effectiveElasticCount *
-    RAKSMART_ELASTIC_IP_TOOL.pricePerMonth *
-    (cycle === "yearly" ? 12 : 1);
+  const elasticMonthlyCost =
+    effectiveCn2Elastic * RAKSMART_ELASTIC_IP_TOOL.cn2PricePerMonth +
+    effectiveIspElastic * RAKSMART_ELASTIC_IP_TOOL.ispPricePerMonth;
+  const elasticCycleCost = elasticMonthlyCost * (cycle === "yearly" ? 12 : 1);
 
   const totalExclusive = baseExclusive + elasticCycleCost;
   const totalSavings = Math.max(0, baseOriginal - baseExclusive);
@@ -155,7 +158,7 @@ export function RaksmartConfigurator() {
                       </span>
                     </div>
                     <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                      2核 4G · {cycle === "yearly" ? "50G NVMe" : "50G HDD"} · 1G 带宽 / 1T 流量 · 电信联通 CN2 GIA + 移动 CMIN2
+                      2核 4G · 50G NVMe · 1G 带宽 / 1T 流量 · 电信联通 CN2 GIA + 移动 CMIN2
                     </p>
                   </div>
                   <div className="text-right tabular-nums">
@@ -186,7 +189,7 @@ export function RaksmartConfigurator() {
                       </span>
                     </div>
                     <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                      1核 2G · {cycle === "yearly" ? "50G NVMe" : "50G HDD"} · NTT 5G/T · 双 ISP 独享静态 IP · 同账号免费内网互通
+                      1核 2G · 50G HDD · NTT 5G/T · 双 ISP 独享静态 IP · 同账号免费内网互通
                     </p>
                   </div>
                   <div className="text-right tabular-nums">
@@ -203,48 +206,103 @@ export function RaksmartConfigurator() {
               </div>
             ) : null}
 
-            {/* 第 5 款小工具：弹性 IP 可选叠加器 */}
-            {includeTransit ? (
-              <div className="flex flex-col justify-between gap-3 rounded-xl border border-border/80 bg-muted/30 p-4 sm:flex-row sm:items-center">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Cpu className="size-4 text-amber-600" aria-hidden="true" />
-                    <span className="text-sm font-semibold text-foreground">
-                      可选小工具：弹性 IP 池（+$1/月/个）
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                    买线路机后可在后台随用随加，多 AI 账号独立分流，IP 脏了直接取消续费。
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <button
-                    type="button"
-                    aria-label="减少弹性 IP 数量"
-                    onClick={() =>
-                      setElasticIpCount((prev) => Math.max(0, prev - 1))
-                    }
-                    disabled={elasticIpCount === 0}
-                    className="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    <Minus className="size-4" aria-hidden="true" />
-                  </button>
-                  <span className="w-8 text-center font-mono text-sm font-bold tabular-nums text-foreground">
-                    {elasticIpCount}
+            {/* 第 5 款小工具：弹性 IP 可选叠加器（CN2 $1/月 + 双 ISP $2/月） */}
+            <div className="space-y-2.5 rounded-xl border border-border/80 bg-muted/30 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Cpu className="size-4 text-amber-600" aria-hidden="true" />
+                  <span className="text-sm font-semibold text-foreground">
+                    可选小工具：弹性 IP 池（按需加购）
                   </span>
-                  <button
-                    type="button"
-                    aria-label="增加弹性 IP 数量"
-                    onClick={() =>
-                      setElasticIpCount((prev) => Math.min(5, prev + 1))
-                    }
-                    className="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted"
-                  >
-                    <Plus className="size-4" aria-hidden="true" />
-                  </button>
                 </div>
+                <span className="font-mono text-[11px] font-medium text-amber-800">
+                  CN2 $1/月 · 双 ISP $2/月
+                </span>
               </div>
-            ) : null}
+              <p className="text-xs leading-5 text-muted-foreground">
+                线路机与双 ISP 落地机均可按需加购弹性 IP，多 AI 账号独立分流，IP 脏了直接取消续费。
+              </p>
+
+              <div className="grid grid-cols-1 gap-2.5 pt-1 sm:grid-cols-2">
+                {includeTransit ? (
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-border/75 bg-card px-3 py-2">
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-foreground">
+                        精品 CN2 弹性 IP
+                      </div>
+                      <div className="font-mono text-[11px] text-muted-foreground">
+                        +${RAKSMART_ELASTIC_IP_TOOL.cn2PricePerMonth}/月/个
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <button
+                        type="button"
+                        aria-label="减少精品 CN2 弹性 IP 数量"
+                        onClick={() =>
+                          setCn2ElasticCount((prev) => Math.max(0, prev - 1))
+                        }
+                        disabled={cn2ElasticCount === 0}
+                        className="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <Minus className="size-4" aria-hidden="true" />
+                      </button>
+                      <span className="w-6 text-center font-mono text-sm font-bold tabular-nums text-foreground">
+                        {cn2ElasticCount}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="增加精品 CN2 弹性 IP 数量"
+                        onClick={() =>
+                          setCn2ElasticCount((prev) => Math.min(5, prev + 1))
+                        }
+                        className="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:bg-muted"
+                      >
+                        <Plus className="size-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
+
+                {includeLanding ? (
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-border/75 bg-card px-3 py-2">
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-foreground">
+                        双 ISP 落地弹性 IP
+                      </div>
+                      <div className="font-mono text-[11px] text-muted-foreground">
+                        +${RAKSMART_ELASTIC_IP_TOOL.ispPricePerMonth}/月/个
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <button
+                        type="button"
+                        aria-label="减少双 ISP 弹性 IP 数量"
+                        onClick={() =>
+                          setIspElasticCount((prev) => Math.max(0, prev - 1))
+                        }
+                        disabled={ispElasticCount === 0}
+                        className="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <Minus className="size-4" aria-hidden="true" />
+                      </button>
+                      <span className="w-6 text-center font-mono text-sm font-bold tabular-nums text-foreground">
+                        {ispElasticCount}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="增加双 ISP 弹性 IP 数量"
+                        onClick={() =>
+                          setIspElasticCount((prev) => Math.min(5, prev + 1))
+                        }
+                        className="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:bg-muted"
+                      >
+                        <Plus className="size-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-muted-foreground">
@@ -393,6 +451,30 @@ export function RaksmartConfigurator() {
                 <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
               </PublicAnchor>
             )}
+            {effectiveElasticCount > 0 ? (
+              <PublicAnchor
+                href={RAKSMART_ELASTIC_IP_TOOL.href}
+                target="_blank"
+                rel="nofollow sponsored noopener"
+                onClick={() =>
+                  trackCampaignEvent({
+                    campaignSlug: "raksmart",
+                    eventType: "link_click",
+                    targetKey: RAKSMART_ELASTIC_IP_TOOL.id,
+                    placement: "configurator",
+                    targetLabel: RAKSMART_ELASTIC_IP_TOOL.name,
+                    targetUrl: RAKSMART_ELASTIC_IP_TOOL.href,
+                  })
+                }
+                className="flex min-h-12 w-full items-center justify-between gap-2 rounded-xl border border-amber-500/45 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900 transition-colors hover:bg-amber-100/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+              >
+                <span>
+                  加购弹性 IP（{effectiveElasticCount} 个 · +$
+                  {elasticMonthlyCost}/月）
+                </span>
+                <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
+              </PublicAnchor>
+            ) : null}
           </div>
         </div>
       </div>

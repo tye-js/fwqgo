@@ -24,8 +24,8 @@ export type RaksmartProduct = {
  */
 export const RAKSMART_CAMPAIGN_IMAGES = {
   hero: "/img/campaigns/raksmart/raksmart-hero-v2.webp" as string | null,
-  topology: "/img/campaigns/raksmart/raksmart-topology-v2.webp" as string | null,
-  elasticIp: "/img/campaigns/raksmart/raksmart-elastic-ip-v2.webp" as string | null,
+  topology: "/img/campaigns/raksmart/raksmart-topology-v3.webp" as string | null,
+  elasticIp: "/img/campaigns/raksmart/raksmart-elastic-ip-v3.webp" as string | null,
 };
 
 export const RAKSMART_PRODUCTS: RaksmartProduct[] = [
@@ -42,7 +42,7 @@ export const RAKSMART_PRODUCTS: RaksmartProduct[] = [
       "1Gbps 带宽 / 1TB 流量",
       "回程 CN2 GIA + CMIN2",
       "支持免费私有内网",
-      "支持加购 $1/月弹性 IP",
+      "支持加购 $1/月精品 CN2 弹性 IP",
     ],
     originalPrice: 59.9,
     exclusivePrice: 54.9,
@@ -61,11 +61,11 @@ export const RAKSMART_PRODUCTS: RaksmartProduct[] = [
     datacenter: "美国硅谷 (SV)",
     specs: [
       "2核 CPU / 4G 内存",
-      "50G HDD 硬盘",
+      "50G NVMe 固态硬盘",
       "1Gbps 带宽 / 1TB 流量",
       "回程 CN2 GIA + CMIN2",
       "支持免费私有内网",
-      "支持加购 $1/月弹性 IP",
+      "支持加购 $1/月精品 CN2 弹性 IP",
     ],
     originalPrice: 5.99,
     exclusivePrice: 5.49,
@@ -83,10 +83,11 @@ export const RAKSMART_PRODUCTS: RaksmartProduct[] = [
     datacenter: "美国硅谷 (SV)",
     specs: [
       "1核 CPU / 2G 内存",
-      "50G NVMe 固态硬盘",
+      "50G HDD 硬盘",
       "NTT 5Gbps / 1TB 流量",
       "NTT 双 ISP 独享静态 IP",
       "同账号内网 0 流量互通",
+      "支持加购 $2/月双 ISP 弹性 IP",
       "24h IP 质量问题可工单更换",
     ],
     originalPrice: 55.2,
@@ -110,6 +111,7 @@ export const RAKSMART_PRODUCTS: RaksmartProduct[] = [
       "NTT 5Gbps / 1TB 流量",
       "NTT 双 ISP 独享静态 IP",
       "同账号内网 0 流量互通",
+      "支持加购 $2/月双 ISP 弹性 IP",
       "24h IP 质量问题可工单更换",
     ],
     originalPrice: 5.52,
@@ -122,16 +124,19 @@ export const RAKSMART_PRODUCTS: RaksmartProduct[] = [
 ];
 
 export const RAKSMART_ELASTIC_IP_TOOL = {
+  id: "elastic-ip",
   name: "硅谷弹性 IP 增值小工具",
-  pricePerMonth: 1,
+  cn2PricePerMonth: 1,
+  ispPricePerMonth: 2,
+  href: "https://www.raksmart.com/cps/10958",
   badge: "第 5 款 · 模块化扩展工具",
-  headline: "仅需 $1/月按需加购，脏了即弃免换机",
+  headline: "精品 CN2 $1/月 · 双 ISP $2/月，按需加购脏了即弃",
   description:
-    "购买线路机后可随时在 RAKsmart 控制台按需加购弹性 IP。无需重装系统、无需换机，哪个 IP 触发风控或送中直接取消续费即可；搭配落地机组成多 IP 出口池，可将 Claude、ChatGPT、Gemini 按域名规则独立分流隔离。",
+    "线路机与双 ISP 落地机均支持在 RAKsmart 控制台按需加购弹性 IP：精品 CN2 弹性 IP 仅 $1/月，NTT 双 ISP 弹性 IP 仅 $2/月。无需重装系统、无需换机，哪个 IP 触发风控或送中直接取消续费即可；自由组建多 IP 出口池，将 Claude、ChatGPT、Gemini 按域名规则独立分流隔离。",
   highlights: [
-    "线路机后台随时一键加购，随用随加",
-    "IP 被风控直接不续费，零迁移与重装成本",
-    "与双 ISP 落地机组成多出口池，避免单 IP 故障导致全线 AI 罢工",
+    "精品 CN2 线路机弹性 IP：$1/月，低成本扩展多入口",
+    "NTT 双 ISP 落地机弹性 IP：$2/月，独享纯净多出口池",
+    "IP 被风控直接取消续费，零换机与重装成本",
   ],
 };
 
@@ -150,6 +155,6 @@ export const RAKSMART_AI_DEPLOY_PROMPT = `请帮我自动化部署一套“线�
 3. 在【线路机】上安装 sing-box，配置以下入站协议（二选一或同时配置）：
    - VLESS-Reality（监听 TCP 443 端口）
    - Hysteria2（监听 UDP 443 端口）
-4. 在【线路机】上配置出站分流：默认将流量通过内网转发至【落地机】出口；如果后续我给线路机加了弹性 IP，请预留清晰的分流规则结构方便我按域名分配不同出口 IP。
+4. 在【线路机】上配置出站分流：默认将流量通过内网转发至【落地机】出口；如果后续我给线路机（$1/月）或双 ISP 落地机（$2/月）加购了弹性 IP，请预留清晰的分流规则结构方便我按域名分配不同出口 IP。
 5. 开启系统 BBR 拥塞控制，设置服务开机自启，并测试端到端连通性及落地出口 IP 是否正确。
 6. 部署完成后，请直接输出可直接导入客户端的节点订阅链接和配置参数汇总。`;
