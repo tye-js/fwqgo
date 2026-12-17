@@ -4060,6 +4060,278 @@ export const networkAssessmentPublicationEvents = pgTable(
   }),
 );
 
+// ---------------------------------------------------------------------------
+// vps.fwqgo.com 补货监控。与主站套餐库（server_offers 等）完全隔离：
+// 商家与套餐由 CMS 维护，库存检测、补货事件、Web Push 订阅与投递由 apps/vps 进程负责。
+// ---------------------------------------------------------------------------
+
+export const vpsMerchants = pgTable(
+  "vps_merchants",
+  {
+    id: serial("id").primaryKey(),
+    slug: varchar("slug", { length: 80 }).notNull().unique(),
+    name: text("name").notNull(),
+    websiteUrl: text("websiteUrl"),
+    // 同一商家的套餐按这个间隔轮询，并在同一轮里串行请求，避免压垮商家官网。
+    checkIntervalSeconds: integer("checkIntervalSeconds")
+      .default(180)
+      .notNull(),
+    // 为空时使用 WHMCS 常见缺货文案；填写后完全替换默认规则（正则，不区分大小写）。
+    outOfStockPattern: text("outOfStockPattern"),
+    // 填写后，页面必须命中它才算有货，用于非 WHMCS 页面。
+    inStockPattern: text("inStockPattern"),
+    enabled: boolean("enabled").default(true).notNull(),
+    sortOrder: integer("sortOrder").default(0).notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt"),
+  },
+  (table) => ({
+    enabledSortIdx: index("vps_merchants_enabled_sortOrder_idx").on(
+      table.enabled,
+      table.sortOrder,
+    ),
+    intervalCheck: check(
+      "vps_merchants_checkIntervalSeconds_check",
+      sql`${table.checkIntervalSeconds} between 30 and 86400`,
+    ),
+  }),
+);
+
+export const vpsProducts = pgTable(
+  "vps_products",
+  {
+    id: serial("id").primaryKey(),
+    merchantId: integer("merchantId").notNull(),
+    name: text("name").notNull(),
+    regionCode: varchar("regionCode", { length: 16 }).notNull(),
+    location: text("location"),
+    lineTags: jsonb("lineTags")
+      .$type<string[]>()
+      .default(sql`'[]'::jsonb`)
+      .notNull(),
+    cpuCores: numeric("cpuCores", { precision: 6, scale: 2 }),
+    memoryMb: integer("memoryMb"),
+    diskGb: integer("diskGb"),
+    trafficGb: integer("trafficGb"),
+    bandwidthMbps: integer("bandwidthMbps"),
+    price: numeric("price", { precision: 12, scale: 2 }).notNull(),
+    currency: varchar("currency", { length: 8 }).default("USD").notNull(),
+    billingCycle: varchar("billingCycle", { length: 16 })
+      .default("monthly")
+      .notNull(),
+    monthlyPriceUsd: numeric("monthlyPriceUsd", {
+      precision: 12,
+      scale: 4,
+    }).notNull(),
+    checkUrl: text("checkUrl").notNull(),
+    purchaseUrl: text("purchaseUrl").notNull(),
+    // unknown 只表示「还没有成功检测过」。检测失败不会改写库存状态，
+    // 因此一次网络错误不会制造虚假的缺货/补货事件。
+    stockStatus: varchar("stockStatus", { length: 16 })
+      .default("unknown")
+      .notNull(),
+    stockChangedAt: timestamp("stockChangedAt"),
+    lastCheckedAt: timestamp("lastCheckedAt"),
+    lastSuccessAt: timestamp("lastSuccessAt"),
+    lastError: text("lastError"),
+    consecutiveErrors: integer("consecutiveErrors").default(0).notNull(),
+    nextCheckAt: timestamp("nextCheckAt").defaultNow().notNull(),
+    enabled: boolean("enabled").default(true).notNull(),
+    sortOrder: integer("sortOrder").default(0).notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt"),
+  },
+  (table) => ({
+    merchantIdx: index("vps_products_merchantId_idx").on(table.merchantId),
+    enabledNextCheckIdx: index("vps_products_enabled_nextCheckAt_idx").on(
+      table.enabled,
+      table.nextCheckAt,
+    ),
+    merchantFk: foreignKey({
+      columns: [table.merchantId],
+      foreignColumns: [vpsMerchants.id],
+      name: "vps_products_merchantId_vps_merchants_id_fk",
+    }).onDelete("cascade"),
+    stockStatusCheck: check(
+      "vps_products_stockStatus_check",
+      sql`${table.stockStatus} in ('unknown', 'in_stock', 'out_of_stock')`,
+    ),
+    billingCycleCheck: check(
+      "vps_products_billingCycle_check",
+      sql`${table.billingCycle} in ('monthly', 'quarterly', 'semiannual', 'yearly', 'biennial', 'triennial')`,
+    ),
+    currencyCheck: check(
+      "vps_products_currency_check",
+      sql`${table.currency} in ('USD', 'CNY', 'EUR', 'GBP', 'HKD', 'JPY', 'CAD', 'AUD')`,
+    ),
+    priceCheck: check(
+      "vps_products_price_check",
+      sql`${table.price} >= 0 and ${table.monthlyPriceUsd} >= 0`,
+    ),
+    lineTagsCheck: check(
+      "vps_products_lineTags_check",
+      sql`jsonb_typeof(${table.lineTags}) = 'array'`,
+    ),
+    errorsCheck: check(
+      "vps_products_consecutiveErrors_check",
+      sql`${table.consecutiveErrors} >= 0`,
+    ),
+  }),
+);
+
+export const vpsStockEvents = pgTable(
+  "vps_stock_events",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    productId: integer("productId").notNull(),
+    fromStatus: varchar("fromStatus", { length: 16 }).notNull(),
+    toStatus: varchar("toStatus", { length: 16 }).notNull(),
+    monthlyPriceUsd: numeric("monthlyPriceUsd", { precision: 12, scale: 4 }),
+    // none：售罄事件不推送；pending：等待扇出；done：已写入投递队列；
+    // skipped：冷却期内的重复补货（商家页面抖动），不再推送。
+    fanoutStatus: varchar("fanoutStatus", { length: 16 })
+      .default("none")
+      .notNull(),
+    occurredAt: timestamp("occurredAt").defaultNow().notNull(),
+  },
+  (table) => ({
+    occurredAtIdx: index("vps_stock_events_occurredAt_idx").on(
+      table.occurredAt,
+    ),
+    productOccurredAtIdx: index("vps_stock_events_productId_occurredAt_idx").on(
+      table.productId,
+      table.occurredAt,
+    ),
+    pendingFanoutIdx: index("vps_stock_events_pending_fanout_idx")
+      .on(table.id)
+      .where(sql`${table.fanoutStatus} = 'pending'`),
+    productFk: foreignKey({
+      columns: [table.productId],
+      foreignColumns: [vpsProducts.id],
+      name: "vps_stock_events_productId_vps_products_id_fk",
+    }).onDelete("cascade"),
+    statusCheck: check(
+      "vps_stock_events_status_check",
+      sql`${table.fromStatus} in ('unknown', 'in_stock', 'out_of_stock') and ${table.toStatus} in ('in_stock', 'out_of_stock')`,
+    ),
+    fanoutStatusCheck: check(
+      "vps_stock_events_fanoutStatus_check",
+      sql`${table.fanoutStatus} in ('none', 'pending', 'done', 'skipped')`,
+    ),
+  }),
+);
+
+export const vpsPushDevices = pgTable(
+  "vps_push_devices",
+  {
+    id: serial("id").primaryKey(),
+    endpoint: text("endpoint").notNull().unique(),
+    p256dh: text("p256dh").notNull(),
+    auth: text("auth").notNull(),
+    userAgent: text("userAgent"),
+    failureCount: integer("failureCount").default(0).notNull(),
+    lastSuccessAt: timestamp("lastSuccessAt"),
+    // 推送服务返回 404/410 后停用；同一浏览器重新订阅时会用新的密钥复活。
+    disabledAt: timestamp("disabledAt"),
+    lastSeenAt: timestamp("lastSeenAt").defaultNow().notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  },
+  (table) => ({
+    failureCountCheck: check(
+      "vps_push_devices_failureCount_check",
+      sql`${table.failureCount} >= 0`,
+    ),
+  }),
+);
+
+export const vpsSubscriptions = pgTable(
+  "vps_subscriptions",
+  {
+    id: serial("id").primaryKey(),
+    deviceId: integer("deviceId").notNull(),
+    productId: integer("productId"),
+    filter: jsonb("filter").$type<Record<string, unknown>>(),
+    // 规范化后的筛选条件，用于同一设备的重复订阅去重。
+    filterKey: varchar("filterKey", { length: 512 }),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  },
+  (table) => ({
+    deviceIdx: index("vps_subscriptions_deviceId_idx").on(table.deviceId),
+    productIdx: index("vps_subscriptions_productId_idx").on(table.productId),
+    filterIdx: index("vps_subscriptions_filter_idx")
+      .on(table.id)
+      .where(sql`${table.filterKey} is not null`),
+    deviceProductUnique: uniqueIndex("vps_subscriptions_device_product_unique")
+      .on(table.deviceId, table.productId)
+      .where(sql`${table.productId} is not null`),
+    deviceFilterUnique: uniqueIndex("vps_subscriptions_device_filter_unique")
+      .on(table.deviceId, table.filterKey)
+      .where(sql`${table.filterKey} is not null`),
+    deviceFk: foreignKey({
+      columns: [table.deviceId],
+      foreignColumns: [vpsPushDevices.id],
+      name: "vps_subscriptions_deviceId_vps_push_devices_id_fk",
+    }).onDelete("cascade"),
+    productFk: foreignKey({
+      columns: [table.productId],
+      foreignColumns: [vpsProducts.id],
+      name: "vps_subscriptions_productId_vps_products_id_fk",
+    }).onDelete("cascade"),
+    targetCheck: check(
+      "vps_subscriptions_target_check",
+      sql`(${table.productId} is not null and ${table.filter} is null and ${table.filterKey} is null)
+        or (${table.productId} is null and ${table.filter} is not null and ${table.filterKey} is not null)`,
+    ),
+  }),
+);
+
+export const vpsPushNotifications = pgTable(
+  "vps_push_notifications",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    eventId: bigint("eventId", { mode: "number" }).notNull(),
+    deviceId: integer("deviceId").notNull(),
+    status: varchar("status", { length: 16 }).default("pending").notNull(),
+    attempts: integer("attempts").default(0).notNull(),
+    availableAt: timestamp("availableAt").defaultNow().notNull(),
+    lastError: text("lastError"),
+    sentAt: timestamp("sentAt"),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  },
+  (table) => ({
+    // 一个设备同时命中多条订阅时，同一次补货只推送一次。
+    eventDeviceUnique: unique("vps_push_notifications_event_device_unique").on(
+      table.eventId,
+      table.deviceId,
+    ),
+    pendingIdx: index("vps_push_notifications_pending_idx")
+      .on(table.availableAt)
+      .where(sql`${table.status} = 'pending'`),
+    createdAtIdx: index("vps_push_notifications_createdAt_idx").on(
+      table.createdAt,
+    ),
+    deviceIdx: index("vps_push_notifications_deviceId_idx").on(table.deviceId),
+    eventFk: foreignKey({
+      columns: [table.eventId],
+      foreignColumns: [vpsStockEvents.id],
+      name: "vps_push_notifications_eventId_vps_stock_events_id_fk",
+    }).onDelete("cascade"),
+    deviceFk: foreignKey({
+      columns: [table.deviceId],
+      foreignColumns: [vpsPushDevices.id],
+      name: "vps_push_notifications_deviceId_vps_push_devices_id_fk",
+    }).onDelete("cascade"),
+    statusCheck: check(
+      "vps_push_notifications_status_check",
+      sql`${table.status} in ('pending', 'sent', 'failed', 'gone')`,
+    ),
+    attemptsCheck: check(
+      "vps_push_notifications_attempts_check",
+      sql`${table.attempts} >= 0`,
+    ),
+  }),
+);
+
 // Relations
 export const postsRelations = relations(posts, ({ one, many }) => ({
   author: one(users, {

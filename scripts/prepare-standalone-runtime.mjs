@@ -3,7 +3,11 @@ import path from "node:path";
 
 const root = process.cwd();
 const sourceNodeModules = path.join(root, "node_modules");
-const standaloneTargets = [".next-web/standalone", ".next-cms/standalone"];
+const standaloneTargets = [
+  ".next-web/standalone",
+  ".next-cms/standalone",
+  ".next-vps/standalone",
+];
 const runtimePackages = ["sharp", "@img", "detect-libc", "semver"];
 
 /** @param {string} directory */

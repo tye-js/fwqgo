@@ -97,6 +97,12 @@ const cmsRuntimeKeys = [
   "ADMIN_BACKGROUND_JOB_CONCURRENCY",
   "ADMIN_BACKGROUND_JOB_RETENTION_DAYS",
 ];
+const vpsRuntimeKeys = [
+  "VPS_VAPID_PUBLIC_KEY",
+  "VPS_VAPID_PRIVATE_KEY",
+  "VPS_VAPID_SUBJECT",
+  "NEXT_PUBLIC_VPS_URL",
+];
 const configuredBun = runtimeEnvironment.BUN_BIN?.trim();
 const bunInterpreter = configuredBun?.length
   ? configuredBun
@@ -105,9 +111,11 @@ const webAppDir =
   process.env.WEB_APP_DIR ?? path.join(__dirname, "apps", "web");
 const cmsAppDir =
   process.env.CMS_APP_DIR ?? path.join(__dirname, "apps", "cms");
+const vpsAppDir =
+  process.env.VPS_APP_DIR ?? path.join(__dirname, "apps", "vps");
 
 /**
- * @param {{ name: string; appDir: string; port: number; portEnvName: string; role: "web" | "cms" }} options
+ * @param {{ name: string; appDir: string; port: number; portEnvName: string; role: "web" | "cms" | "vps" }} options
  */
 function createApp({ name, appDir, port, portEnvName, role }) {
   const resolvedPort = runtimeEnvironment[portEnvName] ?? String(port);
@@ -170,6 +178,12 @@ function createApp({ name, appDir, port, portEnvName, role }) {
         role === "cms" ? runtimeEnvironment[key] : "",
       ]),
     ),
+    ...Object.fromEntries(
+      vpsRuntimeKeys.map((key) => [
+        key,
+        role === "vps" || role === "cms" ? runtimeEnvironment[key] : "",
+      ]),
+    ),
     ENABLE_PUBLIC_SIGNUP:
       role === "cms"
         ? (runtimeEnvironment.ENABLE_PUBLIC_SIGNUP ?? "false")
@@ -177,6 +191,10 @@ function createApp({ name, appDir, port, portEnvName, role }) {
     ENABLE_CMS_BACKGROUND_WORKERS:
       role === "cms"
         ? runtimeEnvironment.ENABLE_CMS_BACKGROUND_WORKERS
+        : "false",
+    ENABLE_VPS_MONITOR_WORKER:
+      role === "vps"
+        ? (runtimeEnvironment.ENABLE_VPS_MONITOR_WORKER ?? "true")
         : "false",
     ENABLE_BROWSER_SCRAPING:
       role === "cms"
@@ -207,8 +225,16 @@ function createApp({ name, appDir, port, portEnvName, role }) {
     max_memory_restart: "1G",
     filter_env:
       role === "web"
-        ? ["SECRET_ENCRYPTION_", "CMS_", "ENABLE_CMS_", ...cmsRuntimeKeys]
-        : [],
+        ? [
+            "SECRET_ENCRYPTION_",
+            "CMS_",
+            "ENABLE_CMS_",
+            "VPS_VAPID_",
+            ...cmsRuntimeKeys,
+          ]
+        : role === "vps"
+          ? ["SECRET_ENCRYPTION_", "CMS_BASIC_AUTH_", "ENABLE_CMS_", ...cmsRuntimeKeys]
+          : [],
     env: {
       ...runtimeEnv,
       ...roleDatabaseEnv,
@@ -231,6 +257,13 @@ module.exports = {
       port: 3100,
       portEnvName: "CMS_PORT",
       role: "cms",
+    }),
+    createApp({
+      name: "fwqgo-vps",
+      appDir: vpsAppDir,
+      port: 3200,
+      portEnvName: "VPS_PORT",
+      role: "vps",
     }),
   ],
 };

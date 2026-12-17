@@ -21,6 +21,7 @@ db.sqlite
 /apps/*/.next/
 /.next-web/
 /.next-cms/
+/.next-vps/
 /out/
 /output/
 next-env.d.ts

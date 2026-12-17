@@ -66,6 +66,7 @@ export const cmsNavigation: CmsNavigationItem[] = [
     icon: Megaphone,
     items: [
       { title: "首页运营", url: "/collect/homepage-promoted" },
+      { title: "VPS 补货监控", url: "/settings/vps-monitor" },
       { title: "活动页数据", url: "/collect/campaigns" },
       { title: "供应商档案", url: "/collect/aff-man" },
       { title: "短链管理", url: "/collect/short-links" },

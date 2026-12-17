@@ -67,6 +67,8 @@
     ".next",
     ".next-web",
     ".next-cms",
+    ".next-vps",
+    "public/vps-sw.js",
     "node_modules"
   ]
 }

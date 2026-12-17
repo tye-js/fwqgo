@@ -17,8 +17,9 @@ const config =
   );
 const web = config.apps.find((app) => app.name === "fwqgo-web");
 const cms = config.apps.find((app) => app.name === "fwqgo-cms");
-assert.ok(web && cms, "Both runtime applications must be configured");
-for (const app of [web, cms]) {
+const vps = config.apps.find((app) => app.name === "fwqgo-vps");
+assert.ok(web && cms && vps, "All runtime applications (web, cms, vps) must be configured");
+for (const app of [web, cms, vps]) {
   assert.equal(
     fs.realpathSync(app.interpreter),
     expectedBun,
@@ -67,6 +68,14 @@ for (const key of [
   "CMS_BASIC_AUTH_PASSWORD",
 ]) {
   assert.ok(web.env[key] === "", `Web must not receive ${key}`);
+}
+for (const key of [
+  "SECRET_ENCRYPTION_KEYS",
+  "SECRET_ENCRYPTION_KEY",
+  "SECRET_ENCRYPTION_ACTIVE_KEY_ID",
+  "CMS_BASIC_AUTH_PASSWORD",
+]) {
+  assert.ok(vps.env[key] === "", `VPS must not receive ${key}`);
 }
 assert.ok(
   web.env.DATABASE_URL === web.env.READ_DATABASE_URL,

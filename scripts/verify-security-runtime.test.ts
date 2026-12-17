@@ -492,13 +492,18 @@ void test("PM2 uses bundled Bun without launcher settings and honors an explicit
         ...launcherEnv,
       },
     );
-    assert.equal(apps.length, 2);
+    assert.equal(apps.length, 3);
     for (const app of apps) {
       assert.equal(app.interpreter, expected);
       assert.equal(app.env.BUN_BIN, expected);
       assert.equal(app.exec_mode, "fork");
       assert.equal(app.instances, 1);
-      const appName = app.name === "fwqgo-web" ? "web" : "cms";
+      const appName =
+        app.name === "fwqgo-web"
+          ? "web"
+          : app.name === "fwqgo-cms"
+            ? "cms"
+            : "vps";
       assert.equal(app.cwd, `/fixture/apps/${appName}`);
       assert.equal(app.script, `/fixture/apps/${appName}/server.js`);
     }

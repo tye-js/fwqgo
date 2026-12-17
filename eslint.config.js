@@ -9,6 +9,8 @@ const config = [
       ".next/**",
       ".next-web/**",
       ".next-cms/**",
+      ".next-vps/**",
+      "public/vps-sw.js",
       "node_modules/**",
     ],
   },
@@ -19,7 +21,7 @@ const config = [
     files: ["**/*.{js,jsx,ts,tsx,cjs,mjs}"],
     settings: {
       next: {
-        rootDir: ["apps/web/", "apps/cms/"],
+        rootDir: ["apps/web/", "apps/cms/", "apps/vps/"],
       },
     },
     languageOptions: {

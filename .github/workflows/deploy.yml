@@ -52,6 +52,10 @@ jobs:
       WEB_REVALIDATION_URL: ${{ vars.WEB_REVALIDATION_URL || 'http://127.0.0.1:3000/api/internal/revalidate' }}
       NEXT_PUBLIC_URL: ${{ vars.NEXT_PUBLIC_URL || 'https://fwqgo.com' }}
       NEXT_PUBLIC_CMS_URL: ${{ vars.NEXT_PUBLIC_CMS_URL || 'https://cms.fwqgo.com' }}
+      NEXT_PUBLIC_VPS_URL: ${{ vars.NEXT_PUBLIC_VPS_URL || 'https://vps.fwqgo.com' }}
+      VPS_VAPID_PUBLIC_KEY: ${{ secrets.VPS_VAPID_PUBLIC_KEY || vars.VPS_VAPID_PUBLIC_KEY }}
+      VPS_VAPID_PRIVATE_KEY: ${{ secrets.VPS_VAPID_PRIVATE_KEY }}
+      VPS_VAPID_SUBJECT: ${{ vars.VPS_VAPID_SUBJECT || 'mailto:admin@fwqgo.com' }}
       PUBLIC_ARTICLE_PRERENDER_LIMIT: ${{ vars.PUBLIC_ARTICLE_PRERENDER_LIMIT || '50' }}
       TRUST_PROXY_HEADERS: ${{ vars.TRUST_PROXY_HEADERS }}
       CMS_BASIC_AUTH_USERNAME: ${{ secrets.CMS_BASIC_AUTH_USERNAME }}
@@ -186,15 +190,19 @@ jobs:
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
         run: |
           bun scripts/build-release.mjs
-          mkdir -p .next-web/standalone/.next-web .next-cms/standalone/.next-cms
+          mkdir -p .next-web/standalone/.next-web .next-cms/standalone/.next-cms .next-vps/standalone/.next-vps
           rm -rf .next-web/standalone/.next-web/static .next-web/standalone/public
           rm -rf .next-cms/standalone/.next-cms/static .next-cms/standalone/public
+          rm -rf .next-vps/standalone/.next-vps/static .next-vps/standalone/public
           cp -R .next-web/static .next-web/standalone/.next-web/static
           cp -R .next-cms/static .next-cms/standalone/.next-cms/static
+          cp -R .next-vps/static .next-vps/standalone/.next-vps/static
           cp -R public .next-web/standalone/public
           cp -R public .next-cms/standalone/public
+          cp -R public .next-vps/standalone/public
           ln -sfn ../../public .next-web/standalone/apps/web/public
           ln -sfn ../../public .next-cms/standalone/apps/cms/public
+          ln -sfn ../../public .next-vps/standalone/apps/vps/public
 
       - name: Smoke test built applications
         run: SMOKE_RUNTIME_BIN="$(command -v bun)" bun run smoke:built
@@ -203,14 +211,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p ".deploy/payload-$RELEASE_ID/apps/web" ".deploy/payload-$RELEASE_ID/apps/cms" ".deploy/payload-$RELEASE_ID/scripts" ".deploy/payload-$RELEASE_ID/bin"
+          mkdir -p ".deploy/payload-$RELEASE_ID/apps/web" ".deploy/payload-$RELEASE_ID/apps/cms" ".deploy/payload-$RELEASE_ID/apps/vps" ".deploy/payload-$RELEASE_ID/scripts" ".deploy/payload-$RELEASE_ID/bin"
           rsync -a .next-web/standalone/ ".deploy/payload-$RELEASE_ID/"
           rsync -a .next-cms/standalone/ ".deploy/payload-$RELEASE_ID/"
-          rm -rf ".deploy/payload-$RELEASE_ID/apps/web/.next" ".deploy/payload-$RELEASE_ID/apps/cms/.next"
+          rsync -a .next-vps/standalone/ ".deploy/payload-$RELEASE_ID/"
+          rm -rf ".deploy/payload-$RELEASE_ID/apps/web/.next" ".deploy/payload-$RELEASE_ID/apps/cms/.next" ".deploy/payload-$RELEASE_ID/apps/vps/.next"
           ln -sfn "../../.next-web" ".deploy/payload-$RELEASE_ID/apps/web/.next"
           ln -sfn "../../.next-cms" ".deploy/payload-$RELEASE_ID/apps/cms/.next"
+          ln -sfn "../../.next-vps" ".deploy/payload-$RELEASE_ID/apps/vps/.next"
           ln -sfn "../../public" ".deploy/payload-$RELEASE_ID/apps/web/public"
           ln -sfn "../../public" ".deploy/payload-$RELEASE_ID/apps/cms/public"
+          ln -sfn "../../public" ".deploy/payload-$RELEASE_ID/apps/vps/public"
           cp -R drizzle ".deploy/payload-$RELEASE_ID/drizzle"
           cp -R deploy ".deploy/payload-$RELEASE_ID/deploy"
           cp scripts/migrate-prod.mjs ".deploy/payload-$RELEASE_ID/scripts/migrate-prod.mjs"
@@ -245,6 +256,15 @@ jobs:
             "$SECRET_ENCRYPTION_KEY" \
             "$SECRET_ENCRYPTION_ACTIVE_KEY_ID" > "$runtime_env"
           printf 'TRUST_PROXY_HEADERS=%s\n' "$TRUST_PROXY_HEADERS" >> "$runtime_env"
+          if [[ -n "${VPS_VAPID_PUBLIC_KEY:-}" ]]; then
+            printf 'VPS_VAPID_PUBLIC_KEY=%s\n' "$VPS_VAPID_PUBLIC_KEY" >> "$runtime_env"
+          fi
+          if [[ -n "${VPS_VAPID_PRIVATE_KEY:-}" ]]; then
+            printf 'VPS_VAPID_PRIVATE_KEY=%s\n' "$VPS_VAPID_PRIVATE_KEY" >> "$runtime_env"
+          fi
+          if [[ -n "${VPS_VAPID_SUBJECT:-}" ]]; then
+            printf 'VPS_VAPID_SUBJECT=%s\n' "$VPS_VAPID_SUBJECT" >> "$runtime_env"
+          fi
           scp -o BatchMode=yes -o StrictHostKeyChecking=yes -P "$DEPLOY_PORT" -i ~/.ssh/fwqgo_deploy_key ".deploy/fwqgo-$RELEASE_ID.tar.gz" "$DEPLOY_USER@$DEPLOY_HOST:/tmp/fwqgo-$RELEASE_ID.tar.gz"
           scp -o BatchMode=yes -o StrictHostKeyChecking=yes -P "$DEPLOY_PORT" -i ~/.ssh/fwqgo_deploy_key "$runtime_env" "$DEPLOY_USER@$DEPLOY_HOST:/tmp/fwqgo-$RELEASE_ID.runtime.env"
         env:
@@ -309,8 +329,8 @@ jobs:
               return 1
             fi
 
-            if [[ -x "$target_release/bin/bun" && -f "$target_release/apps/web/server.js" && -f "$target_release/apps/cms/server.js" ]]; then
-              BUN_BIN="$target_release/bin/bun" RELEASE_ID="$target_release_id" WEB_APP_DIR="$target_release/apps/web" CMS_APP_DIR="$target_release/apps/cms" pm2 start "$target_release/ecosystem.config.cjs" --update-env
+            if [[ -x "$target_release/bin/bun" && -f "$target_release/apps/web/server.js" && -f "$target_release/apps/cms/server.js" && -f "$target_release/apps/vps/server.js" ]]; then
+              BUN_BIN="$target_release/bin/bun" RELEASE_ID="$target_release_id" WEB_APP_DIR="$target_release/apps/web" CMS_APP_DIR="$target_release/apps/cms" VPS_APP_DIR="$target_release/apps/vps" pm2 start "$target_release/ecosystem.config.cjs" --update-env
               return
             fi
 
@@ -326,7 +346,7 @@ jobs:
           const expectedBun = fs.realpathSync(process.env.EXPECTED_BUN_BIN);
           const processes = JSON.parse(process.env.PM2_RUNTIME_JSON || "[]");
 
-          for (const name of ["fwqgo-web", "fwqgo-cms"]) {
+          for (const name of ["fwqgo-web", "fwqgo-cms", "fwqgo-vps"]) {
             const matches = processes.filter((process) => process.name === name);
             if (matches.length !== 1) {
               throw new Error(`${name} expected one Bun process, found ${matches.length}`);
@@ -360,6 +380,7 @@ jobs:
                 pm2 delete fwqgo >/dev/null 2>&1 || true
                 pm2 delete fwqgo-web >/dev/null 2>&1 || true
                 pm2 delete fwqgo-cms >/dev/null 2>&1 || true
+                pm2 delete fwqgo-vps >/dev/null 2>&1 || true
                 start_release "$previous_release" || true
                 pm2 save || true
               else
@@ -377,6 +398,7 @@ jobs:
               echo "Recent PM2 logs:"
               pm2 logs fwqgo-web --lines 80 --nostream || true
               pm2 logs fwqgo-cms --lines 80 --nostream || true
+              pm2 logs fwqgo-vps --lines 80 --nostream || true
             fi
             if [[ "$release_link_switched" == "true" ]]; then
               rollback_previous
@@ -408,8 +430,8 @@ jobs:
           deployment_stage="verify runtime security configuration"
           BUN_BIN="$release_dir/bin/bun" "$release_dir/bin/bun" "$release_dir/scripts/verify-runtime-config.mjs" "$release_dir/ecosystem.config.cjs"
 
-          [[ -f "$release_dir/apps/web/server.js" && -f "$release_dir/apps/cms/server.js" ]] || {
-            echo "Artifact is missing web or cms standalone server.js" >&2
+          [[ -f "$release_dir/apps/web/server.js" && -f "$release_dir/apps/cms/server.js" && -f "$release_dir/apps/vps/server.js" ]] || {
+            echo "Artifact is missing web, cms, or vps standalone server.js" >&2
             exit 1
           }
 
@@ -441,6 +463,9 @@ jobs:
           if pm2 describe fwqgo-cms >/dev/null 2>&1; then
             pm2 delete fwqgo-cms
           fi
+          if pm2 describe fwqgo-vps >/dev/null 2>&1; then
+            pm2 delete fwqgo-vps
+          fi
 
           start_release "$current_link"
           verify_bun_processes "$current_link/bin/bun"
@@ -455,8 +480,10 @@ jobs:
 
           web_port="$(read_env_value WEB_PORT)"
           cms_port="$(read_env_value CMS_PORT)"
+          vps_port="$(read_env_value VPS_PORT)"
           web_port="${web_port:-3000}"
           cms_port="${cms_port:-3100}"
+          vps_port="${vps_port:-3200}"
 
           wait_for_http_status() {
             local name="$1"
@@ -481,6 +508,7 @@ jobs:
           deployment_stage="local health checks"
           web_status="$(wait_for_http_status "Web" "http://127.0.0.1:${web_port}/api/health" '^200$')"
           cms_status="$(wait_for_http_status "CMS" "http://127.0.0.1:${cms_port}/api/health" '^200$')"
+          vps_status="$(wait_for_http_status "VPS" "http://127.0.0.1:${vps_port}/api/health" '^200$')"
           case "$web_status" in
             200) ;;
             *) echo "Web local health check failed: HTTP $web_status" >&2; exit 1 ;;
@@ -488,6 +516,10 @@ jobs:
           case "$cms_status" in
             200) ;;
             *) echo "CMS local health check failed: HTTP $cms_status" >&2; exit 1 ;;
+          esac
+          case "$vps_status" in
+            200) ;;
+            *) echo "VPS local health check failed: HTTP $vps_status" >&2; exit 1 ;;
           esac
           trap - ERR
 

@@ -87,6 +87,7 @@ function assertNoRoutes({
 
 const webRoutes = getRoutes(".next-web");
 const cmsRoutes = getRoutes(".next-cms");
+const vpsRoutes = getRoutes(".next-vps");
 
 assertNoRoutes({
   appName: "web",
@@ -112,6 +113,24 @@ assertNoRoutes({
   blockedPrefixes: ["/fwq", "/go", "/en/fwq", "/sitemap.xml"],
 });
 
+assertNoRoutes({
+  appName: "vps",
+  routes: vpsRoutes,
+  blockedPrefixes: [
+    "/login",
+    "/signup",
+    "/api/auth",
+    "/api/upload",
+    "/ai-rewrite",
+    "/ai-tasks",
+    "/collect",
+    "/images",
+    "/posts",
+    "/seo",
+    "/settings",
+  ],
+});
+
 console.log(
-  `App route boundaries verified: web=${webRoutes.length} routes, cms=${cmsRoutes.length} routes`,
+  `App route boundaries verified: web=${webRoutes.length} routes, cms=${cmsRoutes.length} routes, vps=${vpsRoutes.length} routes`,
 );

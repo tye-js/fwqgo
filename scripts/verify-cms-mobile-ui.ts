@@ -162,8 +162,8 @@ assert.match(sidebar, /transition-\[left,right,width\][^"\n]*lg:flex/);
 assert.doesNotMatch(sidebar, /text-sidebar-foreground md:block/);
 assert.equal(
   cmsAppRoutePages.length,
-  26,
-  "Expected the complete CMS page route set (25 core CMS pages + /collect/campaigns analytics page)",
+  27,
+  "Expected the complete CMS page route set (25 core CMS pages + /collect/campaigns analytics page + /settings/vps-monitor)",
 );
 assert.match(adminLayout, /cms-theme min-h-dvh/);
 assert.match(adminLayout, /SidebarInset className="min-w-0"/);

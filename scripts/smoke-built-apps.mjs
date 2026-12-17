@@ -32,6 +32,7 @@ function startServer(name, cwd, entry, port) {
       READ_DATABASE_URL: smokeDatabaseUrl,
       ANALYTICS_DATABASE_URL: smokeDatabaseUrl,
       ENABLE_CMS_BACKGROUND_WORKERS: "false",
+      ENABLE_VPS_MONITOR_WORKER: "false",
       HOSTNAME: "127.0.0.1",
       PORT: String(port),
     },
@@ -387,6 +388,7 @@ async function run() {
 
   const webPort = await getAvailablePort();
   const cmsPort = await getAvailablePort(new Set([webPort]));
+  const vpsPort = await getAvailablePort(new Set([webPort, cmsPort]));
   const webProcess = startServer(
     "web",
     path.join(root, ".next-web", "standalone"),
@@ -399,17 +401,26 @@ async function run() {
     path.join("apps", "cms", "server.js"),
     cmsPort,
   );
+  const vpsProcess = startServer(
+    "vps",
+    path.join(root, ".next-vps", "standalone"),
+    path.join("apps", "vps", "server.js"),
+    vpsPort,
+  );
 
   const webOrigin = `http://127.0.0.1:${webPort}`;
   const cmsOrigin = `http://127.0.0.1:${cmsPort}`;
+  const vpsOrigin = `http://127.0.0.1:${vpsPort}`;
   const authHeaders = basicAuthHeaders();
   await Promise.all([
     checkHealth(webOrigin, "web", webProcess),
     checkHealth(cmsOrigin, "cms", cmsProcess, authHeaders),
+    checkHealth(vpsOrigin, "vps", vpsProcess),
   ]);
   await Promise.all([
     checkMetadataImages(webOrigin, "web", webProcess),
     checkMetadataImages(cmsOrigin, "cms", cmsProcess, authHeaders),
+    checkMetadataImages(vpsOrigin, "vps", vpsProcess),
   ]);
   await checkArticleCacheBoundaries(webOrigin, webProcess);
   await checkHomepageCacheBoundaries(webOrigin, webProcess);

@@ -19,6 +19,9 @@ const allowedKeys = new Set([
   "WEB_REVALIDATION_SECRET",
   "WEB_REVALIDATION_URL",
   "TRUST_PROXY_HEADERS",
+  "VPS_VAPID_PUBLIC_KEY",
+  "VPS_VAPID_PRIVATE_KEY",
+  "VPS_VAPID_SUBJECT",
 ]);
 
 /** @param {string} filePath */

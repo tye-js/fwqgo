@@ -24,6 +24,10 @@ export const env = createEnv({
     SECRET_ENCRYPTION_KEY: z.string().min(1).optional(),
     SECRET_ENCRYPTION_ACTIVE_KEY_ID: z.string().min(1).optional(),
     ENABLE_CMS_BACKGROUND_WORKERS: z.enum(["true", "false"]).optional(),
+    ENABLE_VPS_MONITOR_WORKER: z.enum(["true", "false"]).optional(),
+    VPS_VAPID_PUBLIC_KEY: z.string().min(1).optional(),
+    VPS_VAPID_PRIVATE_KEY: z.string().min(1).optional(),
+    VPS_VAPID_SUBJECT: z.string().min(1).optional(),
     TRUST_PROXY_HEADERS: z.enum(["true", "false"]).optional(),
     ENABLE_BROWSER_SCRAPING: z.enum(["true", "false"]).optional(),
     NODE_ENV: z
@@ -60,6 +64,10 @@ export const env = createEnv({
     SECRET_ENCRYPTION_ACTIVE_KEY_ID:
       process.env.SECRET_ENCRYPTION_ACTIVE_KEY_ID,
     ENABLE_CMS_BACKGROUND_WORKERS: process.env.ENABLE_CMS_BACKGROUND_WORKERS,
+    ENABLE_VPS_MONITOR_WORKER: process.env.ENABLE_VPS_MONITOR_WORKER,
+    VPS_VAPID_PUBLIC_KEY: process.env.VPS_VAPID_PUBLIC_KEY,
+    VPS_VAPID_PRIVATE_KEY: process.env.VPS_VAPID_PRIVATE_KEY,
+    VPS_VAPID_SUBJECT: process.env.VPS_VAPID_SUBJECT,
     TRUST_PROXY_HEADERS: process.env.TRUST_PROXY_HEADERS,
     ENABLE_BROWSER_SCRAPING: process.env.ENABLE_BROWSER_SCRAPING,
     NODE_ENV: process.env.NODE_ENV,
