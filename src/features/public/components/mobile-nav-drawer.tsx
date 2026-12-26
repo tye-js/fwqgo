@@ -20,6 +20,7 @@ import {
   type TrustPageSlug,
 } from "@/features/public/lib/site-contact";
 import {
+  ArrowUpRight,
   BookOpen,
   ChevronDown,
   ChevronRight,
@@ -237,6 +238,29 @@ export function MobileNavDrawer({
           </SheetDescription>
         </SheetHeader>
         <nav aria-label={copy.navigationTitle} className="mt-5 grid gap-3">
+          <SheetClose asChild>
+            <a
+              href={copy.stockMonitorHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-12 items-center gap-3 rounded-xl border border-primary/35 bg-primary/10 px-3 py-2.5 text-primary transition-colors hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span className="relative flex size-2.5 shrink-0" aria-hidden="true">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:animate-none" />
+                <span className="relative inline-flex size-2.5 rounded-full bg-emerald-500" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-bold leading-5">
+                  {copy.stockMonitorTitle}
+                </span>
+                <span className="block text-xs leading-4 text-primary/80">
+                  {copy.stockMonitorDescription}
+                </span>
+              </span>
+              <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
+            </a>
+          </SheetClose>
+
           <MobileNavLink href={nav.latest.href} className={sheetLinkStrong}>
             <BookOpen
               className="size-4 shrink-0 text-primary"

@@ -12,7 +12,7 @@ import { LanguageSwitchLink } from "@/features/public/components/language-switch
 import { SearchCommandButton } from "@/features/public/components/search-command-button";
 import { buildPublicNav } from "@/features/public/components/public-nav";
 import { getNavigationCategories } from "@/features/shared/data/category";
-import { Globe2, Megaphone } from "lucide-react";
+import { ArrowUpRight, Globe2, Megaphone } from "lucide-react";
 
 function LanguageSwitchButton({
   language,
@@ -97,6 +97,20 @@ export default async function HeaderComponent({
               label={copy.searchLabel}
               placeholder={copy.searchPlaceholder}
             />
+
+            <a
+              href={copy.stockMonitorHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-primary/35 bg-primary/10 px-2.5 text-xs font-semibold text-primary transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
+            >
+              <span className="relative flex size-2 shrink-0" aria-hidden="true">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:animate-none" />
+                <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+              </span>
+              {copy.stockMonitorLabel}
+              <ArrowUpRight className="hidden size-3.5 shrink-0 sm:inline" aria-hidden="true" />
+            </a>
 
             <Link
               href={copy.advertiseHref}

@@ -24,6 +24,10 @@ export type HeaderCopy = {
   searchPlaceholder: string;
   advertiseHref: string;
   advertiseLabel: string;
+  stockMonitorHref: string;
+  stockMonitorLabel: string;
+  stockMonitorTitle: string;
+  stockMonitorDescription: string;
   errorLabel: string;
   errorDescription: string;
   navigationTitle: string;
@@ -51,6 +55,10 @@ export const headerCopy: Record<PublicLanguage, HeaderCopy> = {
     searchPlaceholder: "搜索商家、CN2 GIA、双 ISP 家宽或优惠码…",
     advertiseHref: "/contact",
     advertiseLabel: "广告合作",
+    stockMonitorHref: "https://go.fwqgo.com",
+    stockMonitorLabel: "补货看板",
+    stockMonitorTitle: "实时补货看板",
+    stockMonitorDescription: "18 家热门商家现货监控 · 一键订阅补货提醒",
     errorLabel: "分类暂不可用",
     errorDescription: "分类暂时加载失败，可以先浏览最新资讯或稍后刷新页面。",
     navigationTitle: "主导航",
@@ -77,6 +85,10 @@ export const headerCopy: Record<PublicLanguage, HeaderCopy> = {
     searchPlaceholder: "Search providers, CN2 GIA, residential IP, deals…",
     advertiseHref: "/en/contact",
     advertiseLabel: "Advertise",
+    stockMonitorHref: "https://go.fwqgo.com",
+    stockMonitorLabel: "Live Stock",
+    stockMonitorTitle: "Live Stock Monitor",
+    stockMonitorDescription: "Real-time VPS restock tracking & Telegram alerts",
     errorLabel: "Categories unavailable",
     errorDescription:
       "Categories failed to load. You can browse latest articles or refresh later.",
