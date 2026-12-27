@@ -1,4 +1,4 @@
-import Link from "@/features/public/components/public-link";
+import Link, { PublicAnchor } from "@/features/public/components/public-link";
 
 import { cn } from "@fwqgo/core/utils";
 import { ArrowUpRight } from "lucide-react";
@@ -143,11 +143,11 @@ export function DesktopNav({
         {featuresGroup ? <NavGroupDropdown group={featuresGroup} /> : null}
 
         <li>
-          <a
+          <PublicAnchor
             href={copy.stockMonitorHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 w-max items-center gap-1.5 rounded-lg border border-primary/35 bg-primary/10 px-3 py-2 text-sm font-semibold text-primary transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex min-h-11 w-max items-center gap-1.5 rounded-lg border border-primary/35 bg-primary/10 px-3 py-2 text-sm font-semibold text-primary transition-colors hover:border-primary/60 hover:bg-primary/15 hover:text-primary motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span className="relative flex size-2 shrink-0" aria-hidden="true">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:animate-none" />
@@ -155,7 +155,7 @@ export function DesktopNav({
             </span>
             {copy.stockMonitorLabel}
             <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
-          </a>
+          </PublicAnchor>
         </li>
 
         {categoriesFailed ? (

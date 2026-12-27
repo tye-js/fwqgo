@@ -98,11 +98,11 @@ export default async function HeaderComponent({
               placeholder={copy.searchPlaceholder}
             />
 
-            <a
+            <PublicAnchor
               href={copy.stockMonitorHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-primary/35 bg-primary/10 px-2.5 text-xs font-semibold text-primary transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-primary/35 bg-primary/10 px-2.5 text-xs font-semibold text-primary transition-colors hover:border-primary/60 hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
             >
               <span className="relative flex size-2 shrink-0" aria-hidden="true">
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:animate-none" />
@@ -110,7 +110,7 @@ export default async function HeaderComponent({
               </span>
               {copy.stockMonitorLabel}
               <ArrowUpRight className="hidden size-3.5 shrink-0 sm:inline" aria-hidden="true" />
-            </a>
+            </PublicAnchor>
 
             <Link
               href={copy.advertiseHref}

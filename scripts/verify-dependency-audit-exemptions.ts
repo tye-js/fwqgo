@@ -86,6 +86,62 @@ const EXEMPTIONS: Exemption[] = [
       "模式缓存保留大幅展开后导致内存耗尽；同上，只经 eslint 工具链、无法由线上请求触达，且被上游依赖区间锁在 11.0.3。",
     buildTimeOnly: true,
   },
+  /**
+   * domutils 6 条（2026-12-27 记录）。
+   *
+   * `domutils@3.2.2` 经 `cheerio` / `cheerio-select` 进入依赖树。修复版为 `domutils@4.1.0+`，
+   * 但 4.x 是破坏性主版本（移除了 `isTag` 导出）；截至 2026-12-27，`cheerio@1.2.0`（latest）
+   * 与 `cheerio-select@2.1.0`（latest）仍依赖 `domutils@^3.x`，强行 overrides 到 4.1.2
+   * 会在运行时抛出 `TypeError: adapter.isTag is not a function`。
+   *
+   * 风险可控的依据：本仓库仅在管理员触发的内容清洗与受控文章渲染路径使用 cheerio，
+   * 不处理公网匿名用户提交的任意 HTML，且不调用 `getFeed()`。
+   *
+   * 复核方式：上游 `cheerio` / `cheerio-select` 发布兼容 `domutils@^4.1.0` 的版本后，
+   * 升级 `cheerio` 并移除这 6 条豁免与 `--ignore` 参数。
+   */
+  {
+    id: "GHSA-42h4-gpjh-8xhf",
+    packageName: "domutils",
+    reason:
+      "上游 cheerio@1.2.0 / cheerio-select@2.1.0 尚未兼容破坏性主版本 domutils@4.x（overrides 到 4.1.2 会触发 adapter.isTag is not a function）；仅用于管理员受控内容解析，无匿名用户输入入口。",
+    buildTimeOnly: false,
+  },
+  {
+    id: "GHSA-67qx-9g9r-35qr",
+    packageName: "domutils",
+    reason:
+      "同上，上游 cheerio 尚未兼容 domutils@4.x；本仓库未调用 getFeed()。",
+    buildTimeOnly: false,
+  },
+  {
+    id: "GHSA-qx47-vpjg-465w",
+    packageName: "domutils",
+    reason:
+      "同上，上游 cheerio 尚未兼容 domutils@4.x；仅用于管理员受控内容解析，无深度嵌套恶意 HTML 入口。",
+    buildTimeOnly: false,
+  },
+  {
+    id: "GHSA-f3vc-4w2g-4762",
+    packageName: "domutils",
+    reason:
+      "同上，上游 cheerio 尚未兼容 domutils@4.x；仅用于管理员受控内容解析。",
+    buildTimeOnly: false,
+  },
+  {
+    id: "GHSA-5pwf-qwq7-cwxj",
+    packageName: "domutils",
+    reason:
+      "同上，上游 cheerio 尚未兼容 domutils@4.x；仅用于管理员受控内容解析。",
+    buildTimeOnly: false,
+  },
+  {
+    id: "GHSA-pvqx-4ghw-x6gp",
+    packageName: "domutils",
+    reason:
+      "同上，上游 cheerio 尚未兼容 domutils@4.x；仅用于管理员受控内容解析。",
+    buildTimeOnly: false,
+  },
 ];
 
 const root = process.cwd();

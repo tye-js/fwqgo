@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "@/features/public/components/public-link";
+import Link, { PublicAnchor } from "@/features/public/components/public-link";
 import React from "react";
 
 import { cn } from "@fwqgo/core/utils";
@@ -239,7 +239,7 @@ export function MobileNavDrawer({
         </SheetHeader>
         <nav aria-label={copy.navigationTitle} className="mt-5 grid gap-3">
           <SheetClose asChild>
-            <a
+            <PublicAnchor
               href={copy.stockMonitorHref}
               target="_blank"
               rel="noopener noreferrer"
@@ -258,7 +258,7 @@ export function MobileNavDrawer({
                 </span>
               </span>
               <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
-            </a>
+            </PublicAnchor>
           </SheetClose>
 
           <MobileNavLink href={nav.latest.href} className={sheetLinkStrong}>
