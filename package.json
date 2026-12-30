@@ -75,7 +75,7 @@
     "audit:public-payload": "bun scripts/audit-public-payload.mjs",
     "verify:article-markdown": "bun test ./scripts/verify-article-markdown.ts",
     "verify:article-navigation": "SKIP_ENV_VALIDATION=1 NEXT_PHASE=phase-production-build bun test ./scripts/verify-article-navigation.ts",
-    "verify:dependencies": "bun scripts/verify-dependency-audit-exemptions.ts && bun audit --ignore GHSA-vfj7-8cjw-p6xm --ignore GHSA-cf2h-pxjq-68xw --ignore GHSA-c859-jr93-m5j4 --ignore GHSA-hqmv-qgp3-jx75 --ignore GHSA-42h4-gpjh-8xhf --ignore GHSA-67qx-9g9r-35qr --ignore GHSA-qx47-vpjg-465w --ignore GHSA-f3vc-4w2g-4762 --ignore GHSA-5pwf-qwq7-cwxj --ignore GHSA-pvqx-4ghw-x6gp",
+    "verify:dependencies": "bun scripts/verify-dependency-audit-exemptions.ts && bun audit --ignore GHSA-vfj7-8cjw-p6xm --ignore GHSA-cf2h-pxjq-68xw --ignore GHSA-c859-jr93-m5j4 --ignore GHSA-hqmv-qgp3-jx75 --ignore GHSA-p9q2-3w37-w9wr --ignore GHSA-42h4-gpjh-8xhf --ignore GHSA-67qx-9g9r-35qr --ignore GHSA-qx47-vpjg-465w --ignore GHSA-f3vc-4w2g-4762 --ignore GHSA-5pwf-qwq7-cwxj --ignore GHSA-pvqx-4ghw-x6gp",
     "verify:admin-audit": "bun scripts/verify-admin-audit-coverage.ts && bun test ./scripts/verify-admin-audit.test.ts",
     "verify:component-size": "bun scripts/verify-client-component-size.ts"
   },

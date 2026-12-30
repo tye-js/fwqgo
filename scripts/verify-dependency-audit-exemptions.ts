@@ -86,6 +86,13 @@ const EXEMPTIONS: Exemption[] = [
       "模式缓存保留大幅展开后导致内存耗尽；同上，只经 eslint 工具链、无法由线上请求触达，且被上游依赖区间锁在 11.0.3。",
     buildTimeOnly: true,
   },
+  {
+    id: "GHSA-p9q2-3w37-w9wr",
+    packageName: "minimatch",
+    reason:
+      "mergeRows 编译期 CPU DoS（>=11.0.0 <11.0.25）；同上，只经 eslint 工具链、模式来自仓库静态配置，无法由线上请求触达，且被上游依赖区间锁在 11.0.3。",
+    buildTimeOnly: true,
+  },
   /**
    * domutils 6 条（2026-12-27 记录）。
    *

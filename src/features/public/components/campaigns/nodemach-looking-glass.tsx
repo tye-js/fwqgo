@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Activity,
   ArrowUpRight,
@@ -49,6 +49,17 @@ export function NodemachLookingGlass() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<TraceResult | null>(null);
+
+  useEffect(() => {
+    const presetIp = new URLSearchParams(window.location.search)
+      .get("ip")
+      ?.trim();
+    if (!presetIp) return;
+    const timer = window.setTimeout(() => {
+      setIpInput(presetIp);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   async function runTrace(target: string) {
     const trimmed = target.trim();
