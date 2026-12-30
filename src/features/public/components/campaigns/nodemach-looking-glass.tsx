@@ -96,9 +96,59 @@ export function NodemachLookingGlass() {
     }
   }
 
+  async function detectDomesticIp(): Promise<string> {
+    try {
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 5000);
+      const res = await fetch("https://myip.ipip.net/json", {
+        cache: "no-store",
+        signal: controller.signal,
+      });
+      window.clearTimeout(timer);
+      if (res.ok) {
+        const json = (await res.json()) as { data?: { ip?: string } };
+        const ip = json.data?.ip?.trim();
+        if (ip) return ip;
+      }
+    } catch {
+      // fall through to secondary domestic endpoint
+    }
+    try {
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 5000);
+      const res = await fetch("https://api.myip.la/en?json", {
+        cache: "no-store",
+        signal: controller.signal,
+      });
+      window.clearTimeout(timer);
+      if (res.ok) {
+        const json = (await res.json()) as { ip?: string };
+        const ip = json.ip?.trim();
+        if (ip) return ip;
+      }
+    } catch {
+      // fall back to server-side auto detection
+    }
+    return "auto";
+  }
+
+  async function runDomesticAutoTrace() {
+    setLoading(true);
+    setError(null);
+    const detected = await detectDomesticIp();
+    if (detected !== "auto") {
+      setIpInput(detected);
+    }
+    await runTrace(detected);
+  }
+
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    void runTrace(ipInput || "auto");
+    if (ipInput.trim()) {
+      void runTrace(ipInput);
+    } else {
+      void runDomesticAutoTrace();
+    }
   }
 
   return (
@@ -167,11 +217,11 @@ export function NodemachLookingGlass() {
           <button
             type="button"
             disabled={loading}
-            onClick={() => void runTrace("auto")}
+            onClick={() => void runDomesticAutoTrace()}
             className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-primary/35 bg-primary/10 px-4 text-sm font-semibold text-primary transition-colors hover:bg-primary/15 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Globe className="size-4" aria-hidden="true" />
-            <span>一键测本机 IP</span>
+            <span>一键测本机国内 IP</span>
           </button>
         </div>
 
