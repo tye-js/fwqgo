@@ -9,6 +9,7 @@ import {
 
 import { PublicAnchor } from "@/features/public/components/public-link";
 import { NodemachLookingGlass } from "@/features/public/components/campaigns/nodemach-looking-glass";
+import { NodemachSelfTestCard } from "@/features/public/components/campaigns/nodemach-self-test-card";
 
 const NODEMACH_AFF_URL = "https://www.nodemach.com/welcome?vcd=b991368f";
 const TG_BOT_URL = "https://t.me/fwqgo_bot";
@@ -81,6 +82,8 @@ export function NodemachCampaignPage() {
         </section>
 
         <NodemachLookingGlass />
+
+        <NodemachSelfTestCard />
 
         <section
           aria-label="实测亮点说明"
