@@ -7,6 +7,16 @@ export function getSecurityHeaders({ cms = false, production }) {
     scriptSources.push("https://static.cloudflareinsights.com");
     connectSources.push("https://cloudflareinsights.com");
   }
+  // Public looking-glass (/nodemach) and dual-channel IP check (/ip) endpoints.
+  if (!cms) {
+    connectSources.push(
+      "https://go.fwqgo.com",
+      "https://myip.ipip.net",
+      "https://api.myip.la",
+      "https://ipwho.is",
+      "https://www.cloudflare.com",
+    );
+  }
   if (!production) {
     scriptSources.push("'unsafe-eval'");
     connectSources.push("ws:", "wss:");

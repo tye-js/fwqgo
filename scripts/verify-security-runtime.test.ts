@@ -609,6 +609,13 @@ void test("Cloudflare analytics is allowed only in the production public CSP", (
           return [name, sources] as const;
         }),
       );
+      const publicToolConnectOrigins = [
+        "https://go.fwqgo.com",
+        "https://myip.ipip.net",
+        "https://api.myip.la",
+        "https://ipwho.is",
+        "https://www.cloudflare.com",
+      ];
       for (const [directive, origin] of [
         ["script-src", "https://static.cloudflareinsights.com"],
         ["connect-src", "https://cloudflareinsights.com"],
@@ -624,7 +631,18 @@ void test("Cloudflare analytics is allowed only in the production public CSP", (
         const externalOrigins = sources.filter((source) =>
           source.startsWith("https://"),
         );
-        assert.deepEqual(externalOrigins, production && !cms ? [origin] : []);
+        const expectedOrigins =
+          directive === "connect-src"
+            ? cms
+              ? []
+              : [
+                  ...(production ? [origin] : []),
+                  ...publicToolConnectOrigins,
+                ]
+            : production && !cms
+              ? [origin]
+              : [];
+        assert.deepEqual(externalOrigins, expectedOrigins);
       }
       assert.deepEqual(directives.get("object-src"), ["'none'"]);
       assert.deepEqual(directives.get("frame-ancestors"), ["'none'"]);
