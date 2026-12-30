@@ -40,18 +40,23 @@ export function NexrouteCampaignPage() {
           <div className="space-y-5">
             <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1 text-xs font-semibold text-primary">
               <Sparkles className="size-3.5" aria-hidden="true" />
-              <span>服务器go 自购实机开放测速 · 地区：新加坡 · 系列：Lite 轻量型</span>
+              <span>
+                服务器go 自购实机开放测速 · 新加坡 · Lite 轻量型 · IPv4 + IPv6 /64
+              </span>
             </div>
 
             <div className="space-y-3">
               <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-                NexRoute 新加坡 Lite 轻量型：先测回程路由，满意再入手
+                NexRoute 新加坡 Lite 轻量型：先测双栈回程路由，满意再入手
               </h1>
               <p className="max-w-3xl text-sm leading-7 text-muted-foreground sm:text-base">
                 新加坡节点不同宽带的回程表现差异很大。站长直接自购了一台
-                NexRoute 新加坡 Lite 轻量型实机，长期开放无缓存实时 Looking
-                Glass：输入你的国内宽带 IP 或一键识别国内直连 IP，3–8
-                秒看清每一跳走向与真实延迟。
+                NexRoute 新加坡 Lite 轻量型实机（含独立{" "}
+                <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
+                  2602:f588:2:4::/64
+                </code>{" "}
+                IPv6），长期开放无缓存实时 Looking Glass：支持 IPv4 / IPv6
+                双栈输入或一键识别国内直连 IP，3–8 秒看清每一跳走向与真实延迟。
               </p>
             </div>
 
@@ -92,12 +97,15 @@ export function NexrouteCampaignPage() {
           endpoint="https://go.fwqgo.com/api/lg/nexroute/trace"
           headingId="nexroute-lg-heading"
           inputId="nexroute-target-ip"
-          heading="实测 NexRoute 新加坡 Lite 轻量型 → 你的本地 IP"
-          description="由已购新加坡 Lite 轻量型节点每次实时执行 NextTrace 回程追踪至你的具体目标 IP（无缓存），第 1 跳宿主机出口自动脱敏。"
-          onlineBadge="新加坡 Lite 实机在线"
+          heading="实测 NexRoute 新加坡 Lite 轻量型 → 你的本地 IP（支持 IPv4 / IPv6）"
+          description="由已购新加坡 Lite 轻量型双栈节点（IPv6：2602:f588:2:4::/64）每次实时执行 NextTrace 回程追踪至你的具体目标 IP（无缓存），第 1 跳宿主机出口自动脱敏。"
+          onlineBadge="新加坡 Lite 双栈在线"
           affUrl={NEXROUTE_AFF_URL}
           affBannerText="回程路由与延迟满意？可直接通过服务器go 专属通道前往 NexRoute 选购。"
           affButtonLabel="前往 NexRoute 官网"
+          extraPresets={[
+            { label: "国内 IPv6 样本", ip: "2400:3200::1" },
+          ]}
         />
 
         <section

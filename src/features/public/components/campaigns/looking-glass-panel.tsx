@@ -45,6 +45,7 @@ export interface LookingGlassPanelProps {
   affUrl: string;
   affBannerText: string;
   affButtonLabel: string;
+  extraPresets?: ReadonlyArray<{ label: string; ip: string }>;
 }
 
 const PRESET_TARGETS = [
@@ -63,6 +64,7 @@ export function LookingGlassPanel({
   affUrl,
   affBannerText,
   affButtonLabel,
+  extraPresets = [],
 }: LookingGlassPanelProps) {
   const [ipInput, setIpInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -243,8 +245,8 @@ export function LookingGlassPanel({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 pt-1">
-          <span className="text-xs text-muted-foreground">三网快捷样本：</span>
-          {PRESET_TARGETS.map((preset) => (
+          <span className="text-xs text-muted-foreground">快捷样本：</span>
+          {[...PRESET_TARGETS, ...extraPresets].map((preset) => (
             <button
               key={preset.ip}
               type="button"
