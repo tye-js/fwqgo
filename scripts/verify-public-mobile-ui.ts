@@ -101,9 +101,9 @@ const publicSources = listFiles(join(root, "src/features/public"))
 
 assert.equal(
   webRoutePages.length,
-  26,
-  // 23 news/reviews public pages + /raksmart + /nodemach + /ip utility pages.
-  "Expected 26 public page entries for the news/reviews site",
+  27,
+  // 23 news/reviews public pages + /raksmart + /nodemach + /nexroute + /ip utility pages.
+  "Expected 27 public page entries for the news/reviews site",
 );
 
 for (const file of publicSources) {
