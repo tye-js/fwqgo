@@ -169,8 +169,7 @@ export function NodemachLookingGlass() {
             实测 NodeMach 美西 CN2 GIA → 你的本地 IP
           </h2>
           <p className="text-sm leading-6 text-muted-foreground">
-            由已购圣何塞节点实时执行 NextTrace 回程路由追踪，同 /24 网段 10
-            分钟缓存秒出，第 1 跳宿主机出口自动脱敏。
+            由已购圣何塞节点每次实时执行 NextTrace 回程追踪至你的具体目标 IP（无缓存），第 1 跳宿主机出口自动脱敏。
           </p>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
